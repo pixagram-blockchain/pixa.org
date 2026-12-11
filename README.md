@@ -146,6 +146,11 @@ run starts them again.
 [pixagram-blockchain/pixagram-skill](https://github.com/pixagram-blockchain/pixagram-skill)
 at commit `6f8a817` (4 September 2026). Re-copy when the skill changes.
 
+`skills/` holds a set of six skills, one per topic, written for this site: the ecosystem map and where each
+document lives, the architecture, hardfork 31, building applications, running a witness and running an API
+node. They are plain Markdown files, served as they are; `skills/README.md` lists them and says how to
+install them. They cover hardfork 31, which the single `skill/SKILL.md` predates.
+
 ## Data sources
 
 | Page | Source | Notes |
