@@ -241,9 +241,9 @@
 <li><strong>Resources</strong> are the Resource Credit meters an operation runs (<a href="../tokens-and-economy/resource-credits.html">Resource Credits</a>): every transaction pays <strong>H</strong> (history: its size in bytes) and <strong>E</strong> (execution time, including signature checks); some operations add <strong>S</strong> (state the node must keep), <strong>M</strong> (market: the size counted a second time) or <strong>N</strong> (a new account). Costs in credits move every block; the Resource Credits page gives measured figures.</li>
 <li><strong>Pixa change</strong> says <em>same as Hive</em> where only the token names differ. Three Pixa rules apply across operations and are not repeated in every row:
 <ul>
-<li><code>pixa.rex</code> and <code>pixa.team</code> are restricted to transferring VESTS and updating their own keys and metadata; every other operation they sign fails with <code>This account is restricted to VESTS transfers only.</code> (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/database.cpp#L2762-L2792"><code>database.cpp:2762-2792</code></a>, <a href="../reference/system-accounts.html#restricted-accounts-pixarex-and-pixateam">System Accounts</a>).</li>
-<li>Interest on PXS is 0 and cannot be set otherwise (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/protocol/include/hive/protocol/hive_operations.hpp#L432"><code>hive_operations.hpp:432</code></a>).</li>
-<li><code>custom</code>, <code>custom_json</code> and <code>custom_binary</code> payloads may be 65,536 bytes, eight times Hive's 8,192 (<a href="https://github.com/pixagram-blockchain/pixagram/blob/746118eb3b87dcca768b72fa262ad2aa63e1f177/libraries/protocol/include/hive/protocol/config.hpp#L484"><code>config.hpp:484</code></a>).</li>
+<li><code>pixa.rex</code> and <code>pixa.team</code> are restricted to transferring VESTS and updating their own keys and metadata; every other operation they sign fails with <code>This account is restricted to VESTS transfers only.</code> (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/database.cpp#L2762-L2792"><code>database.cpp:2762-2792</code></a>, <a href="../reference/system-accounts.html#restricted-accounts-pixarex-and-pixateam">System Accounts</a>).</li>
+<li>Interest on PXS is 0 and cannot be set otherwise (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/protocol/include/hive/protocol/hive_operations.hpp#L432"><code>hive_operations.hpp:432</code></a>).</li>
+<li><code>custom</code>, <code>custom_json</code> and <code>custom_binary</code> payloads may be 65,536 bytes, eight times Hive's 8,192 (<a href="https://github.com/pixagram-blockchain/pixacore/blob/746118eb3b87dcca768b72fa262ad2aa63e1f177/libraries/protocol/include/hive/protocol/config.hpp#L484"><code>config.hpp:484</code></a>).</li>
 </ul>
 </li>
 <li>Hive's names are kept everywhere on a 1.30 node: in operation and field names (<code>hbd_amount</code> for a PXS amount, <code>reward_hive</code> for PIXA), in error texts and in <code>get_config</code>. From release 1.31 the node writes 16 of those fields under Pixa's names (<code>pxs_amount</code>, <code>reward_pixa</code>) and still reads Hive's (<a href="../developers/differences-from-hive.html#from-release-131">Differences from Hive</a>); this page keeps the names of 1.30. The public nodes' gateway renames some fields on the way in and out (<a href="../developers/differences-from-hive.html#field-renames">Differences from Hive</a>).</li>
@@ -628,35 +628,35 @@
 <tr>
 <td><code>vote</code> (0)</td>
 <td><code>voter</code>, <code>author</code>, <code>permlink</code>, <code>weight</code> (-10000 to 10000, in hundredths of a percent)</td>
-<td>The voter has not declined voting rights. The post is not paid out; a vote on a paid-out post is accepted and does nothing (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_social.cpp#L624-L627"><code>ev_soc:624-627</code></a>). A new vote cannot have weight 0, and a changed vote must differ from the current one (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_social.cpp#L642-L647"><code>ev_soc:642-647</code></a>). The vote spends voting mana: `ceil(E ×</td>
+<td>The voter has not declined voting rights. The post is not paid out; a vote on a paid-out post is accepted and does nothing (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_social.cpp#L624-L627"><code>ev_soc:624-627</code></a>). A new vote cannot have weight 0, and a changed vote must differ from the current one (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_social.cpp#L642-L647"><code>ev_soc:642-647</code></a>). The vote spends voting mana: `ceil(E ×</td>
 <td>weight</td>
-<td>× 86,400 / 10,000 / 4,320,000)<code>, where E is the voter's effective Pixa Power in VESTS; a full vote spends 2% of the bar ([</code>ev_soc:660-706<code>][vote-mana]). **Since HF30** the rshares are the mana spent less 50,000; before, less 50,000,000, which silenced every account below 2,500 Pixa Power ([</code>ev_soc:710<code>][vote-dust]). In the last 12 hours before payout the rshares shrink in proportion to the time left ([</code>ev_soc:713-718`]<a href="https://github.com/pixagram-blockchain/pixagram/blob/746118eb3b87dcca768b72fa262ad2aa63e1f177/libraries/chain/hive_evaluator_social.cpp#L708-L718">vote-dust</a>).</td>
+<td>× 86,400 / 10,000 / 4,320,000)<code>, where E is the voter's effective Pixa Power in VESTS; a full vote spends 2% of the bar ([</code>ev_soc:660-706<code>][vote-mana]). **Since HF30** the rshares are the mana spent less 50,000; before, less 50,000,000, which silenced every account below 2,500 Pixa Power ([</code>ev_soc:710<code>][vote-dust]). In the last 12 hours before payout the rshares shrink in proportion to the time left ([</code>ev_soc:713-718`]<a href="https://github.com/pixagram-blockchain/pixacore/blob/746118eb3b87dcca768b72fa262ad2aa63e1f177/libraries/chain/hive_evaluator_social.cpp#L708-L718">vote-dust</a>).</td>
 </tr>
 <tr>
 <td><code>comment</code> (1)</td>
 <td><code>parent_author</code> (empty for a post), <code>parent_permlink</code> (the category for a post; the parent's permlink for a comment), <code>author</code>, <code>permlink</code>, <code>title</code>, <code>body</code>, <code>json_metadata</code></td>
-<td>Title under 256 bytes; body not empty; both UTF-8 (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/protocol/hive_operations.cpp#L123-L138"><code>ops.cpp:123-138</code></a>). Permlink up to 256 characters from <code>a-z</code>, <code>0-9</code> and <code>-</code> (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_social.cpp#L36-L48"><code>ev_soc:36-48</code></a>). <code>json_metadata</code> empty or valid JSON. One post every 5 minutes, one comment every 3 seconds, one edit per author per block (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_social.cpp#L214-L216"><code>ev_soc:214-216, 284</code></a>). Comments at most 255 deep (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_social.cpp#L189-L193"><code>ev_soc:189-193</code></a>). An edit may change everything except the parent, and is allowed after payout (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_social.cpp#L296-L306"><code>ev_soc:296-306</code></a>). The whole operation must fit the transaction size, about 2 MiB.</td>
+<td>Title under 256 bytes; body not empty; both UTF-8 (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/protocol/hive_operations.cpp#L123-L138"><code>ops.cpp:123-138</code></a>). Permlink up to 256 characters from <code>a-z</code>, <code>0-9</code> and <code>-</code> (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_social.cpp#L36-L48"><code>ev_soc:36-48</code></a>). <code>json_metadata</code> empty or valid JSON. One post every 5 minutes, one comment every 3 seconds, one edit per author per block (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_social.cpp#L214-L216"><code>ev_soc:214-216, 284</code></a>). Comments at most 255 deep (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_social.cpp#L189-L193"><code>ev_soc:189-193</code></a>). An edit may change everything except the parent, and is allowed after payout (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_social.cpp#L296-L306"><code>ev_soc:296-306</code></a>). The whole operation must fit the transaction size, about 2 MiB.</td>
 <td>Creates the post in the state with a payout 7 days ahead, or edits it. After payout the text moves to the comment archive (<a href="data-model.html#derived-the-hived-state">Data Model</a>).</td>
 <td>H, E, S (the post object and its permlink, until payout)</td>
 </tr>
 <tr>
 <td><code>delete_comment</code> (17)</td>
 <td><code>author</code>, <code>permlink</code></td>
-<td>No replies; not paid out; <code>net_rshares</code> not positive (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_social.cpp#L56-L70"><code>ev_soc:56-70</code></a>).</td>
+<td>No replies; not paid out; <code>net_rshares</code> not positive (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_social.cpp#L56-L70"><code>ev_soc:56-70</code></a>).</td>
 <td>Removes the post and its votes from the state; a delete on a post with positive rshares is rejected (<code>Cannot delete a comment with net positive votes.</code>). The block log keeps every version of every post regardless (<a href="../art-on-chain/permanence-and-provenance.html">Permanence and Provenance</a>).</td>
 <td>H, E</td>
 </tr>
 <tr>
 <td><code>comment_options</code> (19)</td>
 <td><code>author</code>, <code>permlink</code>, <code>max_accepted_payout</code> (PXS; default 1,000,000.000), <code>percent_hbd</code> (default 10000), <code>allow_votes</code>, <code>allow_curation_rewards</code>, <code>extensions</code> (beneficiaries)</td>
-<td>Not after payout. <code>max_accepted_payout</code> and <code>percent_hbd</code> can only go down, and votes and curation rewards cannot be re-enabled (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_social.cpp#L150-L162"><code>ev_soc:150-162</code></a>). Beneficiaries: 1 to 8 accounts in ascending order, weights summing to at most 100%, only before any vote and only once (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/protocol/hive_operations.cpp#L150-L175"><code>ops.cpp:150-175</code></a>, <a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_social.cpp#L118-L131"><code>ev_soc:118-131</code></a>).</td>
+<td>Not after payout. <code>max_accepted_payout</code> and <code>percent_hbd</code> can only go down, and votes and curation rewards cannot be re-enabled (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_social.cpp#L150-L162"><code>ev_soc:150-162</code></a>). Beneficiaries: 1 to 8 accounts in ascending order, weights summing to at most 100%, only before any vote and only once (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/protocol/hive_operations.cpp#L150-L175"><code>ops.cpp:150-175</code></a>, <a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_social.cpp#L118-L131"><code>ev_soc:118-131</code></a>).</td>
 <td>Fixes how the payout is split (<a href="../social-layer/posting-and-rewards.html">Posting and Rewards</a>).</td>
 <td>H, E, S (beneficiaries)</td>
 </tr>
 <tr>
 <td><code>claim_reward_balance</code> (39)</td>
 <td><code>account</code>, <code>reward_hive</code>, <code>reward_hbd</code>, <code>reward_vests</code></td>
-<td>At least one amount positive; none above the pending balance (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_transfer.cpp#L691-L712"><code>ev_tr:691-712</code></a>). The gateway accepts <code>reward_pixa</code> and <code>reward_pxs</code>.</td>
+<td>At least one amount positive; none above the pending balance (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_transfer.cpp#L691-L712"><code>ev_tr:691-712</code></a>). The gateway accepts <code>reward_pixa</code> and <code>reward_pxs</code>.</td>
 <td>Moves the amounts from the reward balances to the account's balances.</td>
 <td>H, E</td>
 </tr>
@@ -678,21 +678,21 @@
 <tr>
 <td><code>custom</code> (15)</td>
 <td><code>required_auths</code>, <code>id</code> (16-bit), <code>data</code> (bytes)</td>
-<td>1 to 40 accounts, each signing with the active key; <code>data</code> up to 65,536 bytes (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/protocol/hive_operations.cpp#L407-L414"><code>ops.cpp:407-414</code></a>, <a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator.cpp#L350-L358"><code>ev:350-358</code></a>).</td>
+<td>1 to 40 accounts, each signing with the active key; <code>data</code> up to 65,536 bytes (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/protocol/hive_operations.cpp#L407-L414"><code>ops.cpp:407-414</code></a>, <a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator.cpp#L350-L358"><code>ev:350-358</code></a>).</td>
 <td>None on the chain's state. Indexers may read it.</td>
-<td>H, E (<strong>since HF30</strong>, grows with the payload: the base cost times <code>1 + bytes / 8,192</code> <a href="https://github.com/pixagram-blockchain/pixagram/blob/746118eb3b87dcca768b72fa262ad2aa63e1f177/libraries/chain/rc/resource_count.cpp#L434-L449"><code>resource_count.cpp:434-441</code></a>)</td>
+<td>H, E (<strong>since HF30</strong>, grows with the payload: the base cost times <code>1 + bytes / 8,192</code> <a href="https://github.com/pixagram-blockchain/pixacore/blob/746118eb3b87dcca768b72fa262ad2aa63e1f177/libraries/chain/rc/resource_count.cpp#L434-L449"><code>resource_count.cpp:434-441</code></a>)</td>
 </tr>
 <tr>
 <td><code>custom_json</code> (18)</td>
 <td><code>required_auths</code>, <code>required_posting_auths</code>, <code>id</code> (up to 32 characters), <code>json</code></td>
-<td>1 to 40 accounts in all; accounts in <code>required_auths</code> sign with the active key, those in <code>required_posting_auths</code> with the posting key (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/protocol/hive_operations.cpp#L416-L429"><code>ops.cpp:416-429</code></a>). <code>json</code> valid JSON, up to 65,536 bytes; from 1.30.0 the length is checked before the JSON is parsed (<a href="https://github.com/pixagram-blockchain/pixagram/blob/746118eb3b87dcca768b72fa262ad2aa63e1f177/libraries/protocol/hive_operations.cpp#L425-L434"><code>ops.cpp:425-430</code> at v1.30.0</a>). At most 5 custom operations per account in a node's pending list at a time (<a href="transaction-lifecycle.html#5-the-nodes-checks">Transaction Lifecycle</a>).</td>
+<td>1 to 40 accounts in all; accounts in <code>required_auths</code> sign with the active key, those in <code>required_posting_auths</code> with the posting key (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/protocol/hive_operations.cpp#L416-L429"><code>ops.cpp:416-429</code></a>). <code>json</code> valid JSON, up to 65,536 bytes; from 1.30.0 the length is checked before the JSON is parsed (<a href="https://github.com/pixagram-blockchain/pixacore/blob/746118eb3b87dcca768b72fa262ad2aa63e1f177/libraries/protocol/hive_operations.cpp#L425-L434"><code>ops.cpp:425-430</code> at v1.30.0</a>). At most 5 custom operations per account in a node's pending list at a time (<a href="transaction-lifecycle.html#5-the-nodes-checks">Transaction Lifecycle</a>).</td>
 <td>None on the chain's state, with one exception the chain reads itself: <code>id</code> <code>rc</code> with <code>delegate_rc</code> lends Resource Credits (<a href="../tokens-and-economy/resource-credits.html#how-credits-are-counted">Resource Credits</a>). Hivemind reads <code>follow</code>, <code>reblog</code>, <code>community</code> and <code>notify</code> (<a href="../product/feed-and-discovery.html#following">Feed and Discovery</a>).</td>
 <td>H, E (<strong>since HF30</strong> grows with the payload, as for <code>custom</code>)</td>
 </tr>
 <tr>
 <td><code>custom_binary</code> (35)</td>
 <td><code>required_owner_auths</code>, <code>required_active_auths</code>, <code>required_posting_auths</code>, <code>required_auths</code>, <code>id</code>, <code>data</code></td>
-<td>Always rejected: <code>Operation disallowed.</code> (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator.cpp#L403-L412"><code>ev:403-412</code></a>).</td>
+<td>Always rejected: <code>Operation disallowed.</code> (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator.cpp#L403-L412"><code>ev:403-412</code></a>).</td>
 <td>None.</td>
 <td>—</td>
 </tr>
@@ -713,21 +713,21 @@
 <tr>
 <td><code>transfer</code> (2)</td>
 <td><code>from</code>, <code>to</code>, <code>amount</code>, <code>memo</code></td>
-<td>Amount positive, in PIXA or PXS; memo up to 2,047 bytes of UTF-8, and public (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/protocol/hive_operations.cpp#L241-L249"><code>ops.cpp:241-249</code></a>). To the treasury <code>pixa.omnibus</code> only PXS or PIXA, and PIXA sent there is converted to PXS at the median at once (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_transfer.cpp#L261-L350"><code>ev_tr:261-290, 345</code></a>). <strong>Pixa:</strong> <code>pixa.rex</code> and <code>pixa.team</code> may transfer VESTS, which Hive forbids; the stake must not be delegated, powering down or still maturing (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_transfer.cpp#L291-L343"><code>ev_tr:291-343</code></a>).</td>
+<td>Amount positive, in PIXA or PXS; memo up to 2,047 bytes of UTF-8, and public (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/protocol/hive_operations.cpp#L241-L249"><code>ops.cpp:241-249</code></a>). To the treasury <code>pixa.omnibus</code> only PXS or PIXA, and PIXA sent there is converted to PXS at the median at once (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_transfer.cpp#L261-L350"><code>ev_tr:261-290, 345</code></a>). <strong>Pixa:</strong> <code>pixa.rex</code> and <code>pixa.team</code> may transfer VESTS, which Hive forbids; the stake must not be delegated, powering down or still maturing (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_transfer.cpp#L291-L343"><code>ev_tr:291-343</code></a>).</td>
 <td>Moves the balance. A VESTS transfer moves stake directly, with no power-down. PIXA into the treasury emits <code>dhf_conversion</code>.</td>
 <td>H, E, M</td>
 </tr>
 <tr>
 <td><code>transfer_to_savings</code> (32)</td>
 <td><code>from</code>, <code>to</code>, <code>amount</code>, <code>memo</code></td>
-<td>PIXA or PXS; not to the treasury (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_transfer.cpp#L644-L689"><code>ev_tr:644-655</code></a>).</td>
+<td>PIXA or PXS; not to the treasury (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_transfer.cpp#L644-L689"><code>ev_tr:644-655</code></a>).</td>
 <td>Moves the amount into <code>to</code>'s savings.</td>
 <td>H, E</td>
 </tr>
 <tr>
 <td><code>transfer_from_savings</code> (33)</td>
 <td><code>from</code>, <code>request_id</code>, <code>to</code>, <code>amount</code>, <code>memo</code></td>
-<td>At most 100 pending withdrawals per account; the balance must cover it (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_transfer.cpp#L644-L689"><code>ev_tr:657-676</code></a>).</td>
+<td>At most 100 pending withdrawals per account; the balance must cover it (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_transfer.cpp#L644-L689"><code>ev_tr:657-676</code></a>).</td>
 <td>Schedules the payment for 3 days later; <code>fill_transfer_from_savings</code> when it is paid.</td>
 <td>H, E, S (the request)</td>
 </tr>
@@ -741,35 +741,35 @@
 <tr>
 <td><code>recurrent_transfer</code> (49)</td>
 <td><code>from</code>, <code>to</code>, <code>amount</code>, <code>memo</code>, <code>recurrence</code> (hours), <code>executions</code>, <code>extensions</code> (optional <code>pair_id</code>)</td>
-<td>Every 24 hours or more; at least 2 executions; the whole schedule within 730 days; at most 255 open per sender; the first payment needs the balance now (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/protocol/hive_operations.cpp#L802-L820"><code>ops.cpp:802-820</code></a>, <a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_transfer.cpp#L982-L1035"><code>ev_tr:982-1035</code></a>). Amount 0 cancels an existing one.</td>
-<td>Pays at once, then on schedule: <code>fill_recurrent_transfer</code> for each payment, <code>failed_recurrent_transfer</code> when the balance is short; after 10 consecutive failures the transfer is removed (<a href="https://github.com/pixagram-blockchain/pixagram/blob/746118eb3b87dcca768b72fa262ad2aa63e1f177/libraries/protocol/include/hive/protocol/config.hpp#L245"><code>config.hpp:245</code></a>).</td>
+<td>Every 24 hours or more; at least 2 executions; the whole schedule within 730 days; at most 255 open per sender; the first payment needs the balance now (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/protocol/hive_operations.cpp#L802-L820"><code>ops.cpp:802-820</code></a>, <a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_transfer.cpp#L982-L1035"><code>ev_tr:982-1035</code></a>). Amount 0 cancels an existing one.</td>
+<td>Pays at once, then on schedule: <code>fill_recurrent_transfer</code> for each payment, <code>failed_recurrent_transfer</code> when the balance is short; after 10 consecutive failures the transfer is removed (<a href="https://github.com/pixagram-blockchain/pixacore/blob/746118eb3b87dcca768b72fa262ad2aa63e1f177/libraries/protocol/include/hive/protocol/config.hpp#L245"><code>config.hpp:245</code></a>).</td>
 <td>H, E, M, S (for the schedule's lifetime)</td>
 </tr>
 <tr>
 <td><code>escrow_transfer</code> (27)</td>
 <td><code>from</code>, <code>to</code>, <code>agent</code>, <code>escrow_id</code>, <code>hbd_amount</code>, <code>hive_amount</code>, <code>fee</code>, <code>ratification_deadline</code>, <code>escrow_expiration</code>, <code>json_meta</code></td>
-<td>A positive amount; the agent is neither party; the deadline before the expiration and both in the future; at most 255 open escrows per sender (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/protocol/hive_operations.cpp#L659-L713"><code>ops.cpp:659-679</code></a>, <a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_transfer.cpp#L76-L259"><code>ev_tr:76-107</code></a>).</td>
+<td>A positive amount; the agent is neither party; the deadline before the expiration and both in the future; at most 255 open escrows per sender (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/protocol/hive_operations.cpp#L659-L713"><code>ops.cpp:659-679</code></a>, <a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_transfer.cpp#L76-L259"><code>ev_tr:76-107</code></a>).</td>
 <td>Locks the funds and the fee.</td>
 <td>H, E, S</td>
 </tr>
 <tr>
 <td><code>escrow_approve</code> (31)</td>
 <td><code>from</code>, <code>to</code>, <code>agent</code>, <code>who</code>, <code>escrow_id</code>, <code>approve</code></td>
-<td><code>who</code> is <code>to</code> or the agent, before the deadline. A rejection, or a missed deadline, returns everything (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_transfer.cpp#L76-L259"><code>ev_tr:109-176</code></a>).</td>
+<td><code>who</code> is <code>to</code> or the agent, before the deadline. A rejection, or a missed deadline, returns everything (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_transfer.cpp#L76-L259"><code>ev_tr:109-176</code></a>).</td>
 <td>When both have approved, the agent receives the fee: <code>escrow_approved</code>. Otherwise <code>escrow_rejected</code>.</td>
 <td>H, E</td>
 </tr>
 <tr>
 <td><code>escrow_dispute</code> (28)</td>
 <td><code>from</code>, <code>to</code>, <code>agent</code>, <code>who</code>, <code>escrow_id</code></td>
-<td>By <code>from</code> or <code>to</code>, after approval, before expiration (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_transfer.cpp#L76-L259"><code>ev_tr:178-197</code></a>).</td>
+<td>By <code>from</code> or <code>to</code>, after approval, before expiration (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_transfer.cpp#L76-L259"><code>ev_tr:178-197</code></a>).</td>
 <td>Only the agent may release from then on.</td>
 <td>H, E</td>
 </tr>
 <tr>
 <td><code>escrow_release</code> (29)</td>
 <td><code>from</code>, <code>to</code>, <code>agent</code>, <code>who</code>, <code>receiver</code>, <code>escrow_id</code>, <code>hbd_amount</code>, <code>hive_amount</code></td>
-<td>Before a dispute: <code>from</code> may release to <code>to</code>, <code>to</code> may release to <code>from</code>; after expiration, either may release to either; under dispute, only the agent (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_transfer.cpp#L76-L259"><code>ev_tr:199-259</code></a>).</td>
+<td>Before a dispute: <code>from</code> may release to <code>to</code>, <code>to</code> may release to <code>from</code>; after expiration, either may release to either; under dispute, only the agent (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_transfer.cpp#L76-L259"><code>ev_tr:199-259</code></a>).</td>
 <td>Pays the receiver.</td>
 <td>H, E</td>
 </tr>
@@ -790,28 +790,28 @@
 <tr>
 <td><code>transfer_to_vesting</code> (3)</td>
 <td><code>from</code>, <code>to</code> (empty means <code>from</code>), <code>amount</code> in PIXA</td>
-<td>Positive; not to the treasury (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_transfer.cpp#L352-L388"><code>ev_tr:352-388</code></a>).</td>
+<td>Positive; not to the treasury (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_transfer.cpp#L352-L388"><code>ev_tr:352-388</code></a>).</td>
 <td>Converts at the current VESTS price, about 1 to 1 on Pixa (<a href="../tokens-and-economy/pixa-power.html">Pixa Power</a>). Emits <code>transfer_to_vesting_completed</code>; the stake votes in governance after 30 days (<code>delayed_voting</code>).</td>
 <td>H, E, M, S</td>
 </tr>
 <tr>
 <td><code>withdraw_vesting</code> (4)</td>
 <td><code>account</code>, <code>vesting_shares</code></td>
-<td>At most the account's own stake not delegated; 0 cancels; a new amount must change the rate (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_transfer.cpp#L390-L455"><code>ev_tr:390-455</code></a>).</td>
+<td>At most the account's own stake not delegated; 0 cancels; a new amount must change the rate (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_transfer.cpp#L390-L455"><code>ev_tr:390-455</code></a>).</td>
 <td>Pays the amount back as PIXA in 13 weekly instalments, each <code>fill_vesting_withdraw</code>.</td>
 <td>H, E</td>
 </tr>
 <tr>
 <td><code>set_withdraw_vesting_route</code> (20)</td>
 <td><code>from_account</code>, <code>to_account</code>, <code>percent</code>, <code>auto_vest</code></td>
-<td>Up to 10 routes, summing to at most 100%; not to the treasury (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_transfer.cpp#L457-L521"><code>ev_tr:457-521</code></a>).</td>
+<td>Up to 10 routes, summing to at most 100%; not to the treasury (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_transfer.cpp#L457-L521"><code>ev_tr:457-521</code></a>).</td>
 <td>Sends that share of each instalment to <code>to_account</code>, as PIXA or, with <code>auto_vest</code>, as Pixa Power.</td>
 <td>H, E, S</td>
 </tr>
 <tr>
 <td><code>delegate_vesting_shares</code> (40)</td>
 <td><code>delegator</code>, <code>delegatee</code>, <code>vesting_shares</code></td>
-<td>Not to oneself. At least the account creation fee ÷ 3 in VESTS, about 6.67 Pixa Power at the live fee; a change of at least the fee ÷ 30; only stake not already delegated, not powering down and covered by the delegator's current voting and downvoting mana (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_transfer.cpp#L750-L930"><code>ev_tr:750-930</code></a>). 0 removes the delegation.</td>
+<td>Not to oneself. At least the account creation fee ÷ 3 in VESTS, about 6.67 Pixa Power at the live fee; a change of at least the fee ÷ 30; only stake not already delegated, not powering down and covered by the delegator's current voting and downvoting mana (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_transfer.cpp#L750-L930"><code>ev_tr:750-930</code></a>). 0 removes the delegation.</td>
 <td>The delegatee's effective stake rises at once; removed or reduced stake returns to the delegator after 5 days, 7 from hardfork 31, with <code>return_vesting_delegation</code> (<a href="../tokens-and-economy/pixa-power.html#delegation">Delegation</a>).</td>
 <td>H, E, S</td>
 </tr>
@@ -833,21 +833,21 @@
 <tr>
 <td><code>convert</code> (8)</td>
 <td><code>owner</code>, <code>requestid</code>, <code>amount</code> in PXS</td>
-<td>A positive PXS amount; the id unused by this account (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_transfer.cpp#L523-L537"><code>ev_tr:523-537</code></a>). Cannot be cancelled.</td>
+<td>A positive PXS amount; the id unused by this account (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_transfer.cpp#L523-L537"><code>ev_tr:523-537</code></a>). Cannot be cancelled.</td>
 <td>PXS leaves the balance at once; 3.5 days later <code>fill_convert_request</code> pays PIXA at the median of that moment.</td>
 <td>H, E, S</td>
 </tr>
 <tr>
 <td><code>collateralized_convert</code> (48)</td>
 <td><code>owner</code>, <code>requestid</code>, <code>amount</code> in PIXA</td>
-<td>PXS printing must be on (<code>pxs_print_rate</code> above 0) and the new PXS within the stop limit (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_transfer.cpp#L539-L586"><code>ev_tr:539-586</code></a>). Cannot be cancelled.</td>
+<td>PXS printing must be on (<code>pxs_print_rate</code> above 0) and the new PXS within the stop limit (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_transfer.cpp#L539-L586"><code>ev_tr:539-586</code></a>). Cannot be cancelled.</td>
 <td>Locks the PIXA as collateral and issues PXS at once: <code>collateralized_convert_immediate_conversion</code>. 3.5 days later <code>fill_collateralized_convert_request</code> settles at the market median plus the 5% fee and returns the rest of the collateral; a shortfall is logged as <code>system_warning</code> and the collateral is kept.</td>
 <td>H, E, S</td>
 </tr>
 <tr>
 <td><code>limit_order_create</code> (5)</td>
 <td><code>owner</code>, <code>orderid</code>, <code>amount_to_sell</code>, <code>min_to_receive</code>, <code>fill_or_kill</code>, <code>expiration</code></td>
-<td>One side PIXA and the other PXS; expiration within 28 days; <code>fill_or_kill</code> fails if not filled at once (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/protocol/hive_operations.cpp#L596-L640"><code>ops.cpp:596-614</code></a>, <a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_transfer.cpp#L588-L642"><code>ev_tr:588-613</code></a>).</td>
+<td>One side PIXA and the other PXS; expiration within 28 days; <code>fill_or_kill</code> fails if not filled at once (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/protocol/hive_operations.cpp#L596-L640"><code>ops.cpp:596-614</code></a>, <a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_transfer.cpp#L588-L642"><code>ev_tr:588-613</code></a>).</td>
 <td>Trades against the book: <code>fill_order</code> for each match; the rest stays until filled, cancelled or expired (<code>limit_order_cancelled</code>).</td>
 <td>H, E, M, S</td>
 </tr>
@@ -883,35 +883,35 @@
 <tr>
 <td><code>account_create</code> (9)</td>
 <td><code>fee</code>, <code>creator</code>, <code>new_account_name</code>, <code>owner</code>, <code>active</code>, <code>posting</code>, <code>memo_key</code>, <code>json_metadata</code></td>
-<td>Name 3 to 16 characters in Hive's format. Each authority up to 40 keys and accounts (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/protocol/hive_operations.cpp#L45-L66"><code>ops.cpp:45-66</code></a>). The fee must equal the median account creation fee exactly, 20.000 PIXA on 2026-10-08 (<code>condenser_api.get_chain_properties</code>), and the creator pays it (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_account.cpp#L156-L208"><code>ev_acc:156-208</code></a>).</td>
+<td>Name 3 to 16 characters in Hive's format. Each authority up to 40 keys and accounts (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/protocol/hive_operations.cpp#L45-L66"><code>ops.cpp:45-66</code></a>). The fee must equal the median account creation fee exactly, 20.000 PIXA on 2026-10-08 (<code>condenser_api.get_chain_properties</code>), and the creator pays it (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_account.cpp#L156-L208"><code>ev_acc:156-208</code></a>).</td>
 <td>Creates the account with no stake; the fee is sent to <code>null</code> and burned. Emits <code>account_created</code>.</td>
 <td>H, E, S (the account and its keys)</td>
 </tr>
 <tr>
 <td><code>claim_account</code> (22)</td>
 <td><code>creator</code>, <code>fee</code>, <code>extensions</code> (empty)</td>
-<td>Either the exact median fee, burned, or a fee of 0, which takes a ticket from the subsidy pool and is charged in credits; a ticket can be claimed only in a block whose producer has subsidy left (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_account.cpp#L402-L462"><code>ev_acc:402-462</code></a>).</td>
+<td>Either the exact median fee, burned, or a fee of 0, which takes a ticket from the subsidy pool and is charged in credits; a ticket can be claimed only in a block whose producer has subsidy left (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_account.cpp#L402-L462"><code>ev_acc:402-462</code></a>).</td>
 <td>Adds one to the creator's <code>pending_claimed_accounts</code>.</td>
 <td>H, E, N (with fee 0)</td>
 </tr>
 <tr>
 <td><code>create_claimed_account</code> (23)</td>
 <td><code>creator</code>, <code>new_account_name</code>, <code>owner</code>, <code>active</code>, <code>posting</code>, <code>memo_key</code>, <code>json_metadata</code>, <code>extensions</code> (empty)</td>
-<td>The creator holds a ticket (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_account.cpp#L464-L497"><code>ev_acc:464-497</code></a>).</td>
+<td>The creator holds a ticket (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_account.cpp#L464-L497"><code>ev_acc:464-497</code></a>).</td>
 <td>Creates the account and spends the ticket. Emits <code>account_created</code>.</td>
 <td>H, E, S</td>
 </tr>
 <tr>
 <td><code>account_update</code> (10)</td>
 <td><code>account</code>, <code>owner</code>, <code>active</code>, <code>posting</code>, <code>memo_key</code>, <code>json_metadata</code></td>
-<td>Owner changes need the owner key and are allowed twice an hour (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_account.cpp#L286-L358"><code>ev_acc:286-358</code></a>). A new authority may not reference an account that does not exist.</td>
+<td>Owner changes need the owner key and are allowed twice an hour (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_account.cpp#L286-L358"><code>ev_acc:286-358</code></a>). A new authority may not reference an account that does not exist.</td>
 <td>Replaces the authorities given; records the previous owner authority in the owner history (see recovery).</td>
 <td>H, E, S (new authorities)</td>
 </tr>
 <tr>
 <td><code>account_update2</code> (43)</td>
 <td>as above, plus <code>posting_json_metadata</code></td>
-<td>The level depends on what changes: owner for <code>owner</code>; active for <code>active</code>, <code>posting</code>, <code>memo_key</code> or <code>json_metadata</code>; posting when only <code>posting_json_metadata</code> changes (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/protocol/include/hive/protocol/hive_operations.hpp#L74-L110"><code>hive_operations.hpp:74-110</code></a>). The app writes profiles this way (<a href="../product/account-settings.html#your-profile">Account Settings</a>).</td>
+<td>The level depends on what changes: owner for <code>owner</code>; active for <code>active</code>, <code>posting</code>, <code>memo_key</code> or <code>json_metadata</code>; posting when only <code>posting_json_metadata</code> changes (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/protocol/include/hive/protocol/hive_operations.hpp#L74-L110"><code>hive_operations.hpp:74-110</code></a>). The app writes profiles this way (<a href="../product/account-settings.html#your-profile">Account Settings</a>).</td>
 <td>As <code>account_update</code>; <code>posting_json_metadata</code> is stored separately.</td>
 <td>H, E, S</td>
 </tr>
@@ -919,27 +919,27 @@
 <td><code>change_recovery_account</code> (26)</td>
 <td><code>account_to_recover</code>, <code>new_recovery_account</code>, <code>extensions</code></td>
 <td>The new partner must exist.</td>
-<td>Takes effect 30 days later: <code>changed_recovery_account</code> (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_account.cpp#L589-L615"><code>ev_acc:589-615</code></a>).</td>
+<td>Takes effect 30 days later: <code>changed_recovery_account</code> (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_account.cpp#L589-L615"><code>ev_acc:589-615</code></a>).</td>
 <td>H, E, S</td>
 </tr>
 <tr>
 <td><code>request_account_recovery</code> (24)</td>
 <td><code>recovery_account</code>, <code>account_to_recover</code>, <code>new_owner_authority</code>, <code>extensions</code></td>
-<td>Signed by the account's recovery partner; the new authority must be usable and not open (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_account.cpp#L499-L552"><code>ev_acc:499-552</code></a>).</td>
+<td>Signed by the account's recovery partner; the new authority must be usable and not open (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_account.cpp#L499-L552"><code>ev_acc:499-552</code></a>).</td>
 <td>Opens a request that expires after 1 day.</td>
 <td>H, E, S</td>
 </tr>
 <tr>
 <td><code>recover_account</code> (25)</td>
 <td><code>account_to_recover</code>, <code>new_owner_authority</code>, <code>recent_owner_authority</code>, <code>extensions</code></td>
-<td>Signed by both authorities; the new one matches the request; the recent one appears in the account's owner history (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_account.cpp#L554-L587"><code>ev_acc:554-587</code></a>). <strong>Pixa:</strong> the chain records owner history from hardfork 30, 2026-10-07 12:00 UTC; an owner change made before then cannot serve as the recent authority (<a href="https://github.com/pixagram-blockchain/pixagram/blob/746118eb3b87dcca768b72fa262ad2aa63e1f177/libraries/chain/database.cpp#L1733"><code>database.cpp:1733</code></a>; <a href="../guides/keys-and-recovery.html">Keys and Recovery</a>). Once an hour per account.</td>
+<td>Signed by both authorities; the new one matches the request; the recent one appears in the account's owner history (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_account.cpp#L554-L587"><code>ev_acc:554-587</code></a>). <strong>Pixa:</strong> the chain records owner history from hardfork 30, 2026-10-07 12:00 UTC; an owner change made before then cannot serve as the recent authority (<a href="https://github.com/pixagram-blockchain/pixacore/blob/746118eb3b87dcca768b72fa262ad2aa63e1f177/libraries/chain/database.cpp#L1733"><code>database.cpp:1733</code></a>; <a href="../guides/keys-and-recovery.html">Keys and Recovery</a>). Once an hour per account.</td>
 <td>Sets the new owner authority.</td>
 <td>H, E, S</td>
 </tr>
 <tr>
 <td><code>decline_voting_rights</code> (36)</td>
 <td><code>account</code>, <code>decline</code></td>
-<td>One request at a time; <code>decline: false</code> cancels it before it takes effect (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_account.cpp#L617-L643"><code>ev_acc:617-643</code></a>).</td>
+<td>One request at a time; <code>decline: false</code> cancels it before it takes effect (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_account.cpp#L617-L643"><code>ev_acc:617-643</code></a>).</td>
 <td>After 30 days the account can never vote again: <code>declined_voting_rights</code>, and <code>proxy_cleared</code> if it had a proxy.</td>
 <td>H, E, S</td>
 </tr>
@@ -960,35 +960,35 @@
 <tr>
 <td><code>witness_update</code> (11)</td>
 <td><code>owner</code>, <code>url</code>, <code>block_signing_key</code>, <code>props</code> (<code>account_creation_fee</code>, <code>maximum_block_size</code>, <code>hbd_interest_rate</code>), <code>fee</code></td>
-<td>URL 1 to 2,048 bytes; block size between 128 KiB and 2 MiB; interest 0 (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/protocol/hive_operations.cpp#L276-L285"><code>ops.cpp:276-285</code></a>, <a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator.cpp#L71-L120"><code>ev:71-120</code></a>). The fee field is ignored.</td>
+<td>URL 1 to 2,048 bytes; block size between 128 KiB and 2 MiB; interest 0 (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/protocol/hive_operations.cpp#L276-L285"><code>ops.cpp:276-285</code></a>, <a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator.cpp#L71-L120"><code>ev:71-120</code></a>). The fee field is ignored.</td>
 <td>Registers the account as a witness, or updates its key, URL and the parameters it votes for (<a href="../node-operators/become-a-witness.html">Become a Witness</a>).</td>
 <td>H, E, S</td>
 </tr>
 <tr>
 <td><code>witness_set_properties</code> (42)</td>
 <td><code>owner</code>, <code>props</code> (a map; <code>key</code> required), <code>extensions</code></td>
-<td><code>key</code> must be the witness's current signing key, and the transaction is signed with it. Properties: <code>account_creation_fee</code>, <code>maximum_block_size</code>, <code>hbd_interest_rate</code> (must be 0), <code>account_subsidy_budget</code>, <code>account_subsidy_decay</code>, <code>new_signing_key</code>, <code>hbd_exchange_rate</code>, <code>url</code> (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/protocol/hive_operations.cpp#L287-L391"><code>ops.cpp:287-391</code></a>, <a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator.cpp#L122-L226"><code>ev:122-226</code></a>).</td>
+<td><code>key</code> must be the witness's current signing key, and the transaction is signed with it. Properties: <code>account_creation_fee</code>, <code>maximum_block_size</code>, <code>hbd_interest_rate</code> (must be 0), <code>account_subsidy_budget</code>, <code>account_subsidy_decay</code>, <code>new_signing_key</code>, <code>hbd_exchange_rate</code>, <code>url</code> (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/protocol/hive_operations.cpp#L287-L391"><code>ops.cpp:287-391</code></a>, <a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator.cpp#L122-L226"><code>ev:122-226</code></a>).</td>
 <td>Updates the properties given, including the price feed. Values are serialized, so libraries must encode them (<a href="../developers/sdks-and-libraries.html">SDKs and Libraries</a>).</td>
 <td>H, E</td>
 </tr>
 <tr>
 <td><code>feed_publish</code> (7)</td>
 <td><code>publisher</code>, <code>exchange_rate</code> (<code>base</code> in PXS, <code>quote</code> in PIXA)</td>
-<td>The publisher is a witness; the price has PXS as base and PIXA as quote, for example <code>{&quot;base&quot;:&quot;1.000 PXS&quot;,&quot;quote&quot;:&quot;51.833 PIXA&quot;}</code> (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator.cpp#L638-L653"><code>ev:638-653</code></a>).</td>
+<td>The publisher is a witness; the price has PXS as base and PIXA as quote, for example <code>{&quot;base&quot;:&quot;1.000 PXS&quot;,&quot;quote&quot;:&quot;51.833 PIXA&quot;}</code> (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator.cpp#L638-L653"><code>ev:638-653</code></a>).</td>
 <td>Sets the witness's feed and its time; the chain takes the median of the scheduled witnesses' feeds every hour (<a href="../pixa-supra/oracle-and-price-feed.html">Oracle and Price Feed</a>).</td>
 <td>H, E</td>
 </tr>
 <tr>
 <td><code>account_witness_vote</code> (12)</td>
 <td><code>account</code>, <code>witness</code>, <code>approve</code></td>
-<td>At most 30 witnesses; not while a proxy is set; the account can vote (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator.cpp#L284-L348"><code>ev:284-348</code></a>).</td>
+<td>At most 30 witnesses; not while a proxy is set; the account can vote (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator.cpp#L284-L348"><code>ev:284-348</code></a>).</td>
 <td>Adds or removes the account's full governance weight for that witness (<a href="../governance/witnesses-and-dpos.html#how-witnesses-are-elected">Witnesses and DPoS</a>).</td>
 <td>H, E, S</td>
 </tr>
 <tr>
 <td><code>account_witness_proxy</code> (13)</td>
 <td><code>account</code>, <code>proxy</code> (empty removes it)</td>
-<td>Not oneself; no loops; at most 4 levels; must change (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator.cpp#L228-L282"><code>ev:228-282</code></a>).</td>
+<td>Not oneself; no loops; at most 4 levels; must change (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator.cpp#L228-L282"><code>ev:228-282</code></a>).</td>
 <td>The proxy votes with the account's weight for witnesses and proposals; the account's own witness votes are cleared.</td>
 <td>H, E</td>
 </tr>
@@ -1009,21 +1009,21 @@
 <tr>
 <td><code>create_proposal</code> (44)</td>
 <td><code>creator</code>, <code>receiver</code>, <code>start_date</code>, <code>end_date</code>, <code>daily_pay</code> in PXS, <code>subject</code>, <code>permlink</code>, <code>extensions</code></td>
-<td>Subject up to 80 bytes; the permlink names a post by the creator or the receiver; the end date in the future. Fee 10.000 PXS, plus 1.000 PXS for each day beyond 60, paid to the treasury (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/dhf_evaluator.cpp#L32-L100"><code>dhf:32-100</code></a>).</td>
+<td>Subject up to 80 bytes; the permlink names a post by the creator or the receiver; the end date in the future. Fee 10.000 PXS, plus 1.000 PXS for each day beyond 60, paid to the treasury (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/dhf_evaluator.cpp#L32-L100"><code>dhf:32-100</code></a>).</td>
 <td>Creates the proposal; <code>proposal_fee</code>. Approved proposals are paid hourly while the fund lasts (<a href="../governance/decentralized-pixa-fund.html">Decentralized Pixa Fund</a>).</td>
 <td>H, E, S (for the proposal's lifetime)</td>
 </tr>
 <tr>
 <td><code>update_proposal</code> (47)</td>
 <td><code>proposal_id</code>, <code>creator</code>, <code>daily_pay</code>, <code>subject</code>, <code>permlink</code>, <code>extensions</code> (optional new <code>end_date</code>)</td>
-<td>Only the creator; pay can only go down and the end date only earlier (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/dhf_evaluator.cpp#L103-L153"><code>dhf:103-153</code></a>).</td>
+<td>Only the creator; pay can only go down and the end date only earlier (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/dhf_evaluator.cpp#L103-L153"><code>dhf:103-153</code></a>).</td>
 <td>Changes the proposal.</td>
 <td>H, E</td>
 </tr>
 <tr>
 <td><code>update_proposal_votes</code> (45)</td>
 <td><code>voter</code>, <code>proposal_ids</code> (up to 5), <code>approve</code>, <code>extensions</code></td>
-<td>The voter can vote; the proposals exist and have not ended (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/dhf_evaluator.cpp#L155-L211"><code>dhf:155-211</code></a>).</td>
+<td>The voter can vote; the proposals exist and have not ended (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/dhf_evaluator.cpp#L155-L211"><code>dhf:155-211</code></a>).</td>
 <td>Adds or removes the voter's full weight on each proposal.</td>
 <td>H, E, S</td>
 </tr>
@@ -1113,27 +1113,27 @@
 <tr>
 <td><code>pow</code> (14), <code>pow2</code> (30)</td>
 <td>Mining ended with Steem's hardforks 13 and 17, both applied at Pixa's block 1</td>
-<td><a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator.cpp#L535-L545"><code>ev:535-545</code></a></td>
+<td><a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator.cpp#L535-L545"><code>ev:535-545</code></a></td>
 </tr>
 <tr>
 <td><code>witness_block_approve</code> (16)</td>
 <td>Rejected from blocks: <code>Operation excluded from blocks.</code></td>
-<td><a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator.cpp#L656-L661"><code>ev:656-661</code></a></td>
+<td><a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator.cpp#L656-L661"><code>ev:656-661</code></a></td>
 </tr>
 <tr>
 <td><code>custom_binary</code> (35)</td>
 <td>Rejected: <code>Operation disallowed.</code></td>
-<td><a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator.cpp#L403-L412"><code>ev:403-412</code></a></td>
+<td><a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator.cpp#L403-L412"><code>ev:403-412</code></a></td>
 </tr>
 <tr>
 <td><code>reset_account</code> (37), <code>set_reset_account</code> (38)</td>
 <td>Placeholders whose <code>validate()</code> always fails. No block ever held one; from release 1.31 number 37 is <code>nft_operation</code></td>
-<td><a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/protocol/hive_operations.cpp#L769-L777"><code>ops.cpp:769-777</code></a></td>
+<td><a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/protocol/hive_operations.cpp#L769-L777"><code>ops.cpp:769-777</code></a></td>
 </tr>
 <tr>
 <td><code>account_create_with_delegation</code> (41)</td>
 <td>Rejected since Steem's hardfork 20</td>
-<td><a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_account.cpp#L210-L213"><code>ev_acc:210-213</code></a></td>
+<td><a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_account.cpp#L210-L213"><code>ev_acc:210-213</code></a></td>
 </tr>
 </tbody>
 </table></div>
@@ -1236,7 +1236,7 @@
 <tr>
 <td>67</td>
 <td><code>dhf_funding</code></td>
-<td>Every hour, at maintenance: the treasury's share of issuance accumulated since the last one, in PXS; the per-block share is exact since HF30 (<a href="https://github.com/pixagram-blockchain/pixagram/blob/746118eb3b87dcca768b72fa262ad2aa63e1f177/libraries/chain/include/hive/chain/util/dhf_funding.hpp"><code>dhf_funding.hpp</code></a>, <a href="https://github.com/pixagram-blockchain/pixagram/blob/746118eb3b87dcca768b72fa262ad2aa63e1f177/libraries/chain/util/dhf_processor.cpp#L326-L338"><code>dhf_processor.cpp:326-338</code></a>)</td>
+<td>Every hour, at maintenance: the treasury's share of issuance accumulated since the last one, in PXS; the per-block share is exact since HF30 (<a href="https://github.com/pixagram-blockchain/pixacore/blob/746118eb3b87dcca768b72fa262ad2aa63e1f177/libraries/chain/include/hive/chain/util/dhf_funding.hpp"><code>dhf_funding.hpp</code></a>, <a href="https://github.com/pixagram-blockchain/pixacore/blob/746118eb3b87dcca768b72fa262ad2aa63e1f177/libraries/chain/util/dhf_processor.cpp#L326-L338"><code>dhf_processor.cpp:326-338</code></a>)</td>
 </tr>
 <tr>
 <td>68</td>
@@ -1266,7 +1266,7 @@
 <tr>
 <td>73</td>
 <td><code>ineffective_delete_comment</code></td>
-<td>Never on Pixa: it recorded a delete that could not take effect before Steem's hardfork 19, and since then such a delete is rejected instead (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_social.cpp#L69-L76"><code>ev_soc:69-76</code></a>)</td>
+<td>Never on Pixa: it recorded a delete that could not take effect before Steem's hardfork 19, and since then such a delete is rejected instead (<a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_social.cpp#L69-L76"><code>ev_soc:69-76</code></a>)</td>
 </tr>
 <tr>
 <td>74</td>
@@ -1424,12 +1424,12 @@
 </table></div>
 <h2 id="sources">Sources<a class="anchor" href="#sources" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
 <ul>
-<li><strong>Code</strong>, at commit <a href="https://github.com/pixagram-blockchain/pixagram/tree/48f75a28840c24e5a5b42ccb4f94dc8668ecb443"><code>48f75a2</code></a> unless marked v1.30.0. Abbreviations: <code>ops.cpp</code> = <code>libraries/protocol/hive_operations.cpp</code>; <code>ev</code> = <code>libraries/chain/hive_evaluator.cpp</code>; <code>ev_acc</code>, <code>ev_soc</code>, <code>ev_tr</code> = <code>hive_evaluator_account.cpp</code>, <code>hive_evaluator_social.cpp</code>, <code>hive_evaluator_transfer.cpp</code>; <code>dhf</code> = <code>dhf_evaluator.cpp</code>. The operation list: <a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/protocol/include/hive/protocol/operations.hpp#L21-L129"><code>operations.hpp:21-129</code></a>. Resource counting: <a href="https://github.com/pixagram-blockchain/pixagram/blob/746118eb3b87dcca768b72fa262ad2aa63e1f177/libraries/chain/rc/resource_count.cpp#L198-L560"><code>resource_count.cpp:198-560</code> at v1.30.0</a>.</li>
-<li><strong>Hardfork 30:</strong> <a href="../governance/protocol-upgrades.html#hardfork-30">Protocol Upgrades</a> and <a href="https://github.com/pixagram-blockchain/pixagram/blob/746118eb3b87dcca768b72fa262ad2aa63e1f177/libraries/protocol/hardfork.d/1_30.hf"><code>1_30.hf</code></a>.</li>
+<li><strong>Code</strong>, at commit <a href="https://github.com/pixagram-blockchain/pixacore/tree/48f75a28840c24e5a5b42ccb4f94dc8668ecb443"><code>48f75a2</code></a> unless marked v1.30.0. Abbreviations: <code>ops.cpp</code> = <code>libraries/protocol/hive_operations.cpp</code>; <code>ev</code> = <code>libraries/chain/hive_evaluator.cpp</code>; <code>ev_acc</code>, <code>ev_soc</code>, <code>ev_tr</code> = <code>hive_evaluator_account.cpp</code>, <code>hive_evaluator_social.cpp</code>, <code>hive_evaluator_transfer.cpp</code>; <code>dhf</code> = <code>dhf_evaluator.cpp</code>. The operation list: <a href="https://github.com/pixagram-blockchain/pixacore/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/protocol/include/hive/protocol/operations.hpp#L21-L129"><code>operations.hpp:21-129</code></a>. Resource counting: <a href="https://github.com/pixagram-blockchain/pixacore/blob/746118eb3b87dcca768b72fa262ad2aa63e1f177/libraries/chain/rc/resource_count.cpp#L198-L560"><code>resource_count.cpp:198-560</code> at v1.30.0</a>.</li>
+<li><strong>Hardfork 30:</strong> <a href="../governance/protocol-upgrades.html#hardfork-30">Protocol Upgrades</a> and <a href="https://github.com/pixagram-blockchain/pixacore/blob/746118eb3b87dcca768b72fa262ad2aa63e1f177/libraries/protocol/hardfork.d/1_30.hf"><code>1_30.hf</code></a>.</li>
 <li><strong>Live chain</strong>, 2026-10-08: <code>condenser_api.get_chain_properties</code> (fee 20.000 PIXA), <code>condenser_api.get_dynamic_global_properties</code>, <code>market_history_api.get_recent_trades</code>, and the <code>effective_comment_vote</code> of a 50-VESTS account's vote after HF30 (950,000 rshares).</li>
 <li><a href="https://developers.hive.io/">Hive developer portal</a>: &quot;Broadcast Ops&quot; and &quot;Virtual Ops&quot;.</li>
 </ul>
-</div><footer class="doc-foot"><a class="btn text small" href="https://github.com/pixagram-blockchain/information/edit/main/11-protocol-reference/operations-reference.md"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a><span>Built from <a href="https://github.com/pixagram-blockchain/information/tree/4b624e10ea062886a279b8e95e3e2fc504504830">information@4b624e1</a>, 2026-12-12. Text under the <a href="https://github.com/pixagram-blockchain/information/blob/main/LICENSE">MIT License</a>; the Pixagram name and logo are not covered by it.</span></footer><nav class="pager" aria-label="Previous and next page"><a class="prev" href="index.html"><span class="k">Previous</span><span class="t">Protocol reference</span></a><a class="next" href="transaction-lifecycle.html"><span class="k">Next</span><span class="t">Transaction Lifecycle</span></a></nav></main>
+</div><footer class="doc-foot"><a class="btn text small" href="https://github.com/pixagram-blockchain/information/edit/main/11-protocol-reference/operations-reference.md"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a><span>Built from <a href="https://github.com/pixagram-blockchain/information/tree/96514a67d1f76fa44bc8c2bc724239c7df0ebaa4">information@96514a6</a>, 2026-12-12. Text under the <a href="https://github.com/pixagram-blockchain/information/blob/main/LICENSE">MIT License</a>; the Pixagram name and logo are not covered by it.</span></footer><nav class="pager" aria-label="Previous and next page"><a class="prev" href="index.html"><span class="k">Previous</span><span class="t">Protocol reference</span></a><a class="next" href="transaction-lifecycle.html"><span class="k">Next</span><span class="t">Transaction Lifecycle</span></a></nav></main>
 <aside class="otp" aria-label="Page tools"><h2>On this page</h2><nav class="toc" aria-label="On this page"><ul><li><a href="#how-to-read-this-page">How to read this page</a></li><li><a href="#the-50-operations">The 50 operations</a></li><li><a href="#content-and-voting">Content and voting</a></li><li><a href="#custom-data">Custom data</a></li><li><a href="#transfers-savings-and-escrow">Transfers, savings and escrow</a></li><li><a href="#staking">Staking</a></li><li><a href="#pxs-and-the-internal-market">PXS and the internal market</a></li><li><a href="#accounts-and-keys">Accounts and keys</a></li><li><a href="#witnesses-and-feeds">Witnesses and feeds</a></li><li><a href="#the-decentralized-pixa-fund">The Decentralized Pixa Fund</a></li><li><a href="#nfts">NFTs</a></li><li><a href="#disabled-or-unusable">Disabled or unusable</a></li><li><a href="#virtual-operations">Virtual operations</a></li><li><a href="#compared-with-hive">Compared with Hive</a></li><li><a href="#sources">Sources</a></li></ul></nav><div class="src"><a href="https://github.com/pixagram-blockchain/information/blob/main/11-protocol-reference/operations-reference.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#code"/></svg>View the Markdown</a><a href="https://github.com/pixagram-blockchain/information/edit/main/11-protocol-reference/operations-reference.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a></div></aside>
 </div>
 <footer class="footer">

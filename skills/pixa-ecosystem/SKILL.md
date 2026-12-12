@@ -52,8 +52,9 @@ Repositories outside that list that you will need:
 | [`witness-status`](https://github.com/pixagram-blockchain/witness-status) | The witness status page and a CLI health check (`npx github:pixagram-blockchain/witness-status#<commit> --check`). |
 
 **Old names still resolve to old code.** `pixagram-blockchain/pixagram` (node), `dpixa` (client) and
-`hivemind` (indexer) still exist and stop at the pre-HF31 state; documentation written before December 2026
-links to them. For hardfork 31 code use `pixacore`, `pixaclient` and `pixamind`.
+`hivemind` (indexer) still exist and stop at the pre-HF31 state. Do not link them: `pixacore`, `pixaclient`
+and `pixamind` hold their whole history, so a permalink to an old commit works there with the same hash,
+and the wiki cites every commit in the new repositories.
 
 ## Where the documentation lives
 
