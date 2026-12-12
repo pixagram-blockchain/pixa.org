@@ -29,6 +29,7 @@
       <a href="../../wiki/index.html" aria-current="page">Wiki</a>
       <a href="../../explorer/">Explorer</a>
       <a href="../../witness.html">Witness setup</a>
+      <a href="../../bigmac.html">Big Mac prices</a>
     </nav>
     <div class="appbar-actions">
       <button class="search-trigger" type="button" data-search-open aria-label="Search the wiki"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#search"/></svg><span>Search the wiki</span><kbd>/</kbd></button>
@@ -107,6 +108,7 @@
 <li><a class="nav-i" href="../governance/witnesses-and-dpos.html">Witnesses and DPoS</a></li>
 <li><a class="nav-i" href="../governance/decentralized-pixa-fund.html">Decentralized Pixa Fund</a></li>
 <li><a class="nav-i" href="../governance/protocol-upgrades.html">Protocol Upgrades</a></li>
+<li><a class="nav-i" href="../governance/hardfork-31.html">Hardfork 31</a></li>
 <li><a class="nav-i" href="../governance/decentralization-and-safeguards.html">Decentralization and Safeguards</a></li>
 <li><a class="nav-i" href="../governance/constitution.html">Constitution</a></li>
 </ul></details>
@@ -230,7 +232,7 @@
 </ul></details>
 </nav>
 <main class="doc" id="content"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Wiki</a><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#chevron_right"/></svg><a href="index.html">History and design</a></nav><h1>Network Timeline</h1><div class="prose-doc"><div class="status"><span class="chip"><span class="px-live" aria-hidden="true"></span><span class="sr-only">Status: </span>Live</span><div class="status-text">
-<p>Dated from the chain's blocks, the repositories' commits and the published documents. Last entry 2026-11-03.</p>
+<p>Dated from the chain's blocks, the repositories' commits and the published documents. Last entry 2026-12-12.</p>
 </div></div>
 <p>Every dated fact about the Pixa network in one place: what happened, when, and where the date comes from. Each entry is a block timestamp, a commit, a release or a document, so it can be checked. Events that are only planned are on the <a href="../start-here/roadmap.html">Roadmap</a>; the Steem and Hive history that leads up to genesis is on <a href="../start-here/from-steem-to-hive-to-pixa.html">From STEEM to HIVE to PIXA</a>.</p>
 <p>Times are UTC. Blocks come every 3 seconds, but a slot is missed now and then, so a block's time is read from <code>condenser_api.get_block_header</code>, not computed from its number: by 2026-10-08 the head block, 979,867, sat 1,075 slots, about 54 minutes, behind where an unbroken sequence would put it. Where PXS is mentioned, PXS promises no price; the feed figures are the witnesses' reference, not a market.</p>
@@ -518,6 +520,62 @@
 </tr>
 </tbody>
 </table></div>
+<h2 id="2026-12-hardfork-31-is-released">2026-12: hardfork 31 is released<a class="anchor" href="#2026-12-hardfork-31-is-released" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Date (UTC)</th>
+<th>Block</th>
+<th>Event</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2026-11-24 14:38</td>
+<td></td>
+<td>The node's code moves to a new repository, <code>pixagram-blockchain/pixacore</code>, which names the PIXA and PXS fields after Pixa</td>
+<td><a href="https://github.com/pixagram-blockchain/pixacore/pull/1"><code>pixacore</code> pull request 1</a></td>
+</tr>
+<tr>
+<td>2026-12-10 08:40</td>
+<td></td>
+<td>NFTs, the voting bar and the author reward curve, until then written as hardfork 32, are folded into hardfork 31 and dated 2026-12-21 12:00</td>
+<td><a href="https://github.com/pixagram-blockchain/pixacore/pull/5"><code>pixacore</code> pull request 5</a></td>
+</tr>
+<tr>
+<td>2026-12-10 09:47</td>
+<td></td>
+<td>Tag <code>v1.31.0</code>, commit <code>1d23b6e</code>, with binaries. Its full build, the one the Docker image makes, does not compile</td>
+<td><a href="https://github.com/pixagram-blockchain/pixacore/releases/tag/v1.31.0"><code>pixacore</code> release</a></td>
+</tr>
+<tr>
+<td>2026-12-12 00:23</td>
+<td></td>
+<td>Tag <code>v1.31.1</code>, commit <code>75e1cf0</code>: 1.31.0 with the build fixed. HAF <code>v1.31.1</code> and Pixamind <code>v1.0.0</code>, the indexer that replaces Hivemind, are tagged in the same minute</td>
+<td><a href="https://github.com/pixagram-blockchain/pixacore/releases/tag/v1.31.1"><code>pixacore</code></a>, <a href="https://github.com/pixagram-blockchain/haf/releases/tag/v1.31.1"><code>haf</code></a> and <a href="https://github.com/pixagram-blockchain/pixamind/releases/tag/v1.0.0"><code>pixamind</code></a> releases</td>
+</tr>
+<tr>
+<td>2026-12-12 00:25 to 01:14</td>
+<td></td>
+<td>The images <code>pixarex/pixamind:1.0.0</code>, <code>pixarex/pixacore:1.31.1</code> and <code>pixarex/haf:1.31.1</code> are published. They are named after their repositories, under <code>pixarex</code> on Docker Hub; the images up to 1.30.1 were <code>pixadock/pixagram</code>, <code>pixadock/pixagram-haf</code> and <code>pixadock/hivemind</code></td>
+<td>Docker Hub, <code>hub.docker.com/v2/repositories/pixarex/…/tags</code></td>
+</tr>
+<tr>
+<td>2026-12-12 09:11</td>
+<td></td>
+<td>The <code>witness</code> and <code>pixagram-node</code> repositories move to the 1.31.1 images, and their services take the names <code>pixacore</code>, <code>haf</code> and <code>pixamind</code></td>
+<td><a href="https://github.com/pixagram-blockchain/witness/commit/c709729"><code>witness</code> commit <code>c709729</code></a>, <a href="https://github.com/pixagram-blockchain/pixagram-node/commit/669f60a"><code>pixagram-node</code> commit <code>669f60a</code></a></td>
+</tr>
+<tr>
+<td>2026-12-12 09:57</td>
+<td>2,847,222</td>
+<td>21 witnesses scheduled, all on 1.30.1; 17 have to run 1.31 for hardfork 31 to apply</td>
+<td><code>condenser_api.get_witness_schedule</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Hardfork 31 itself is planned, not past: it is on the <a href="../start-here/roadmap.html#planned-2026-12-21">Roadmap</a> and on <a href="../governance/hardfork-31.html">Hardfork 31</a> until it applies.</p>
 <h2 id="figures-over-time">Figures over time<a class="anchor" href="#figures-over-time" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
 <p>Values a reader may want to compare with today's. Each is the value at the date given; the live value is one call away (<a href="../reference/chain-parameters.html#reading-live-values">Chain Parameters</a>).</p>
 <div class="table-wrap"><table>
@@ -622,8 +680,8 @@ rpc<span class="w"> </span>account_history_api.get_ops_in_block<span class="w"> 
 <li><strong>Documents:</strong> <a href="../../index.html">pixa.org</a>'s node operator guide, version 1.0 of 2026-09-05; the essays listed on <a href="essays.html">Essays</a>.</li>
 <li>The other pages cited in each row hold the detail and their own sources.</li>
 </ul>
-</div><footer class="doc-foot"><a class="btn text small" href="https://github.com/pixagram-blockchain/information/edit/main/20-history-and-design/network-timeline.md"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a><span>Built from <a href="https://github.com/pixagram-blockchain/information/tree/e4afea2fb0d7e678c94eb2ae5c06ce65647046d3">information@e4afea2</a>, 2026-11-03. Text under the <a href="https://github.com/pixagram-blockchain/information/blob/main/LICENSE">MIT License</a>; the Pixagram name and logo are not covered by it.</span></footer><nav class="pager" aria-label="Previous and next page"><a class="prev" href="index.html"><span class="k">Previous</span><span class="t">History and design</span></a><a class="next" href="the-plan-revisited.html"><span class="k">Next</span><span class="t">The Plan Revisited</span></a></nav></main>
-<aside class="otp" aria-label="Page tools"><h2>On this page</h2><nav class="toc" aria-label="On this page"><ul><li><a href="#before-genesis">Before genesis</a></li><li><a href="#2026-09-genesis-and-hardfork-29">2026-09: genesis and hardfork 29</a></li><li><a href="#2026-10-hardfork-30">2026-10: hardfork 30</a></li><li><a href="#2026-10-and-2026-11-a-market-for-pixa-and-the-feed-reads-it">2026-10 and 2026-11: a market for PIXA, and the feed reads it</a></li><li><a href="#figures-over-time">Figures over time</a></li><li><a href="#how-to-date-something-yourself">How to date something yourself</a></li><li><a href="#sources">Sources</a></li></ul></nav><div class="src"><a href="https://github.com/pixagram-blockchain/information/blob/main/20-history-and-design/network-timeline.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#code"/></svg>View the Markdown</a><a href="https://github.com/pixagram-blockchain/information/edit/main/20-history-and-design/network-timeline.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a></div></aside>
+</div><footer class="doc-foot"><a class="btn text small" href="https://github.com/pixagram-blockchain/information/edit/main/20-history-and-design/network-timeline.md"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a><span>Built from <a href="https://github.com/pixagram-blockchain/information/tree/4b624e10ea062886a279b8e95e3e2fc504504830">information@4b624e1</a>, 2026-12-12. Text under the <a href="https://github.com/pixagram-blockchain/information/blob/main/LICENSE">MIT License</a>; the Pixagram name and logo are not covered by it.</span></footer><nav class="pager" aria-label="Previous and next page"><a class="prev" href="index.html"><span class="k">Previous</span><span class="t">History and design</span></a><a class="next" href="the-plan-revisited.html"><span class="k">Next</span><span class="t">The Plan Revisited</span></a></nav></main>
+<aside class="otp" aria-label="Page tools"><h2>On this page</h2><nav class="toc" aria-label="On this page"><ul><li><a href="#before-genesis">Before genesis</a></li><li><a href="#2026-09-genesis-and-hardfork-29">2026-09: genesis and hardfork 29</a></li><li><a href="#2026-10-hardfork-30">2026-10: hardfork 30</a></li><li><a href="#2026-10-and-2026-11-a-market-for-pixa-and-the-feed-reads-it">2026-10 and 2026-11: a market for PIXA, and the feed reads it</a></li><li><a href="#2026-12-hardfork-31-is-released">2026-12: hardfork 31 is released</a></li><li><a href="#figures-over-time">Figures over time</a></li><li><a href="#how-to-date-something-yourself">How to date something yourself</a></li><li><a href="#sources">Sources</a></li></ul></nav><div class="src"><a href="https://github.com/pixagram-blockchain/information/blob/main/20-history-and-design/network-timeline.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#code"/></svg>View the Markdown</a><a href="https://github.com/pixagram-blockchain/information/edit/main/20-history-and-design/network-timeline.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a></div></aside>
 </div>
 <footer class="footer">
   <div class="footer-in">
@@ -640,6 +698,7 @@ rpc<span class="w"> </span>account_history_api.get_ops_in_block<span class="w"> 
           <li><a href="../../wiki/index.html">Wiki</a></li>
           <li><a href="../../explorer/">Explorer</a></li>
           <li><a href="../../witness.html">Witness setup</a></li>
+          <li><a href="../../bigmac.html">Big Mac prices</a></li>
           <li><a href="../../skill/SKILL.md" download="SKILL.md">SKILL.md</a></li>
         </ul>
       </div>

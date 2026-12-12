@@ -1,15 +1,15 @@
 ---
 name: pixa-hf31
-description: Use for anything that hardfork 31 (release 1.31.0, mainnet 2026-12-21 12:00 UTC) changes on the Pixa blockchain - native NFTs (operation 37), the 3% voting bar, the capped_quadratic author reward curve, Pixa field names in node JSON, upstream Hive HF29 features - and what developers, indexers and witnesses must do about it.
+description: Use for anything that hardfork 31 (release 1.31.1, mainnet 2026-12-21 12:00 UTC) changes on the Pixa blockchain - native NFTs (operation 37), the 3% voting bar, the capped_quadratic author reward curve, Pixa field names in node JSON, upstream Hive HF29 features - and what developers, indexers and witnesses must do about it.
 ---
 
 # Hardfork 31
 
 | | |
 |---|---|
-| Release | pixacore **1.31.0** (`HIVE_BLOCKCHAIN_VERSION`), `HIVE_NUM_HARDFORKS` = 31 |
+| Release | pixacore **1.31.1** (`HIVE_BLOCKCHAIN_VERSION`), `HIVE_NUM_HARDFORKS` = 31. 1.31.0 (2026-12-10) is the same node, but its full build, the one the Docker image makes, did not compile: it has binaries and no image. 1.31.1 (2026-12-12) fixes the build; both vote for hardfork `1.31.0`. |
 | Mainnet time | **Monday 2026-12-21 12:00:00 UTC** (`HIVE_HARDFORK_1_31_TIME = 1797854400`) |
-| Activation | the first block at or after that time for which the scheduled witnesses run 1.31.0 and vote for it (quorum `ceil(scheduled × 17/21)`) |
+| Activation | the first block at or after that time for which the scheduled witnesses run 1.31 and vote for it (quorum `ceil(scheduled × 17/21)`: 17 of 21; with fewer, it waits for the seventeenth). A 1.30.1 node stops at that block. |
 | Source of truth | `pixacore/libraries/protocol/hardfork.d/1_31.hf`, `pixacore/doc/hf31-nft-and-voting-bar.md`, `pixacore/doc/hf31-reward-curve.md`, `pixacore/doc/devs/operations/37_nft.md` |
 | Previous | HF29 2026-09-18 block 402205 (reward fund reset, scaled quorum); HF30 2026-10-07 block 949330 (1% approval floor, security and economic fixes); 1.30.1 2026-10-15 (no hardfork, upstream 1.28.8) |
 
@@ -110,25 +110,37 @@ keys `hbd_interest_rate` / `hbd_exchange_rate` keep Hive's names (signed data). 
 - [ ] Show minted posts as non-editable (`nft_minted: true` on every Pixamind post object).
 
 **Indexers and HAF apps**
-- [ ] Rebuild HAF on the 1.31.0 node; on an existing database run the extension update
+- [ ] Rebuild HAF on the 1.31 node (image `pixarex/haf:1.31.1`); on an existing database run the extension update
       (`operation_types_update.sql`) so op types 37, 93, 94 exist.
 - [ ] `coalesce` both JSON spellings; typed columns (`hive.*_operation`) keep their names.
 - [ ] Handle never-expiring NFT offers (`1969-12-31T23:59:59`).
 
 **Witnesses** (see `pixa-witness-node`)
-- [ ] Run 1.31.0 **before** 2026-12-21 12:00 UTC. Running it is the vote; after activation, blocks from older
+- [ ] Run 1.31.1 **before** 2026-12-21 12:00 UTC. Running it is the vote; after activation, blocks from older
       versions are rejected.
-- [ ] The upgrade changes the state layout: replay (`--force-replay`) or load a 1.31.0 snapshot.
+- [ ] The upgrade changes the state layout: replay (`--force-replay`) or load a 1.31 snapshot.
+- [ ] The node's service is renamed `pixagram` → `pixacore`: stop the old one with
+      `docker compose down --remove-orphans`, and fix override files and scripts that name it.
 
-## Release state to verify (as of 2026-12-11)
+**API node operators** (see `pixa-api-node`)
+- [ ] Move hived, HAF and the indexer together to `pixarex/pixacore:1.31.1`, `pixarex/haf:1.31.1`,
+      `pixarex/pixamind:1.0.0`; HAF and Pixamind sync again (about a quarter of an hour).
+- [ ] Services are renamed after their repositories: `pixacore`, `haf`, `pixamind_setup`, `pixamind_sync`,
+      `pixamind`.
 
-Code for HF31 is merged on `main` of `pixacore`, `haf`, `pixamind` and `pixaclient` (2026-12-10). Not yet
-visible when this skill was written: a `pixadock/pixagram:1.31.0` image on Docker Hub (latest `1.30.1`),
-`@pixagram/dpixa` 1.7.0 on npm (latest `1.6.0`), any `pixadock/pixamind` image, and 1.31.0 pins in the
-`witness` and `pixagram-node` repositories. Check each before telling someone to pull it:
+## Release state to verify (as of 2026-12-12)
+
+Released on 2026-12-12: pixacore `v1.31.1`, haf `v1.31.1`, pixamind `v1.0.0`; the images
+`pixarex/pixacore:1.31.1`, `pixarex/haf:1.31.1`, `pixarex/pixamind:1.0.0` on Docker Hub (the images are named
+after their repositories; up to 1.30.1 they were `pixadock/pixagram`, `pixadock/pixagram-haf`,
+`pixadock/hivemind`); `@pixagram/dpixa` 1.7.0 on npm (2026-12-11); the `witness` and `pixagram-node`
+repositories pin 1.31.1. **Not yet on that day:** all 21 scheduled witnesses and the public API nodes still
+ran 1.30.1, and the app had no screen that mints or buys. Check before you assume otherwise:
 
 ```bash
-curl -s 'https://hub.docker.com/v2/repositories/pixadock/pixagram/tags?page_size=5' | jq -r '.results[].name'
+curl -s 'https://hub.docker.com/v2/repositories/pixarex/pixacore/tags?page_size=5' | jq -r '.results[].name'
+curl -s -X POST https://api.pixagram.com -H 'Content-Type: application/json' \
+  -d '{"jsonrpc":"2.0","method":"condenser_api.get_witness_schedule","params":[],"id":1}' | jq '.result | {majority_version, hardfork_required_witnesses}'
 npm view @pixagram/dpixa version
 curl -s -X POST https://api.pixagram.com -H 'Content-Type: application/json' \
   -d '{"jsonrpc":"2.0","method":"database_api.get_hardfork_properties","params":{},"id":1}'

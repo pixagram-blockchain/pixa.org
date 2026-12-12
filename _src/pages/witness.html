@@ -47,6 +47,7 @@
 <nav class="rail toc" aria-label="Contents">
   <ol>
     <li class="grp" aria-hidden="true">Understand</li>
+    <li><a href="#hf31">Hardfork 31: upgrade now</a></li>
     <li><a href="#what">What you are about to run</a></li>
     <li><a href="#where">Where to put it</a></li>
     <li><a href="#size">How big a server</a></li>
@@ -74,6 +75,32 @@
 <details class="toc-m"><summary>Contents {{ICON:keyboard_arrow_down}}</summary><div class="toc" id="tocm"></div></details>
 
 <!-- ============================================================================ -->
+<section id="hf31">
+  <h2>Hardfork 31: upgrade before 21 December 2026</h2>
+  <p>Hardfork 31 is dated <b>Monday 21 December 2026, 12:00 UTC</b>. It brings native NFTs, a new voting bar and a new author reward curve (<a href="/wiki/governance/hardfork-31.html">what changes</a>). It applies once 17 of the 21 scheduled witnesses run release 1.31.1; with fewer, it waits for the seventeenth. A node left on 1.30.1 stops at the hardfork, and the network refuses blocks signed by a witness on an older version. Until the hardfork applies, a 1.31.1 node follows today's rules, so upgrade as soon as you can.</p>
+  <p>From this release the images and the services are named after their repositories: <code>pixarex/pixacore</code>, <code>pixarex/haf</code> and <code>pixarex/pixamind</code>, in the services <code>pixacore</code>, <code>haf</code> and <code>pixamind</code>. They were <code>pixagram</code>, <code>pixagram_haf</code> and <code>hivemind</code>. That is why both upgrades stop the node with <code>docker compose down --remove-orphans</code>: after <code>git pull</code> the old services are no longer in the file, and without <code>--remove-orphans</code> their containers keep running and hold the ports. The data directories keep their names, <code>pixagram/</code> and <code>pixagram-haf/</code>.</p>
+  <h3>A witness</h3>
+<pre><code>git pull                               <span class="c"># 1.31.1, and the service's new name</span>
+docker compose pull pixacore           <span class="c"># the old node keeps producing meanwhile</span>
+docker compose down --remove-orphans   <span class="c"># stops the old node and the price feed</span>
+HIVED_EXTRA_ARGS="--force-replay --exit-before-sync" docker compose run --rm --no-deps pixacore
+docker compose up -d                   <span class="c"># the node and the price feed</span></code></pre>
+  <p>Do it right after one of your blocks: the replay takes about a minute, so the witness is away for about two. If the pull fails, stop there; the old node is still producing. After your next block, <code>condenser_api.get_witness_by_account</code> has to report <code>running_version</code> 1.31.1, <code>hardfork_version_vote</code> 1.31.0 and <code>hardfork_time_vote</code> 2026-12-21T12:00:00.</p>
+  <h3>An API node</h3>
+<pre><code>git pull                               <span class="c"># 1.31.1, Pixamind, the new names and routes</span>
+docker compose pull                    <span class="c"># the old stack keeps serving meanwhile</span>
+docker compose down --remove-orphans   <span class="c"># stops the whole stack, old names included</span>
+HIVED_EXTRA_ARGS="--force-replay --exit-before-sync" docker compose run --rm --no-deps pixacore
+sudo rm -rf pixagram-haf/haf_db_store pixagram-haf/blockchain pixagram-haf/logs pixagram-haf/p2p
+docker compose up -d</code></pre>
+  <p>HAF and Pixamind sync again from the consensus node; the API is away for about a quarter of an hour. Pixamind replaces Hivemind, answers the same calls and serves the NFTs.</p>
+  <aside class="note">{{ICON:warning}}<div>
+    <strong class="h">Check your override file and your scripts first</strong>
+    <p><code>git pull</code> does not touch <code>docker-compose.override.yml</code>, cron jobs or monitoring. A feed override with <code>--rpc=http://pixagram:7777</code> has to say <code>--rpc=http://pixacore:7777</code>, or the feed no longer reaches the node. A section headed <code>pixagram:</code>, <code>pixagram_haf:</code> or <code>hivemind:</code> has to take the new name, or Compose stops with <code>service "pixagram" has neither an image nor a build context specified</code>. Anything that calls <code>docker compose … pixagram</code> or reads <code>witness_pixagram_container</code> has to change too.</p>
+  </div></aside>
+</section>
+
+<!-- ============================================================================ -->
 <section id="what">
   <h2>What you are about to run</h2>
   <p>Pixagram is a fork of Hive. The chain closes a block every three seconds, and each block is signed by one of up to 21 servers called witnesses, in a shuffled order. Twenty of those seats go to the witnesses with the most stake-weighted votes; the twenty-first rotates among everyone else. While fewer than 21 witnesses exist — eight at the time of writing — every registered witness with a valid signing key is scheduled, votes or not.</p>
@@ -82,7 +109,7 @@
     <thead><tr><th><span class="sr-only">Aspect</span></th><th>Witness node</th><th>API node</th></tr></thead>
     <tbody>
       <tr><td>Job</td><td>Validates every block and signs one when its turn comes. Publishes a price feed.</td><td>Keeps the full history in a database and answers the app: feeds, profiles, balances, posts.</td></tr>
-      <tr><td>Runs</td><td>2 containers: <code>hived</code> and the price feed</td><td>9 containers: <code>hived</code>, HAF (hived + PostgreSQL), Hivemind, Jussi, Caddy</td></tr>
+      <tr><td>Runs</td><td>2 containers: <code>hived</code> and the price feed</td><td>8 containers: <code>hived</code>, HAF (hived + PostgreSQL), Pixamind, Jussi, Caddy</td></tr>
       <tr><td>Measured footprint</td><td>about 1.5 GB RAM, 0.4 GB disk</td><td>5.4 GB RAM, 5 GB chain data, ~15 GB with images, 0.2 vCPU idle</td></tr>
       <tr><td>Recommended server</td><td>2 vCPU, 4 GB, 50 GB SSD</td><td>4 vCPU, 16 GB, 100 GB SSD</td></tr>
       <tr><td>Needs a domain</td><td>No</td><td>Yes, for the certificate</td></tr>
@@ -172,8 +199,8 @@
     <dt>PIXA, PXS, VESTS</dt><dd>PIXA is the liquid coin; PXS, Pixa Supra, promises no price and is a Big Mac referenced supracoin; VESTS count the staked form of PIXA, Pixa Power — what witness pay arrives in.</dd>
     <dt>Block log</dt><dd>The file that is the chain: every block since genesis. Never delete it on a node you intend to keep.</dd>
     <dt>Shared memory</dt><dd><code>shared_memory.bin</code>, hived's working state, derived from the block log. Delete it and a <b>replay</b> rebuilds it by re-reading the block log — slow but safe.</dd>
-    <dt>HAF, Hivemind</dt><dd>HAF is a hived paired with PostgreSQL that records every block in a database. Hivemind reads that database and serves the social API — feeds, follows, communities.</dd>
-    <dt>Jussi, Caddy</dt><dd>Jussi routes each API request to hived or Hivemind and translates field names. Caddy sits in front, terminates TLS and fetches your certificate automatically.</dd>
+    <dt>HAF, Pixamind</dt><dd>HAF is a hived paired with PostgreSQL that records every block in a database. Pixamind reads that database and serves the social API — feeds, follows, communities — and the NFTs. Up to release 1.30.1 this was Hivemind, which Pixamind is forked from.</dd>
+    <dt>Jussi, Caddy</dt><dd>Jussi routes each API request to hived or Pixamind and translates field names. Caddy sits in front, terminates TLS and fetches your certificate automatically.</dd>
     <dt>JSON-RPC</dt><dd>The request format the app uses: an HTTPS POST with a small JSON body naming a method. Every example in this guide is one.</dd>
     <dt>DNS, A record</dt><dd>The entry at your domain registrar that maps a name such as <code>api.example.com</code> to your server's IP address.</dd>
     <dt>TLS, Let's Encrypt</dt><dd>The encryption behind <code>https://</code>. Let's Encrypt issues the certificate for free; Caddy asks for it and renews it, provided ports 80 and 443 are reachable.</dd>
@@ -261,7 +288,7 @@ docker run --rm hello-world          <span class="c"># optional: proves containe
     </tbody>
   </table></div>
   <p>The signing key is a fresh pair you generate now. The image ships a wallet that does it offline — nothing is sent anywhere:</p>
-<pre><code>docker run --rm -it --entrypoint /home/hived/bin/cli_wallet pixadock/pixagram:1.30.1 -o
+<pre><code>docker run --rm -it --entrypoint /home/hived/bin/cli_wallet pixarex/pixacore:1.31.1 -o
 <span class="c"># at the "new >>>" prompt, type:</span>
 suggest_brain_key
 <span class="c"># {"brain_priv_key": "…", "wif_priv_key": "5K…", "pub_key": "PIX7…"}</span>
@@ -290,7 +317,7 @@ WITNESS_WIF=<span class="v">5J…your ACTIVE key</span>
 EOF
 chmod 600 .env pixagram/config.ini
 docker compose up -d
-docker compose logs -f pixagram</code></pre>
+docker compose logs -f pixacore</code></pre>
   <p>The first container fixes file ownership, then hived connects to <code>api.pixagram.com:2001</code>, downloads the chain and replays it. With a young chain this takes minutes; later it will take hours. You are synced when the log says <code>entering live mode</code> and then prints a line every three seconds as blocks arrive. Until step 6 is done the node will not be scheduled, and the feed container logs one error an hour because the account is not yet a witness — both are expected.</p>
   <p>Two settings the bootstrap node used must stay absent here: <code>enable-stale-production</code> and <code>required-participation = 0</code>. They let a lone node produce on a chain it knows is stale; on a live network they remove the checks that keep you from producing during a split. The shipped file does not contain them. Leave it that way.</p>
 </section>
@@ -382,8 +409,8 @@ effective_cache_size = 4GB
 maintenance_work_mem = 512MB
 EOF
 docker compose up -d
-docker compose logs -f pixagram_haf</code></pre>
-  <p>The first start pulls about 750 MB of images, then syncs the chain twice — hived and the HAF hived — and indexes it into PostgreSQL and Hivemind. The one-shot <code>hivemind_setup</code> container must finish (exit code 0) before <code>hivemind_sync</code> and <code>hivemind</code> start; give it a few minutes and do not restart the stack while it runs. Jussi may flap for up to a minute after any cold start because it resolves Hivemind's address when it loads — that is normal.</p>
+docker compose logs -f haf</code></pre>
+  <p>The first start pulls the images (the three Pixa images are about 2.2 GB once unpacked), then syncs the chain twice — hived and the HAF hived — and indexes it into PostgreSQL and Pixamind. The one-shot <code>pixamind_setup</code> container must finish (exit code 0) before <code>pixamind_sync</code> and <code>pixamind</code> start; give it a few minutes and do not restart the stack while it runs. Jussi may flap for up to a minute after any cold start because it resolves Pixamind's address when it loads — that is normal.</p>
   <p>Verify the chain layer and the social layer, then compare <code>head_block_number</code> with <code>api.pixagram.com</code>:</p>
 <pre><code>curl -s -X POST https://api.<span class="v">example.com</span> -H 'Content-Type: application/json' \
   -d '{"jsonrpc":"2.0","method":"condenser_api.get_dynamic_global_properties","params":[],"id":1}'
@@ -392,7 +419,7 @@ curl -s -X POST https://api.<span class="v">example.com</span> -H 'Content-Type:
   -d '{"jsonrpc":"2.0","method":"bridge.get_ranked_posts","params":{"sort":"created","tag":"","limit":1},"id":1}'</code></pre>
   <aside class="note">{{ICON:warning}}<div>
     <strong class="h">Docker publishes ports past ufw</strong>
-    <p>The stack publishes hived's direct HTTP port (7777), Hivemind (7778), the HAF node (7779) and a websocket (8092) on the host so you can query them locally. Docker writes its own firewall rules, so <code>ufw</code> alone does not close them. Either keep the provider's firewall in front (step 1) or, in <code>docker-compose.yml</code>, prefix those four mappings with <code>127.0.0.1:</code> — for example <code>"127.0.0.1:7777:7777"</code> — so they only listen on the machine itself. Ports 80, 443, 2001 and 2002 stay public.</p>
+    <p>The stack publishes hived's direct HTTP port (7777), Pixamind (7778), the HAF node (7779) and a websocket (8092) on the host so you can query them locally. Docker writes its own firewall rules, so <code>ufw</code> alone does not close them. Either keep the provider's firewall in front (step 1) or, in <code>docker-compose.yml</code>, prefix those four mappings with <code>127.0.0.1:</code> — for example <code>"127.0.0.1:7777:7777"</code> — so they only listen on the machine itself. Ports 80, 443, 2001 and 2002 stay public.</p>
   </div></aside>
   <p>Once it serves, put the address on your witness page and tell the Pixagram team so it can be listed for the app. If your provider or a CDN offers a filtering proxy for HTTPS, you can put the API behind it; the peer ports stay on the server's own address.</p>
 </section>
@@ -402,17 +429,17 @@ curl -s -X POST https://api.<span class="v">example.com</span> -H 'Content-Type:
   <h2>Day to day</h2>
   <p>A healthy node needs almost nothing from you. The habit that matters is looking at the status page once a day — your missed count, your feed age, your version against the majority.</p>
 <pre><code>docker compose ps                    <span class="c"># what is running</span>
-docker compose logs -f pixagram      <span class="c"># follow hived; Ctrl+C to stop following</span>
-docker compose restart pixagram      <span class="c"># after editing config.ini</span>
+docker compose logs -f pixacore      <span class="c"># follow hived; Ctrl+C to stop following</span>
+docker compose restart pixacore      <span class="c"># after editing config.ini</span>
 docker compose down                  <span class="c"># stop everything (the chain data stays on disk)</span>
-git pull &amp;&amp; docker compose up -d          <span class="c"># update: the repository pins each image version</span>
+git pull &amp;&amp; docker compose up -d          <span class="c"># update that keeps the hived version; a new one needs the steps below</span>
 df -h / &amp;&amp; du -sh pixagram/blockchain <span class="c"># disk: the chain only grows</span></code></pre>
   <p>Every long-running container restarts on its own after a reboot (<code>restart: unless-stopped</code>), so a kernel update is a reboot and a couple of missed slots, nothing more. Two operations rebuild state rather than restart it:</p>
 <pre><code><span class="c"># Replay: rebuild the state from your own block log (after enabling a plugin, or on a corrupt state file)</span>
 docker compose down
 rm -f pixagram/blockchain/shared_memory.bin
-HIVED_EXTRA_ARGS=--replay-blockchain docker compose up -d pixagram
-docker compose logs -f pixagram      <span class="c"># wait for "entering live mode", then:</span>
+HIVED_EXTRA_ARGS=--replay-blockchain docker compose up -d pixacore
+docker compose logs -f pixacore      <span class="c"># wait for "entering live mode", then:</span>
 docker compose up -d
 
 <span class="c"># Resync from genesis: throw away everything but your config and keys</span>
@@ -420,11 +447,11 @@ docker compose down
 sudo rm -rf pixagram/blockchain pixagram/p2p pixagram/logs pixagram/*.log
 docker compose up -d</code></pre>
   <p>On the API node the replay also removes the two RocksDB directories (<code>account-history-rocksdb-storage</code>, <code>comments-rocksdb-storage</code>); the repository README has the exact lines. When you update an image, read the release note: if it adds a plugin, it needs the replay, and skipping it produces a clear error rather than a broken node.</p>
-  <p>A new hived version needs one more step. hived records its build configuration in <code>shared_memory.bin</code> and refuses to open a state file written by another version, so the first start on a new image must be a forced replay: <code>HIVED_EXTRA_ARGS="--force-replay --exit-before-sync" docker compose up pixagram</code>, then <code>docker compose up -d</code> once it exits. On a young chain this takes a few minutes. An HAF node cannot replay into its populated database: wipe <code>haf_db_store</code>, <code>blockchain</code>, <code>logs</code> and <code>p2p</code> under <code>pixagram-haf/</code> and let it resync, and start Hivemind together with it.</p>
+  <p>A new hived version needs one more step. hived records its build configuration in <code>shared_memory.bin</code> and refuses to open a state file written by another version, so the first start on a new image must be a forced replay: pull the new image while the old node still runs, stop the node, then <code>HIVED_EXTRA_ARGS="--force-replay --exit-before-sync" docker compose run --rm --no-deps pixacore</code>, and <code>docker compose up -d</code> once it exits. At 2.8 million blocks the replay takes about a minute. An HAF node cannot replay into its populated database: wipe <code>haf_db_store</code>, <code>blockchain</code>, <code>logs</code> and <code>p2p</code> under <code>pixagram-haf/</code> and let it resync, and start Pixamind together with it. The <a href="#hf31">move to 1.31.1</a> has the commands in full.</p>
 
   <h3>Planned downtime and failover</h3>
   <p><b>To take a witness offline with no standby, set its signing key to the null key</b> (<code>PIX1111111111111111111111111111111114T1Anm</code>) with <code>witness_update</code>. Since hardfork 30 the chain then drops the witness from the schedule cleanly until you register a real key again; it refuses the null key only for the last enabled witness and for a brand-new registration. Older guides warned against this because before hardfork 30 a null-key witness stopped the schedule from updating. Never register a key that no running node holds. Simply stopping the node is different: the chain never disables an offline witness on its own, so it stays scheduled and misses its slots, and every miss is public and permanent.</p>
-  <p>A short interruption — a restart, a kernel update — costs a slot or two. Do it right after your witness has produced a block, and use <code>docker compose restart pixagram</code> rather than a full stop and start, so the node is back within seconds.</p>
+  <p>A short interruption — a restart, a kernel update — costs a slot or two. Do it right after your witness has produced a block, and use <code>docker compose restart pixacore</code> rather than a full stop and start, so the node is back within seconds.</p>
   <p>For anything longer, run a standby: a second synced node with its <b>own</b> signing key. Move to it with <code>witness_update</code> — the registration script with <code>SIGNING_PUB</code> set to the standby's public key — do the work, then move back the same way. Two nodes signing with the same key at the same time is the one configuration that can hurt the chain rather than just you.</p>
 
   <h3>Let a machine watch</h3>
@@ -443,14 +470,14 @@ crontab -e
     <thead><tr><th>You see</th><th>It means</th><th>Do</th></tr></thead>
     <tbody>
       <tr><td><code>unable to parse private key</code>, container restarts in a loop</td><td><code>private-key =</code> is present but empty or malformed</td><td>Fill it in or comment the line out; restart</td></tr>
-      <tr><td><code>Won't produce block because I don't have the private key for PIX…</code></td><td>Key in <code>config.ini</code> does not match the key registered on chain</td><td>Fix either side; <code>docker compose restart pixagram</code></td></tr>
+      <tr><td><code>Won't produce block because I don't have the private key for PIX…</code></td><td>Key in <code>config.ini</code> does not match the key registered on chain</td><td>Fix either side; <code>docker compose restart pixacore</code></td></tr>
       <tr><td><code>total_missed</code> climbs while the node looks fine</td><td>Clock drift, an overloaded machine, or port 2001 closed</td><td><code>timedatectl</code>; <code>docker stats</code>; check the provider firewall</td></tr>
       <tr><td><code>Permission denied</code> at start</td><td>Datadir not owned by the container's user</td><td><code>sudo chown -R 1000:1000 ./pixagram ./pixagram-haf</code></td></tr>
       <tr><td><code>Headblock and statefile are inconsistent</code></td><td>State file no longer matches the block log</td><td>Replay (see above)</td></tr>
       <tr><td><code>Inconsistency occurs. A new index is created…</code></td><td>A plugin was added but the old state file kept</td><td>Delete <code>shared_memory.bin</code>, then replay</td></tr>
       <tr><td>PostgreSQL will not start, mentions shared memory</td><td>16 GiB of shared buffers on a smaller machine</td><td>Add <code>local.conf</code> (step 8); <code>docker compose up -d</code></td></tr>
       <tr><td><code>https://</code> fails, Caddy logs ACME errors</td><td>DNS not pointing here yet, or 80/443 closed</td><td>Fix DNS or firewall; Caddy retries by itself</td></tr>
-      <tr><td>Jussi restarts for a minute after boot</td><td>It resolves Hivemind's address while Hivemind is still starting</td><td>Nothing — wait</td></tr>
+      <tr><td>Jussi restarts for a minute after boot</td><td>It resolves Pixamind's address while Pixamind is still starting</td><td>Nothing — wait</td></tr>
       <tr><td>Feed container logs an error every hour</td><td>Account not yet registered as witness, or wrong key in <code>.env</code></td><td>Finish step 6; check that <code>.env</code> holds the <b>active</b> key</td></tr>
       <tr><td>Feed logs <code>no fair value</code> and publishes nothing</td><td>The PIXA order book is one-sided or its spread is above 25% this hour</td><td>Nothing — the chain keeps your last feed for up to seven days</td></tr>
       <tr><td>Disk almost full</td><td>The chain grew, or logs did</td><td>Resize the volume; the block log must never be deleted</td></tr>
@@ -502,7 +529,7 @@ crontab -e
       <tr><td>Power-down</td><td>13 weekly instalments</td></tr>
       <tr><td>Chain ID</td><td><code>706978616772616d000000000000000000000000000000000000000000000000</code> (ASCII "pixagram", padded)</td></tr>
       <tr><td>Key prefix</td><td><code>PIX</code></td></tr>
-      <tr><td>Node software</td><td>hived 1.30.1, hardfork 30 active since block 949330; images <code>pixadock/pixagram:1.30.1</code>, <code>pixadock/pixagram-haf:1.30.1</code>, <code>pixadock/hivemind:1.28.8</code>, <code>pixarex/bigmac-feed:v1.3.0</code></td></tr>
+      <tr><td>Node software</td><td>Release 1.31.1, for hardfork 31 (21 December 2026, 12:00 UTC); hardfork 30 active since block 949330. Images <code>pixarex/pixacore:1.31.1</code>, <code>pixarex/haf:1.31.1</code>, <code>pixarex/pixamind:1.0.0</code>, <code>pixarex/bigmac-feed:v1.3.0</code>. Up to 1.30.1 they were <code>pixadock/pixagram</code>, <code>pixadock/pixagram-haf</code> and <code>pixadock/hivemind</code>.</td></tr>
     </tbody>
   </table></div>
 

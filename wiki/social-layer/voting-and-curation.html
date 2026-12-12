@@ -29,6 +29,7 @@
       <a href="../../wiki/index.html" aria-current="page">Wiki</a>
       <a href="../../explorer/">Explorer</a>
       <a href="../../witness.html">Witness setup</a>
+      <a href="../../bigmac.html">Big Mac prices</a>
     </nav>
     <div class="appbar-actions">
       <button class="search-trigger" type="button" data-search-open aria-label="Search the wiki"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#search"/></svg><span>Search the wiki</span><kbd>/</kbd></button>
@@ -107,6 +108,7 @@
 <li><a class="nav-i" href="../governance/witnesses-and-dpos.html">Witnesses and DPoS</a></li>
 <li><a class="nav-i" href="../governance/decentralized-pixa-fund.html">Decentralized Pixa Fund</a></li>
 <li><a class="nav-i" href="../governance/protocol-upgrades.html">Protocol Upgrades</a></li>
+<li><a class="nav-i" href="../governance/hardfork-31.html">Hardfork 31</a></li>
 <li><a class="nav-i" href="../governance/decentralization-and-safeguards.html">Decentralization and Safeguards</a></li>
 <li><a class="nav-i" href="../governance/constitution.html">Constitution</a></li>
 </ul></details>
@@ -230,7 +232,7 @@
 </ul></details>
 </nav>
 <main class="doc" id="content"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Wiki</a><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#chevron_right"/></svg><a href="index.html">Social layer</a></nav><h1>Voting and Curation</h1><div class="prose-doc"><div class="status"><span class="chip"><span class="px-live" aria-hidden="true"></span><span class="sr-only">Status: </span>Live</span><div class="status-text">
-<p>Since hardfork 30 (2026-10-07) a full vote counts from 2.5 Pixa Power. The figures were read at block 977,074 on 2026-10-08 and move with the reward fund.</p>
+<p>Since hardfork 30 (2026-10-07) a full vote counts from 2.5 Pixa Power. The figures were read at block 977,074 on 2026-10-08 and move with the reward fund. Hardfork 31, dated 2026-12-21 12:00 UTC, raises the cost of a full vote to 3% and slows the recharge (<a href="#from-hardfork-31">from hardfork 31</a>); until it applies, the values below are in force.</p>
 </div></div>
 <p>A vote on Pixa does two things. It tells the chain where part of each day's rewards should go, and it earns the voter a share of the rewards of posts they find early. This page explains what a vote costs and what it is worth, and what hardfork 30 changed for small accounts.</p>
 <h2 id="voting-mana">Voting mana<a class="anchor" href="#voting-mana" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
@@ -240,6 +242,46 @@
 <li><strong>Recharge.</strong> The bar refills by 20% of its size each day, so it fills from empty in 5 days. About 10 full votes a day keeps it steady.</li>
 <li><strong>Downvotes</strong> draw first on a separate pool, worth a quarter of the bar. They lower a post's payout and earn no curation reward.</li>
 </ul>
+<h3 id="from-hardfork-31">From hardfork 31<a class="anchor" href="#from-hardfork-31" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h3>
+<p>Hardfork 31 changes three values in the same block (<a href="../governance/hardfork-31.html#the-voting-bar">Hardfork 31</a>):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th><span class="sr-only">Aspect</span></th>
+<th>Until hardfork 31</th>
+<th>From hardfork 31</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A full-strength vote costs</td>
+<td>2% of the full bar</td>
+<td>3%</td>
+</tr>
+<tr>
+<td>The bar refills</td>
+<td>20% of its size a day, 5 days from empty</td>
+<td>15% a day, 6 days 16 hours from empty</td>
+</tr>
+<tr>
+<td>Full votes a day that keep it steady</td>
+<td>about 10</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Full votes that empty a full bar</td>
+<td>50</td>
+<td>33</td>
+</tr>
+<tr>
+<td>Stake you take back from a delegation returns after</td>
+<td>5 days</td>
+<td>7 days</td>
+</tr>
+</tbody>
+</table></div>
+<p>A vote that spends 3% of the bar carries 1.5 times the rshares of one that spends 2%. In a day the bar gives back 15% of its size where it gave 20%, so an account that votes at full strength all day has a quarter less to spend, while an account that casts a few votes a day carries half as much again with each. The fund is shared by rshares, so weight moves from the accounts that vote on everything toward those that choose. The downvote pool stays a quarter of the bar and refills at the new rate; the dust deduction and the recharge of Resource Credits do not change.</p>
+<p>What a bar had refilled before the hardfork is kept: at the hardfork block the chain first brings every bar up to date at the old rate. An application reads the two values from <code>get_dynamic_global_properties</code>, as <code>vote_power_reserve_rate</code> (10 before, 5 after) and <code>voting_mana_regeneration_seconds</code> (576,000 after), and must not assume 2% and 5 days.</p>
 <h2 id="from-vote-to-rshares">From vote to rshares<a class="anchor" href="#from-vote-to-rshares" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
 <p>The chain turns each vote into <em>rshares</em>, its weight in the reward calculation:</p>
 <pre class="hl has-copy"><code>rshares = mana spent − 50,000          (since hardfork 30; 50,000,000 before)</code></pre>
@@ -396,7 +438,12 @@
 <tr>
 <td>Vote cost</td>
 <td>2% of the full bar since Hive's HF28</td>
-<td>same</td>
+<td>same; 3% from hardfork 31</td>
+</tr>
+<tr>
+<td>Recharge</td>
+<td>5 days</td>
+<td>5 days; 6 days 16 hours from hardfork 31</td>
 </tr>
 <tr>
 <td>Curation share</td>
@@ -422,12 +469,13 @@
 </table></div>
 <h2 id="sources">Sources<a class="anchor" href="#sources" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
 <ul>
+<li><strong>Hardfork 31</strong>: the three values in <a href="https://github.com/pixagram-blockchain/pixacore/blob/75e1cf0221289ecafad04ded7d7d94322ac9c780/libraries/protocol/include/hive/protocol/config.hpp#L270-L272">config.hpp:270-272</a> of <code>pixagram-blockchain/pixacore</code> at tag <code>v1.31.1</code>, and the release notes, <a href="https://github.com/pixagram-blockchain/pixacore/blob/75e1cf0221289ecafad04ded7d7d94322ac9c780/doc/hf31-nft-and-voting-bar.md"><code>doc/hf31-nft-and-voting-bar.md</code></a>.</li>
 <li><strong>Vote</strong>: <a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_social.cpp#L609-L856">hive_evaluator_social.cpp:609-856</a>, covering mana cost, dust deduction, late damping, curation weight and time windows; the hardfork-30 deduction, <a href="https://github.com/pixagram-blockchain/pixagram/blob/746118eb3b87dcca768b72fa262ad2aa63e1f177/libraries/chain/hive_evaluator_social.cpp#L710">hive_evaluator_social.cpp:710 at v1.30.0</a> and <a href="https://github.com/pixagram-blockchain/pixagram/blob/746118eb3b87dcca768b72fa262ad2aa63e1f177/libraries/protocol/include/hive/protocol/config.hpp#L255-L260">config.hpp:255-260</a>.</li>
 <li><strong>Curves</strong>: <a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/util/reward.cpp#L60-L71">reward.cpp:60-71</a>.</li>
 <li><strong>Live chain</strong>: <code>condenser_api.get_reward_fund [&quot;post&quot;]</code> and <code>condenser_api.get_accounts</code> for all 100 accounts, read on 2026-10-08; <code>database_api.get_comment_pending_payouts</code> and <code>condenser_api.get_active_votes</code> on 2026-10-05. The worked examples assume the fund's state stays unchanged until payout.</li>
 </ul>
-</div><footer class="doc-foot"><a class="btn text small" href="https://github.com/pixagram-blockchain/information/edit/main/02-social-layer/voting-and-curation.md"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a><span>Built from <a href="https://github.com/pixagram-blockchain/information/tree/e4afea2fb0d7e678c94eb2ae5c06ce65647046d3">information@e4afea2</a>, 2026-11-03. Text under the <a href="https://github.com/pixagram-blockchain/information/blob/main/LICENSE">MIT License</a>; the Pixagram name and logo are not covered by it.</span></footer><nav class="pager" aria-label="Previous and next page"><a class="prev" href="posting-and-rewards.html"><span class="k">Previous</span><span class="t">Posting and Rewards</span></a><a class="next" href="communities.html"><span class="k">Next</span><span class="t">Communities</span></a></nav></main>
-<aside class="otp" aria-label="Page tools"><h2>On this page</h2><nav class="toc" aria-label="On this page"><ul><li><a href="#voting-mana">Voting mana</a></li><li><a href="#from-vote-to-rshares">From vote to rshares</a></li><li class="sub"><a href="#the-dust-threshold-before-and-after-hardfork-30">The dust threshold, before and after hardfork 30</a></li><li><a href="#what-a-vote-is-worth">What a vote is worth</a></li><li><a href="#curation-rewards">Curation rewards</a></li><li class="sub"><a href="#late-votes">Late votes</a></li><li><a href="#changing-your-vote">Changing your vote</a></li><li><a href="#inherited--changed">Inherited → changed</a></li><li><a href="#sources">Sources</a></li></ul></nav><div class="src"><a href="https://github.com/pixagram-blockchain/information/blob/main/02-social-layer/voting-and-curation.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#code"/></svg>View the Markdown</a><a href="https://github.com/pixagram-blockchain/information/edit/main/02-social-layer/voting-and-curation.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a></div></aside>
+</div><footer class="doc-foot"><a class="btn text small" href="https://github.com/pixagram-blockchain/information/edit/main/02-social-layer/voting-and-curation.md"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a><span>Built from <a href="https://github.com/pixagram-blockchain/information/tree/4b624e10ea062886a279b8e95e3e2fc504504830">information@4b624e1</a>, 2026-12-12. Text under the <a href="https://github.com/pixagram-blockchain/information/blob/main/LICENSE">MIT License</a>; the Pixagram name and logo are not covered by it.</span></footer><nav class="pager" aria-label="Previous and next page"><a class="prev" href="posting-and-rewards.html"><span class="k">Previous</span><span class="t">Posting and Rewards</span></a><a class="next" href="communities.html"><span class="k">Next</span><span class="t">Communities</span></a></nav></main>
+<aside class="otp" aria-label="Page tools"><h2>On this page</h2><nav class="toc" aria-label="On this page"><ul><li><a href="#voting-mana">Voting mana</a></li><li class="sub"><a href="#from-hardfork-31">From hardfork 31</a></li><li><a href="#from-vote-to-rshares">From vote to rshares</a></li><li class="sub"><a href="#the-dust-threshold-before-and-after-hardfork-30">The dust threshold, before and after hardfork 30</a></li><li><a href="#what-a-vote-is-worth">What a vote is worth</a></li><li><a href="#curation-rewards">Curation rewards</a></li><li class="sub"><a href="#late-votes">Late votes</a></li><li><a href="#changing-your-vote">Changing your vote</a></li><li><a href="#inherited--changed">Inherited → changed</a></li><li><a href="#sources">Sources</a></li></ul></nav><div class="src"><a href="https://github.com/pixagram-blockchain/information/blob/main/02-social-layer/voting-and-curation.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#code"/></svg>View the Markdown</a><a href="https://github.com/pixagram-blockchain/information/edit/main/02-social-layer/voting-and-curation.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a></div></aside>
 </div>
 <footer class="footer">
   <div class="footer-in">
@@ -444,6 +492,7 @@
           <li><a href="../../wiki/index.html">Wiki</a></li>
           <li><a href="../../explorer/">Explorer</a></li>
           <li><a href="../../witness.html">Witness setup</a></li>
+          <li><a href="../../bigmac.html">Big Mac prices</a></li>
           <li><a href="../../skill/SKILL.md" download="SKILL.md">SKILL.md</a></li>
         </ul>
       </div>

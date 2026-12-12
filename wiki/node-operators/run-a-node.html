@@ -29,6 +29,7 @@
       <a href="../../wiki/index.html" aria-current="page">Wiki</a>
       <a href="../../explorer/">Explorer</a>
       <a href="../../witness.html">Witness setup</a>
+      <a href="../../bigmac.html">Big Mac prices</a>
     </nav>
     <div class="appbar-actions">
       <button class="search-trigger" type="button" data-search-open aria-label="Search the wiki"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#search"/></svg><span>Search the wiki</span><kbd>/</kbd></button>
@@ -107,6 +108,7 @@
 <li><a class="nav-i" href="../governance/witnesses-and-dpos.html">Witnesses and DPoS</a></li>
 <li><a class="nav-i" href="../governance/decentralized-pixa-fund.html">Decentralized Pixa Fund</a></li>
 <li><a class="nav-i" href="../governance/protocol-upgrades.html">Protocol Upgrades</a></li>
+<li><a class="nav-i" href="../governance/hardfork-31.html">Hardfork 31</a></li>
 <li><a class="nav-i" href="../governance/decentralization-and-safeguards.html">Decentralization and Safeguards</a></li>
 <li><a class="nav-i" href="../governance/constitution.html">Constitution</a></li>
 </ul></details>
@@ -230,7 +232,7 @@
 </ul></details>
 </nav>
 <main class="doc" id="content"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Wiki</a><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#chevron_right"/></svg><a href="index.html">Node operators</a></nav><h1>Run a Node</h1><div class="prose-doc"><div class="status"><span class="chip"><span class="px-live" aria-hidden="true"></span><span class="sr-only">Status: </span>Live</span><div class="status-text">
-<p>For hived 1.30.0 (<code>pixadock/pixagram:1.30.0</code>) and the <code>witness</code> repository at commit <code>e3b8841</code>. The commands were run on 2026-10-05; syncing over P2P could not be run from the test machine, and the log lines it prints are quoted from the hived source.</p>
+<p>For release 1.31.1 (<code>pixarex/pixacore:1.31.1</code>) and the <code>witness</code> repository at commit <code>c709729</code>, which names the node's service <code>pixacore</code>; up to 1.30.1 the service was <code>pixagram</code> and the image <code>pixadock/pixagram</code>. The commands were run on 2026-10-05 with 1.30.0. The start, the sync over P2P and the upgrade from 1.30.1 were run with 1.31.1 by the repository's own check on 2026-12-12; the log lines are quoted from the hived source.</p>
 </div></div>
 <p>A node is a copy of hived that downloads every block, checks it against the rules and keeps the chain's state. Run one to have your own endpoint, to answer your own queries, or as the base of a witness or an API node. This page sets up a node that follows the chain, explains its plugins and data, and covers replays, upgrades and errors.</p>
 <div class="table-wrap"><table>
@@ -254,7 +256,7 @@
 </tr>
 <tr>
 <td><strong>API node</strong></td>
-<td>Account history, HAF, Hivemind and a public gateway</td>
+<td>Account history, HAF, the Pixamind indexer and a public gateway</td>
 <td><a href="run-an-api-node.html">Run an API Node</a></td>
 </tr>
 </tbody>
@@ -328,11 +330,11 @@ sudo<span class="w"> </span>systemctl<span class="w"> </span><span class="nb">en
 <p>The <code>witness</code> repository is the smallest stack that joins the network. Without a witness name and key, its node follows the chain and produces nothing.</p>
 <pre class="hl has-copy"><span class="lang">Shell</span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/pixagram-blockchain/witness.git<span class="w"> </span>pixa-node
 <span class="nb">cd</span><span class="w"> </span>pixa-node
-grep<span class="w"> </span><span class="s1">'image: pixadock/pixagram'</span><span class="w"> </span>docker-compose.yml</code></pre>
-<p>Expected output: the line <code>image: pixadock/pixagram:1.30.0</code>, indented.</p>
+grep<span class="w"> </span><span class="s1">'image: pixarex/pixacore'</span><span class="w"> </span>docker-compose.yml</code></pre>
+<p>Expected output: the line <code>image: pixarex/pixacore:1.31.1</code>, indented. The service that runs it is called <code>pixacore</code>, after the node's repository. The directory that holds its data is still <code>pixagram/</code>.</p>
 <p>Start only the node, not the price feed:</p>
-<pre class="hl has-copy"><span class="lang">Shell</span><code>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>pixagram
-docker<span class="w"> </span>compose<span class="w"> </span>logs<span class="w"> </span>-f<span class="w"> </span>pixagram</code></pre>
+<pre class="hl has-copy"><span class="lang">Shell</span><code>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>pixacore
+docker<span class="w"> </span>compose<span class="w"> </span>logs<span class="w"> </span>-f<span class="w"> </span>pixacore</code></pre>
 <p>Compose warns that <code>WITNESS_ACCOUNT</code> and <code>WITNESS_WIF</code> are not set. They configure the price feed, which a follower does not run; ignore the warnings.</p>
 <p>What the log shows, in order (<code>&lt;…&gt;</code> stands for values that change):</p>
 <pre class="hl has-copy"><code>P2P adding seed node &lt;address&gt;:2001
@@ -344,15 +346,15 @@ Got &lt;n&gt; transactions on block &lt;n&gt; by &lt;witness&gt; -- Block Time O
 <h2 id="query-it-from-the-same-machine">Query it from the same machine<a class="anchor" href="#query-it-from-the-same-machine" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
 <p>The node's API listens on port 7777 inside Docker's network only. To query it from the host, create <code>docker-compose.override.yml</code> next to <code>docker-compose.yml</code>:</p>
 <pre class="hl has-copy"><span class="lang">YAML</span><code><span class="nt">services</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">pixagram</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">pixacore</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">ports</span><span class="p">:</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"127.0.0.1:7777:7777"</span></code></pre>
-<pre class="hl has-copy"><span class="lang">Shell</span><code>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>pixagram
+<pre class="hl has-copy"><span class="lang">Shell</span><code>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>pixacore
 curl<span class="w"> </span>-s<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>http://127.0.0.1:7777<span class="w"> </span>-H<span class="w"> </span><span class="s1">'Content-Type: application/json'</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"jsonrpc":"2.0","method":"condenser_api.get_dynamic_global_properties","params":[],"id":1}'</span></code></pre>
 <ul>
 <li><strong>Compare</strong> its <code>head_block_number</code> with the same call to <code>https://api.pixagram.com</code>. They should differ by a block or two at most.</li>
-<li><strong>Field names are Hive's</strong> on a node without the gateway: <code>hbd_balance</code>, not <code>pxs_balance</code> (<a href="../developers/differences-from-hive.html#talking-to-hived-directly">why</a>).</li>
+<li><strong>Field names are Pixa's</strong> from release 1.31: <code>pxs_balance</code>, not <code>hbd_balance</code>. A 1.30.1 node wrote Hive's names, and only the gateway of an API node renamed them (<a href="../developers/differences-from-hive.html#talking-to-hived-directly">why</a>).</li>
 <li><strong>Keep <code>127.0.0.1:</code></strong> in the mapping. Without it, Docker publishes the port to the internet, past the server's own firewall.</li>
 </ul>
 <h2 id="choose-the-plugins">Choose the plugins<a class="anchor" href="#choose-the-plugins" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
@@ -428,31 +430,37 @@ curl<span class="w"> </span>-s<span class="w"> </span>-X<span class="w"> </span>
 </table></div>
 <h2 id="run-it-day-to-day">Run it day to day<a class="anchor" href="#run-it-day-to-day" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
 <pre class="hl has-copy"><span class="lang">Shell</span><code>docker<span class="w"> </span>compose<span class="w"> </span>ps<span class="w">                    </span><span class="c1"># what is running</span>
-docker<span class="w"> </span>compose<span class="w"> </span>logs<span class="w"> </span>-f<span class="w"> </span>pixagram<span class="w">      </span><span class="c1"># follow the log; Ctrl+C stops following</span>
-docker<span class="w"> </span>compose<span class="w"> </span>restart<span class="w"> </span>pixagram<span class="w">      </span><span class="c1"># after editing config.ini</span>
+docker<span class="w"> </span>compose<span class="w"> </span>logs<span class="w"> </span>-f<span class="w"> </span>pixacore<span class="w">      </span><span class="c1"># follow the log; Ctrl+C stops following</span>
+docker<span class="w"> </span>compose<span class="w"> </span>restart<span class="w"> </span>pixacore<span class="w">      </span><span class="c1"># after editing config.ini</span>
 docker<span class="w"> </span>compose<span class="w"> </span>down<span class="w">                  </span><span class="c1"># stop; the data stays on disk</span>
 df<span class="w"> </span>-h<span class="w"> </span>.<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>du<span class="w"> </span>-sh<span class="w"> </span>pixagram/blockchain<span class="w">   </span><span class="c1"># the chain only grows</span></code></pre>
 <h2 id="replay-and-resync">Replay and resync<a class="anchor" href="#replay-and-resync" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
 <p><strong>Replay</strong> rebuilds the state from your own block log. Use it after adding an indexing plugin, or when hived reports <code>Error: Headblock and statefile are inconsistent, need to start hived with --replay-blockchain</code>.</p>
 <pre class="hl has-copy"><span class="lang">Shell</span><code>docker<span class="w"> </span>compose<span class="w"> </span>down
 rm<span class="w"> </span>-f<span class="w"> </span>pixagram/blockchain/shared_memory.bin
-<span class="nv">HIVED_EXTRA_ARGS</span><span class="o">=</span>--replay-blockchain<span class="w"> </span>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>pixagram
-docker<span class="w"> </span>compose<span class="w"> </span>logs<span class="w"> </span>-f<span class="w"> </span>pixagram<span class="w">      </span><span class="c1"># wait for "entering live mode"</span>
-docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>pixagram<span class="w">        </span><span class="c1"># back to normal start-up arguments</span></code></pre>
+<span class="nv">HIVED_EXTRA_ARGS</span><span class="o">=</span>--replay-blockchain<span class="w"> </span>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>pixacore
+docker<span class="w"> </span>compose<span class="w"> </span>logs<span class="w"> </span>-f<span class="w"> </span>pixacore<span class="w">      </span><span class="c1"># wait for "entering live mode"</span>
+docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>pixacore<span class="w">        </span><span class="c1"># back to normal start-up arguments</span></code></pre>
 <p>On a node with account history, also remove <code>pixagram/blockchain/account-history-rocksdb-storage</code> and <code>pixagram/blockchain/comments-rocksdb-storage</code> before the replay.</p>
 <p><strong>Resync</strong> downloads the chain again from genesis. It keeps <code>config.ini</code>.</p>
 <pre class="hl has-copy"><span class="lang">Shell</span><code>docker<span class="w"> </span>compose<span class="w"> </span>down
 sudo<span class="w"> </span>rm<span class="w"> </span>-rf<span class="w"> </span>pixagram/blockchain<span class="w"> </span>pixagram/p2p<span class="w"> </span>pixagram/logs<span class="w"> </span>pixagram/*.log
-docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>pixagram</code></pre>
+docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>pixacore</code></pre>
 <h2 id="upgrade-to-a-new-hived-version">Upgrade to a new hived version<a class="anchor" href="#upgrade-to-a-new-hived-version" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
 <p>A new version arrives as a new image tag in the repository's <code>docker-compose.yml</code>. hived records its build in <code>shared_memory.bin</code> and refuses a state file written by another version, with <code>Blockchain config from shared memory file mismatch current version of app.</code> The first start on the new image is therefore a forced replay of your block log:</p>
 <pre class="hl has-copy"><span class="lang">Shell</span><code>git<span class="w"> </span>pull
-grep<span class="w"> </span><span class="s1">'image: pixadock/pixagram'</span><span class="w"> </span>docker-compose.yml<span class="w">   </span><span class="c1"># must show the new tag</span>
-docker<span class="w"> </span>compose<span class="w"> </span>pull<span class="w"> </span>pixagram
-docker<span class="w"> </span>compose<span class="w"> </span>stop<span class="w"> </span>pixagram
-<span class="nv">HIVED_EXTRA_ARGS</span><span class="o">=</span><span class="s2">"--force-replay --exit-before-sync"</span><span class="w"> </span>docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--no-deps<span class="w"> </span>pixagram
-docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>pixagram</code></pre>
-<p>The one-off container rebuilds the state and exits; the last line starts the node normally. For hardfork 29 the replay took about 20 seconds; the repository's README gives the same steps for the move to 1.30.0 at hardfork 30 (2026-10-07), which every node had to make.</p>
+grep<span class="w"> </span><span class="s1">'image: pixarex/pixacore'</span><span class="w"> </span>docker-compose.yml<span class="w">    </span><span class="c1"># must show the new tag</span>
+docker<span class="w"> </span>compose<span class="w"> </span>pull<span class="w"> </span>pixacore<span class="w">                         </span><span class="c1"># the old node keeps running while the image downloads</span>
+docker<span class="w"> </span>compose<span class="w"> </span>down<span class="w"> </span>--remove-orphans<span class="w">                 </span><span class="c1"># stops the node, also under an earlier service name</span>
+<span class="nv">HIVED_EXTRA_ARGS</span><span class="o">=</span><span class="s2">"--force-replay --exit-before-sync"</span><span class="w"> </span>docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--no-deps<span class="w"> </span>pixacore
+docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>pixacore</code></pre>
+<p>The one-off container rebuilds the state and exits; the last line starts the node normally. If the pull fails, stop there: the old node is still running and nothing has changed.</p>
+<p><strong>The move to 1.31.1, for hardfork 31.</strong> These are the steps for it, and every node has to make it before 2026-12-21 12:00 UTC (<a href="../governance/hardfork-31.html#when-it-applies">Hardfork 31</a>). Two things are particular to this release:</p>
+<ul>
+<li><strong>The service is renamed</strong> from <code>pixagram</code> to <code>pixacore</code>. After <code>git pull</code> the compose file no longer has a service called <code>pixagram</code>, so <code>docker compose stop pixagram</code> finds nothing. <code>docker compose down --remove-orphans</code> is what stops the old container; without <code>--remove-orphans</code> it keeps running and holds port 2001. A script or a monitor that calls <code>docker compose … pixagram</code> or <code>docker logs witness_pixagram_container</code> has to say <code>pixacore</code> and <code>witness_pixacore_container</code>. So does a <code>docker-compose.override.yml</code> written for the old name, such as the one above for port 7777: head its section <code>pixacore:</code>, or Compose stops with <code>service &quot;pixagram&quot; has neither an image nor a build context specified</code>.</li>
+<li><strong>The replay takes about a minute</strong> on two cores, for 2.8 million blocks. In the repository's check on 2026-12-12 a node running 1.30.1 followed the head of the chain again as 1.31.1 34 seconds after the upgrade began.</li>
+</ul>
+<p>A node that already runs the 1.31.0 binaries takes 1.31.1 without a replay. Earlier moves went the same way: about 20 seconds of replay for hardfork 29, and the move to 1.30.0 for hardfork 30 (2026-10-07).</p>
 <p><strong>If <code>git pull</code> stops with <code>Aborting</code>,</strong> you have changed a file that the update also changes, usually <code>config.ini</code>, and nothing was updated. Do not continue with the old tag: take the change as described in <a href="become-a-witness.html#2-set-up-the-node">Become a Witness</a>, then run the commands again.</p>
 <p><strong>Upgrade before a hardfork activates.</strong> After activation, a node on an older version can no longer follow the chain (<a href="../governance/protocol-upgrades.html#how-a-hardfork-activates">Protocol Upgrades</a>).</p>
 <h2 id="when-something-is-wrong">When something is wrong<a class="anchor" href="#when-something-is-wrong" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
@@ -486,6 +494,16 @@ docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> 
 <td>The <a href="#upgrade-to-a-new-hived-version">forced replay</a></td>
 </tr>
 <tr>
+<td><code>no such service: pixagram</code></td>
+<td>The repository is at 1.31.1, where the service is <code>pixacore</code></td>
+<td>Use <code>pixacore</code> in the command</td>
+</tr>
+<tr>
+<td><code>docker compose up -d</code> says port 2001 is already allocated</td>
+<td>The container of the old service is still running</td>
+<td><code>docker compose down --remove-orphans</code>, then <code>docker compose up -d pixacore</code></td>
+</tr>
+<tr>
 <td>No <em>Syncing</em> lines, head block stuck at 0</td>
 <td>The node cannot reach a peer</td>
 <td>Check that <code>p2p-seed-node = api.pixagram.com:2001</code> is in <code>config.ini</code> and that outbound port 2001 is open</td>
@@ -504,12 +522,13 @@ docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> 
 </table></div>
 <h2 id="sources">Sources<a class="anchor" href="#sources" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
 <ul>
+<li><strong>Release 1.31.1:</strong> the <code>witness</code> repository at commit <a href="https://github.com/pixagram-blockchain/witness/tree/c709729f3431b6ace9c348c9f7e4c8cf238aa6cf"><code>c709729</code></a>: its <a href="https://github.com/pixagram-blockchain/witness/blob/c709729f3431b6ace9c348c9f7e4c8cf238aa6cf/README.md#upgrading-to-1311-hardfork-31"><code>README.md</code></a> (the upgrade and the renamed service), its <a href="https://github.com/pixagram-blockchain/witness/blob/c709729f3431b6ace9c348c9f7e4c8cf238aa6cf/docker-compose.yml"><code>docker-compose.yml</code></a>, and its node check, <a href="https://github.com/pixagram-blockchain/witness/blob/c709729f3431b6ace9c348c9f7e4c8cf238aa6cf/.github/workflows/node-check.yml"><code>.github/workflows/node-check.yml</code></a>, which starts the node from nothing and upgrades a running 1.30.1 node; both passed with <code>pixarex/pixacore:1.31.1</code> on 2026-12-12.</li>
 <li><strong>Repository</strong> <a href="https://github.com/pixagram-blockchain/witness/tree/e3b88414f563e02beff7587a3722d076214652c3"><code>pixagram-blockchain/witness</code></a> at commit <code>e3b8841</code>: <a href="https://github.com/pixagram-blockchain/witness/blob/e3b88414f563e02beff7587a3722d076214652c3/README.md"><code>README.md</code></a> (sizing, clock, ports, replay, upgrade), <a href="https://github.com/pixagram-blockchain/witness/blob/e3b88414f563e02beff7587a3722d076214652c3/docker-compose.yml"><code>docker-compose.yml</code></a> and <a href="https://github.com/pixagram-blockchain/witness/blob/e3b88414f563e02beff7587a3722d076214652c3/pixagram/config.ini"><code>pixagram/config.ini</code></a>.</li>
 <li><strong>API node plugins:</strong> <a href="https://github.com/pixagram-blockchain/pixagram-node/blob/4a271e879818b194ffbef57b8efc5744151017c4/pixagram/config.ini"><code>pixagram-node/pixagram/config.ini</code></a> and its <a href="https://github.com/pixagram-blockchain/pixagram-node/blob/4a271e879818b194ffbef57b8efc5744151017c4/README.md">README</a> at commit <code>4a271e8</code>.</li>
 <li><strong>Log lines,</strong> at commit <a href="https://github.com/pixagram-blockchain/pixagram/tree/48f75a28840c24e5a5b42ccb4f94dc8668ecb443"><code>48f75a2</code></a>: <em>Syncing</em> and <em>entering live mode</em> in <a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/plugins/chain/chain_plugin.cpp#L686-L687"><code>chain_plugin.cpp:686-687</code></a> and <a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/plugins/chain/chain_plugin.cpp#L1991-L1997">1991-1997</a>; <em>Got … transactions</em> in <a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/plugins/p2p/p2p_plugin.cpp#L169"><code>p2p_plugin.cpp:169</code></a>; the replay options in <a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/plugins/chain/chain_plugin.cpp#L1518-L1525"><code>chain_plugin.cpp:1518-1525</code></a>; the state-file errors in <a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/include/hive/chain/database_exceptions.hpp#L90-L91"><code>database_exceptions.hpp:90-91</code></a> and <a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chainbase/include/chainbase/chainbase.hpp#L1416"><code>chainbase.hpp:1416</code></a>.</li>
 <li><strong>Tests on 2026-10-05:</strong> the image's platforms (<code>docker buildx imagetools inspect</code>); the stack above started with the override, answering on <code>127.0.0.1:7777</code>; <code>wallet_bridge_api</code> added to a started node without a replay.</li>
 </ul>
-</div><footer class="doc-foot"><a class="btn text small" href="https://github.com/pixagram-blockchain/information/edit/main/10-node-operators/run-a-node.md"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a><span>Built from <a href="https://github.com/pixagram-blockchain/information/tree/e4afea2fb0d7e678c94eb2ae5c06ce65647046d3">information@e4afea2</a>, 2026-11-03. Text under the <a href="https://github.com/pixagram-blockchain/information/blob/main/LICENSE">MIT License</a>; the Pixagram name and logo are not covered by it.</span></footer><nav class="pager" aria-label="Previous and next page"><a class="prev" href="index.html"><span class="k">Previous</span><span class="t">Node operators</span></a><a class="next" href="run-an-api-node.html"><span class="k">Next</span><span class="t">Run an API Node</span></a></nav></main>
+</div><footer class="doc-foot"><a class="btn text small" href="https://github.com/pixagram-blockchain/information/edit/main/10-node-operators/run-a-node.md"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a><span>Built from <a href="https://github.com/pixagram-blockchain/information/tree/4b624e10ea062886a279b8e95e3e2fc504504830">information@4b624e1</a>, 2026-12-12. Text under the <a href="https://github.com/pixagram-blockchain/information/blob/main/LICENSE">MIT License</a>; the Pixagram name and logo are not covered by it.</span></footer><nav class="pager" aria-label="Previous and next page"><a class="prev" href="index.html"><span class="k">Previous</span><span class="t">Node operators</span></a><a class="next" href="run-an-api-node.html"><span class="k">Next</span><span class="t">Run an API Node</span></a></nav></main>
 <aside class="otp" aria-label="Page tools"><h2>On this page</h2><nav class="toc" aria-label="On this page"><ul><li><a href="#what-you-need">What you need</a></li><li><a href="#prepare-the-server">Prepare the server</a></li><li><a href="#start-a-node-that-follows-the-chain">Start a node that follows the chain</a></li><li><a href="#query-it-from-the-same-machine">Query it from the same machine</a></li><li><a href="#choose-the-plugins">Choose the plugins</a></li><li><a href="#what-the-node-keeps">What the node keeps</a></li><li><a href="#run-it-day-to-day">Run it day to day</a></li><li><a href="#replay-and-resync">Replay and resync</a></li><li><a href="#upgrade-to-a-new-hived-version">Upgrade to a new hived version</a></li><li><a href="#when-something-is-wrong">When something is wrong</a></li><li><a href="#sources">Sources</a></li></ul></nav><div class="src"><a href="https://github.com/pixagram-blockchain/information/blob/main/10-node-operators/run-a-node.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#code"/></svg>View the Markdown</a><a href="https://github.com/pixagram-blockchain/information/edit/main/10-node-operators/run-a-node.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a></div></aside>
 </div>
 <footer class="footer">
@@ -527,6 +546,7 @@ docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> 
           <li><a href="../../wiki/index.html">Wiki</a></li>
           <li><a href="../../explorer/">Explorer</a></li>
           <li><a href="../../witness.html">Witness setup</a></li>
+          <li><a href="../../bigmac.html">Big Mac prices</a></li>
           <li><a href="../../skill/SKILL.md" download="SKILL.md">SKILL.md</a></li>
         </ul>
       </div>

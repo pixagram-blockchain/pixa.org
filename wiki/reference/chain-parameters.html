@@ -29,6 +29,7 @@
       <a href="../../wiki/index.html" aria-current="page">Wiki</a>
       <a href="../../explorer/">Explorer</a>
       <a href="../../witness.html">Witness setup</a>
+      <a href="../../bigmac.html">Big Mac prices</a>
     </nav>
     <div class="appbar-actions">
       <button class="search-trigger" type="button" data-search-open aria-label="Search the wiki"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#search"/></svg><span>Search the wiki</span><kbd>/</kbd></button>
@@ -107,6 +108,7 @@
 <li><a class="nav-i" href="../governance/witnesses-and-dpos.html">Witnesses and DPoS</a></li>
 <li><a class="nav-i" href="../governance/decentralized-pixa-fund.html">Decentralized Pixa Fund</a></li>
 <li><a class="nav-i" href="../governance/protocol-upgrades.html">Protocol Upgrades</a></li>
+<li><a class="nav-i" href="../governance/hardfork-31.html">Hardfork 31</a></li>
 <li><a class="nav-i" href="../governance/decentralization-and-safeguards.html">Decentralization and Safeguards</a></li>
 <li><a class="nav-i" href="../governance/constitution.html">Constitution</a></li>
 </ul></details>
@@ -230,7 +232,7 @@
 </ul></details>
 </nav>
 <main class="doc" id="content"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Wiki</a><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#chevron_right"/></svg><a href="index.html">Reference</a></nav><h1>Chain Parameters</h1><div class="prose-doc"><div class="status"><span class="chip"><span class="px-live" aria-hidden="true"></span><span class="sr-only">Status: </span>Live</span><div class="status-text">
-<p>This page describes hived 1.30.0 (hardfork 30, active since block 949,330 on 2026-10-07 12:00 UTC); nodes run 1.30.1, a maintenance release with the same constants. Last checked against the code and the live chain on 2026-10-08, at block 977,074; the witness and price-feed rows on 2026-11-03, at block 1,722,911.</p>
+<p>This page describes hived 1.30.0 (hardfork 30, active since block 949,330 on 2026-10-07 12:00 UTC); nodes run 1.30.1, a maintenance release with the same constants. Last checked against the code and the live chain on 2026-10-08, at block 977,074; the witness and price-feed rows on 2026-11-03, at block 1,722,911. Hardfork 31, dated 2026-12-21 12:00 UTC, changes the voting bar and the author reward curve and adds NFTs: its values are in <a href="#from-hardfork-31">From hardfork 31</a>, written on 2026-12-12 and not in force before that hardfork.</p>
 </div></div>
 <p>This page is the reference for every protocol number in these pages. Other pages may quote a number when it helps the reader, but they link here, and this page wins if the two disagree. When the chain changes, it is corrected here first.</p>
 <p>Each row gives the value in upstream Hive, the value on the Pixa chain, the kind of number it is, and its source. <strong>Bold</strong> marks a Pixa value that differs from Hive. Numbered notes follow each table.</p>
@@ -342,14 +344,14 @@
 <tr>
 <td>Release</td>
 <td>1.28.7</td>
-<td><strong>1.30.0</strong>; nodes run 1.30.1 ⁷</td>
+<td><strong>1.30.0</strong>; nodes run 1.30.1 ⁷; 1.31.1 is released for hardfork 31 ⁸</td>
 <td>Software</td>
 <td><a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/protocol/include/hive/protocol/config.hpp#L143">config.hpp:143</a></td>
 </tr>
 <tr>
 <td>Hardforks</td>
 <td>28</td>
-<td><strong>30</strong> ⁶</td>
+<td><strong>30</strong> ⁶; 31 from 2026-12-21 ⁸</td>
 <td>Consensus</td>
 <td><code>get_hardfork_properties</code></td>
 </tr>
@@ -363,6 +365,7 @@
 <li>A new chain: no balances were carried over from Steem or Hive. What genesis created is in <a href="#genesis">Genesis</a>.</li>
 <li>Hardforks 1–28 all applied at block 1; hardfork 29 at block 402,205 (2026-09-18 12:00 UTC); hardfork 30 at block 949,330 (2026-10-07 12:00 UTC). What each changed is on <a href="../governance/protocol-upgrades.html">Protocol Upgrades</a>.</li>
 <li>1.30.1, tagged on 2026-10-15, is a maintenance release without a hardfork: it merged upstream Hive 1.28.8, and every value in its <code>config.hpp</code> is that of 1.30.0 (<a href="https://github.com/pixagram-blockchain/pixagram/tree/7191f1848957d2378691b2cff8a84a37e4c71ad9"><code>v1.30.1</code></a>). On 2026-11-03 all 21 scheduled witnesses ran it (<code>get_witnesses_by_vote</code>).</li>
+<li>1.31.1, tagged on 2026-12-12 in the repository's new home, <code>pixagram-blockchain/pixacore</code>, carries hardfork 31 for 2026-12-21 12:00 UTC (<a href="https://github.com/pixagram-blockchain/pixacore/tree/75e1cf0221289ecafad04ded7d7d94322ac9c780"><code>v1.31.1</code></a>). A 1.31 node follows the rules of 1.30 until that hardfork applies, which needs 17 of the 21 scheduled witnesses; a 1.30.1 node stops there (<a href="../governance/hardfork-31.html#when-it-applies">Hardfork 31</a>).</li>
 </ol>
 <h2 id="genesis">Genesis<a class="anchor" href="#genesis" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
 <div class="table-wrap"><table>
@@ -781,14 +784,14 @@
 <tr>
 <td>Voting mana recharge</td>
 <td>5 days</td>
-<td>5 days</td>
+<td>5 days ⁵</td>
 <td>Consensus</td>
 <td><a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/protocol/include/hive/protocol/config.hpp#L246">config.hpp:246</a></td>
 </tr>
 <tr>
 <td>Cost of a full-strength vote</td>
 <td>2% of full mana</td>
-<td>2% of full mana ¹</td>
+<td>2% of full mana ¹ ⁵</td>
 <td>Consensus</td>
 <td><a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/database_hardfork.cpp#L311">database_hardfork.cpp:311</a>, <a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_social.cpp#L663-L690">hive_evaluator_social.cpp:663-690</a></td>
 </tr>
@@ -816,7 +819,7 @@
 <tr>
 <td>Author reward curve</td>
 <td>linear</td>
-<td><strong>convergent linear</strong></td>
+<td><strong>convergent linear</strong> ⁵</td>
 <td>Consensus</td>
 <td><a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/database_hardfork.cpp#L494-L496">database_hardfork.cpp:494-496</a></td>
 </tr>
@@ -869,6 +872,7 @@
 <li>Every vote loses this amount. On Pixa 1 VESTS ≈ 1 PIXA, against about 1,608 VESTS per HP on Hive, so Hive's 50,000,000 meant a full-strength vote needed more than 2,500 Pixa Power to count at all; hardfork 30 divided it by 1,000, and a full-strength vote now counts from <strong>more than 2.5 Pixa Power</strong>. On Hive the threshold is about 1.6 HP. Before hardfork 30 the deduction was Hive's (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_social.cpp#L710-L711">hive_evaluator_social.cpp:710-711</a>).</li>
 <li>Earlier votes earn more than later votes of equal weight.</li>
 <li>Hardfork 29 lowered the reward fund's <code>recent_claims</code> to at most this value (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/database_hardfork.cpp#L525-L561">database_hardfork.cpp:525-561</a>). The value inherited from Hive had made early payouts too small to pay.</li>
+<li>Changes at hardfork 31 (<a href="#from-hardfork-31">From hardfork 31</a>).</li>
 </ol>
 <h2 id="pixa-power-staking">Pixa Power (staking)<a class="anchor" href="#pixa-power-staking" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
 <div class="table-wrap"><table>
@@ -913,7 +917,7 @@
 <tr>
 <td>Delegation return</td>
 <td>5 days</td>
-<td>5 days</td>
+<td>5 days; <strong>7 days</strong> from hardfork 31 (<a href="#from-hardfork-31">From hardfork 31</a>)</td>
 <td>Consensus</td>
 <td><a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/protocol/include/hive/protocol/config.hpp#L417">config.hpp:417</a></td>
 </tr>
@@ -1236,8 +1240,178 @@
 </tr>
 </tbody>
 </table></div>
+<h2 id="from-hardfork-31">From hardfork 31<a class="anchor" href="#from-hardfork-31" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
+<p>Hardfork 31 is dated 2026-12-21 12:00 UTC and applies once 17 of the 21 scheduled witnesses run release 1.31 (<a href="../governance/hardfork-31.html">Hardfork 31</a>). The tables above stay in force until that block. The values below are cited at tag <a href="https://github.com/pixagram-blockchain/pixacore/tree/75e1cf0221289ecafad04ded7d7d94322ac9c780"><code>v1.31.1</code></a> of <code>pixagram-blockchain/pixacore</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Until HF31</th>
+<th>From HF31</th>
+<th>Kind</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cost of a full-strength vote</td>
+<td>2% of full mana (<code>vote_power_reserve_rate</code> 10)</td>
+<td><strong>3%</strong> (rate 5) ¹</td>
+<td>Consensus</td>
+<td><a href="https://github.com/pixagram-blockchain/pixacore/blob/75e1cf0221289ecafad04ded7d7d94322ac9c780/libraries/protocol/include/hive/protocol/config.hpp#L270-L272">config.hpp:271</a></td>
+</tr>
+<tr>
+<td>Voting and downvote mana recharge</td>
+<td>5 days (432,000 s)</td>
+<td><strong>6 days 16 hours (576,000 s)</strong>, 15% a day ²</td>
+<td>Consensus</td>
+<td><a href="https://github.com/pixagram-blockchain/pixacore/blob/75e1cf0221289ecafad04ded7d7d94322ac9c780/libraries/protocol/include/hive/protocol/config.hpp#L270-L272">config.hpp:270</a></td>
+</tr>
+<tr>
+<td>Delegation return</td>
+<td>5 days</td>
+<td><strong>7 days</strong> (604,800 s) ³</td>
+<td>Consensus</td>
+<td><a href="https://github.com/pixagram-blockchain/pixacore/blob/75e1cf0221289ecafad04ded7d7d94322ac9c780/libraries/protocol/include/hive/protocol/config.hpp#L270-L272">config.hpp:272</a></td>
+</tr>
+<tr>
+<td>Resource Credits recharge</td>
+<td>5 days</td>
+<td>5 days</td>
+<td>Consensus</td>
+<td><a href="https://github.com/pixagram-blockchain/pixacore/blob/75e1cf0221289ecafad04ded7d7d94322ac9c780/libraries/protocol/include/hive/protocol/config.hpp#L611">config.hpp:611</a></td>
+</tr>
+<tr>
+<td>Author reward curve</td>
+<td>convergent linear, with <em>s</em> = 2,500</td>
+<td><strong>capped quadratic</strong>, with the ceiling <em>c</em> ⁴</td>
+<td>Consensus</td>
+<td><a href="https://github.com/pixagram-blockchain/pixacore/blob/75e1cf0221289ecafad04ded7d7d94322ac9c780/libraries/protocol/include/hive/protocol/misc_utilities.hpp#L21">misc_utilities.hpp:21</a>, <a href="https://github.com/pixagram-blockchain/pixacore/blob/75e1cf0221289ecafad04ded7d7d94322ac9c780/libraries/chain/util/reward.cpp#L75">reward.cpp:75</a></td>
+</tr>
+<tr>
+<td>Reward floor</td>
+<td>—</td>
+<td><strong>30%</strong>: what a vote on the smallest post is worth, of a vote at the ceiling</td>
+<td>Consensus</td>
+<td><a href="https://github.com/pixagram-blockchain/pixacore/blob/75e1cf0221289ecafad04ded7d7d94322ac9c780/libraries/protocol/include/hive/protocol/config.hpp#L290-L296">config.hpp:290</a></td>
+</tr>
+<tr>
+<td>Reward ceiling <em>c</em></td>
+<td>—</td>
+<td><strong>290% of the level</strong> ⁵</td>
+<td>State</td>
+<td><a href="https://github.com/pixagram-blockchain/pixacore/blob/75e1cf0221289ecafad04ded7d7d94322ac9c780/libraries/protocol/include/hive/protocol/config.hpp#L290-L296">config.hpp:291-293</a>, <a href="https://github.com/pixagram-blockchain/pixacore/blob/75e1cf0221289ecafad04ded7d7d94322ac9c780/libraries/chain/util/reward_ceiling.cpp">reward_ceiling.cpp</a></td>
+</tr>
+<tr>
+<td>Vote histogram</td>
+<td>—</td>
+<td>256 buckets, four per doubling of rshares, fading over 15 days</td>
+<td>Consensus</td>
+<td><a href="https://github.com/pixagram-blockchain/pixacore/blob/75e1cf0221289ecafad04ded7d7d94322ac9c780/libraries/protocol/include/hive/protocol/config.hpp#L290-L296">config.hpp:294-296</a></td>
+</tr>
+<tr>
+<td>Curation share · curation curve · content constant</td>
+<td>40% · convergent square root · 2,500</td>
+<td>same</td>
+<td>Consensus</td>
+<td><a href="https://github.com/pixagram-blockchain/pixacore/blob/75e1cf0221289ecafad04ded7d7d94322ac9c780/doc/hf31-reward-curve.md"><code>doc/hf31-reward-curve.md</code></a></td>
+</tr>
+<tr>
+<td>Vote dust deduction · downvote mana</td>
+<td>50,000 rshares · 25% of voting mana</td>
+<td>same</td>
+<td>Consensus</td>
+<td><a href="https://github.com/pixagram-blockchain/pixacore/blob/75e1cf0221289ecafad04ded7d7d94322ac9c780/doc/hf31-nft-and-voting-bar.md"><code>doc/hf31-nft-and-voting-bar.md</code></a></td>
+</tr>
+<tr>
+<td>Hardfork quorum</td>
+<td>17 of 21 scheduled witnesses</td>
+<td>same</td>
+<td>Consensus</td>
+<td><a href="https://github.com/pixagram-blockchain/pixacore/blob/75e1cf0221289ecafad04ded7d7d94322ac9c780/libraries/protocol/include/hive/protocol/config.hpp#L230">config.hpp:230</a>, <code>get_witness_schedule</code></td>
+</tr>
+</tbody>
+</table></div>
+<ol>
+<li>Mana used = full mana × weight × 86,400 ÷ (rate × recharge time): 86,400 ÷ (10 × 432,000) = 2% before, 86,400 ÷ (5 × 576,000) = 3% after. A full-strength vote therefore carries 1.5 times the rshares.</li>
+<li>The recharge time becomes the state value <code>voting_mana_regeneration_seconds</code>, returned by <code>get_dynamic_global_properties</code>. At the hardfork block every bar is first brought up to date at the old rate.</li>
+<li>A delegation removed before the hardfork keeps its return date.</li>
+<li>With <em>r</em> a post's net rshares: claim = <em>r</em> × min(<em>r</em> + 3<em>c</em> ÷ 10, <em>c</em>) ÷ <em>c</em>, in whole numbers, and <em>r</em> while <em>c</em> is 0. A post is still paid claim × reward balance ÷ recent claims (<a href="../social-layer/proof-of-brain.html#from-hardfork-31">Proof-of-Brain</a>).</li>
+<li>The level is the post size, in rshares, above which half of the votes of the last 15 days sit; one post counts for at most four levels. Read <em>c</em> live as <code>author_reward_ceiling</code> in <code>get_reward_fund</code>; it is <code>&quot;0&quot;</code> before the hardfork.</li>
+</ol>
+<h3 id="nfts">NFTs<a class="anchor" href="#nfts" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>From HF31</th>
+<th>Kind</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Operation</td>
+<td><code>nft_operation</code> (37), active authority; five actions</td>
+<td>Consensus</td>
+<td><a href="https://github.com/pixagram-blockchain/pixacore/blob/75e1cf0221289ecafad04ded7d7d94322ac9c780/libraries/protocol/include/hive/protocol/operations.hpp#L64">operations.hpp:64</a>, <a href="https://github.com/pixagram-blockchain/pixacore/blob/75e1cf0221289ecafad04ded7d7d94322ac9c780/libraries/protocol/include/hive/protocol/nft_operations.hpp">nft_operations.hpp</a></td>
+</tr>
+<tr>
+<td>What can be minted</td>
+<td>a root post, by its author, once</td>
+<td>Consensus</td>
+<td><a href="https://github.com/pixagram-blockchain/pixacore/blob/75e1cf0221289ecafad04ded7d7d94322ac9c780/doc/devs/operations/37_nft.md"><code>37_nft.md</code></a></td>
+</tr>
+<tr>
+<td>Copies per NFT</td>
+<td>1 to 10,000</td>
+<td>Consensus</td>
+<td><a href="https://github.com/pixagram-blockchain/pixacore/blob/75e1cf0221289ecafad04ded7d7d94322ac9c780/libraries/protocol/include/hive/protocol/config.hpp#L340-L349">config.hpp:341</a></td>
+</tr>
+<tr>
+<td>Mint fee</td>
+<td>1.000 PXS per copy, burned</td>
+<td>Consensus</td>
+<td><a href="https://github.com/pixagram-blockchain/pixacore/blob/75e1cf0221289ecafad04ded7d7d94322ac9c780/libraries/protocol/include/hive/protocol/config.hpp#L340-L349">config.hpp:349</a></td>
+</tr>
+<tr>
+<td>Royalty</td>
+<td>0 to 25% of each later sale, fixed at minting, rounded down to 0.001 PXS</td>
+<td>Consensus</td>
+<td><a href="https://github.com/pixagram-blockchain/pixacore/blob/75e1cf0221289ecafad04ded7d7d94322ac9c780/libraries/protocol/include/hive/protocol/config.hpp#L340-L349">config.hpp:342</a></td>
+</tr>
+<tr>
+<td>Licence text</td>
+<td>UTF-8, at most 73,728 bytes (72 KiB); the state keeps its SHA-256 and its length</td>
+<td>Consensus</td>
+<td><a href="https://github.com/pixagram-blockchain/pixacore/blob/75e1cf0221289ecafad04ded7d7d94322ac9c780/libraries/protocol/include/hive/protocol/config.hpp#L340-L349">config.hpp:343</a></td>
+</tr>
+<tr>
+<td>Price of an offer</td>
+<td>fixed, positive, in PXS</td>
+<td>Consensus</td>
+<td><a href="https://github.com/pixagram-blockchain/pixacore/blob/75e1cf0221289ecafad04ded7d7d94322ac9c780/doc/devs/operations/37_nft.md"><code>37_nft.md</code></a></td>
+</tr>
+<tr>
+<td>End of an offer</td>
+<td>a time in the future, or none ¹</td>
+<td>Consensus</td>
+<td><a href="https://github.com/pixagram-blockchain/pixacore/blob/75e1cf0221289ecafad04ded7d7d94322ac9c780/doc/devs/operations/37_nft.md"><code>37_nft.md</code></a></td>
+</tr>
+<tr>
+<td>Virtual operations</td>
+<td><code>nft_sold</code> (93) for every purchase; <code>nft_royalty</code> (94) when a royalty is paid</td>
+<td>Consensus</td>
+<td><a href="https://github.com/pixagram-blockchain/pixacore/blob/75e1cf0221289ecafad04ded7d7d94322ac9c780/libraries/protocol/include/hive/protocol/operations.hpp#L125-L126">operations.hpp:125-126</a></td>
+</tr>
+</tbody>
+</table></div>
+<ol>
+<li>An offer with no end date holds the latest time an operation can carry, 2106-02-07 06:28:15 UTC. The node's JSON writes every time after 2038-01-19 03:14:07 as the time 2³² seconds earlier, so this one reads <code>1969-12-31T23:59:59</code>.</li>
+</ol>
+<p><code>database_api.get_nft_params</code> returns the limits and the fee per copy in force at the head block. PXS promises no price; in these rows it is the unit that fees and prices are counted in.</p>
 <h2 id="reading-live-values">Reading live values<a class="anchor" href="#reading-live-values" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
-<p>Every call below works against any public node; <code>api.pixagram.com</code> is the default. That endpoint renames Hive's <code>hbd_*</code> fields to <code>pxs_*</code> (for example <code>pxs_balance</code> and <code>current_pxs_supply</code>); <code>hived</code> itself keeps Hive's field names.</p>
+<p>Every call below works against any public node; <code>api.pixagram.com</code> is the default. That endpoint renames Hive's <code>hbd_*</code> fields to <code>pxs_*</code> (for example <code>pxs_balance</code> and <code>current_pxs_supply</code>). A 1.30.1 node itself keeps Hive's field names; from release 1.31 the node writes Pixa's names and still accepts Hive's (<a href="../developers/differences-from-hive.html#from-release-131">Differences from Hive</a>).</p>
 <pre class="hl has-copy"><span class="lang">Shell</span><code>rpc<span class="o">()</span><span class="w"> </span><span class="o">{</span><span class="w"> </span>curl<span class="w"> </span>-s<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>https://api.pixagram.com<span class="w"> </span>-H<span class="w"> </span><span class="s1">'Content-Type: application/json'</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-d<span class="w"> </span><span class="s2">"{\"jsonrpc\":\"2.0\",\"method\":\"</span><span class="nv">$1</span><span class="s2">\",\"params\":</span><span class="nv">$2</span><span class="s2">,\"id\":1}"</span><span class="p">;</span><span class="w"> </span><span class="o">}</span>
 
@@ -1246,7 +1420,8 @@ rpc<span class="w"> </span>database_api.get_config<span class="w"> </span><span 
 rpc<span class="w"> </span>condenser_api.get_chain_properties<span class="w"> </span><span class="s1">'[]'</span><span class="w">             </span><span class="c1"># witness medians: account fee, block size</span>
 rpc<span class="w"> </span>condenser_api.get_witness_schedule<span class="w"> </span><span class="s1">'[]'</span><span class="w">             </span><span class="c1"># scheduled witnesses, hardfork quorum</span>
 rpc<span class="w"> </span>condenser_api.get_feed_history<span class="w"> </span><span class="s1">'[]'</span><span class="w">                 </span><span class="c1"># 84 hourly samples and the median in force</span>
-rpc<span class="w"> </span>condenser_api.get_reward_fund<span class="w"> </span><span class="s1">'["post"]'</span><span class="w">            </span><span class="c1"># curation share, curves, recent_claims</span>
+rpc<span class="w"> </span>condenser_api.get_reward_fund<span class="w"> </span><span class="s1">'["post"]'</span><span class="w">            </span><span class="c1"># curation share, curves, recent_claims; author_reward_ceiling from 1.31</span>
+rpc<span class="w"> </span>database_api.get_nft_params<span class="w"> </span><span class="s1">'{}'</span><span class="w">                    </span><span class="c1"># NFT limits and mint fee, on a 1.31 node</span>
 rpc<span class="w"> </span>database_api.get_hardfork_properties<span class="w"> </span><span class="s1">'{}'</span><span class="w">           </span><span class="c1"># last and next hardfork</span>
 rpc<span class="w"> </span>database_api.list_proposals<span class="w"> </span><span class="s1">'{"start":[""],"limit":50,"order":"by_creator","order_direction":"ascending","status":"all"}'</span></code></pre>
 <h2 id="figures-you-may-meet-elsewhere">Figures you may meet elsewhere<a class="anchor" href="#figures-you-may-meet-elsewhere" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
@@ -1271,6 +1446,14 @@ rpc<span class="w"> </span>database_api.list_proposals<span class="w"> </span><s
 <td>That is capacity, not a measurement. A 2 MiB block every 3 seconds can carry far more small operations, and no load test of Pixa has been published.</td>
 </tr>
 <tr>
+<td>&quot;Hardfork 32&quot;</td>
+<td>There is none. Until release 1.31.0 the NFTs, the voting bar and the reward curve were written as hardfork 32; they are part of <a href="../governance/hardfork-31.html#when-it-applies">hardfork 31</a>.</td>
+</tr>
+<tr>
+<td>&quot;Buying and selling artworks is planned for 2027&quot;</td>
+<td>It is part of hardfork 31, dated 2026-12-21 (<a href="../marketplace/nfts-and-marketplace.html">NFTs and Marketplace</a>).</td>
+</tr>
+<tr>
 <td>&quot;21 witnesses&quot;</td>
 <td>Up to 21 are elected and 1 is required. Read the live count from <code>get_witness_schedule</code>.</td>
 </tr>
@@ -1292,8 +1475,8 @@ rpc<span class="w"> </span>database_api.list_proposals<span class="w"> </span><s
 </tr>
 </tbody>
 </table></div>
-</div><footer class="doc-foot"><a class="btn text small" href="https://github.com/pixagram-blockchain/information/edit/main/21-reference/chain-parameters.md"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a><span>Built from <a href="https://github.com/pixagram-blockchain/information/tree/e4afea2fb0d7e678c94eb2ae5c06ce65647046d3">information@e4afea2</a>, 2026-11-03. Text under the <a href="https://github.com/pixagram-blockchain/information/blob/main/LICENSE">MIT License</a>; the Pixagram name and logo are not covered by it.</span></footer><nav class="pager" aria-label="Previous and next page"><a class="prev" href="index.html"><span class="k">Previous</span><span class="t">Reference</span></a><a class="next" href="system-accounts.html"><span class="k">Next</span><span class="t">System Accounts</span></a></nav></main>
-<aside class="otp" aria-label="Page tools"><h2>On this page</h2><nav class="toc" aria-label="On this page"><ul><li><a href="#network-identity">Network identity</a></li><li><a href="#genesis">Genesis</a></li><li><a href="#blocks-and-witnesses">Blocks and witnesses</a></li><li><a href="#transaction-and-block-size">Transaction and block size</a></li><li><a href="#accounts-and-keys">Accounts and keys</a></li><li><a href="#posts-and-comments">Posts and comments</a></li><li><a href="#voting-and-curation">Voting and curation</a></li><li><a href="#pixa-power-staking">Pixa Power (staking)</a></li><li><a href="#issuance">Issuance</a></li><li><a href="#pixa-supra-pxs-and-the-price-feed">Pixa Supra (PXS) and the price feed</a></li><li><a href="#decentralized-pixa-fund-dpf">Decentralized Pixa Fund (DPF)</a></li><li><a href="#resource-credits">Resource Credits</a></li><li><a href="#reading-live-values">Reading live values</a></li><li><a href="#figures-you-may-meet-elsewhere">Figures you may meet elsewhere</a></li></ul></nav><div class="src"><a href="https://github.com/pixagram-blockchain/information/blob/main/21-reference/chain-parameters.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#code"/></svg>View the Markdown</a><a href="https://github.com/pixagram-blockchain/information/edit/main/21-reference/chain-parameters.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a></div></aside>
+</div><footer class="doc-foot"><a class="btn text small" href="https://github.com/pixagram-blockchain/information/edit/main/21-reference/chain-parameters.md"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a><span>Built from <a href="https://github.com/pixagram-blockchain/information/tree/4b624e10ea062886a279b8e95e3e2fc504504830">information@4b624e1</a>, 2026-12-12. Text under the <a href="https://github.com/pixagram-blockchain/information/blob/main/LICENSE">MIT License</a>; the Pixagram name and logo are not covered by it.</span></footer><nav class="pager" aria-label="Previous and next page"><a class="prev" href="index.html"><span class="k">Previous</span><span class="t">Reference</span></a><a class="next" href="system-accounts.html"><span class="k">Next</span><span class="t">System Accounts</span></a></nav></main>
+<aside class="otp" aria-label="Page tools"><h2>On this page</h2><nav class="toc" aria-label="On this page"><ul><li><a href="#network-identity">Network identity</a></li><li><a href="#genesis">Genesis</a></li><li><a href="#blocks-and-witnesses">Blocks and witnesses</a></li><li><a href="#transaction-and-block-size">Transaction and block size</a></li><li><a href="#accounts-and-keys">Accounts and keys</a></li><li><a href="#posts-and-comments">Posts and comments</a></li><li><a href="#voting-and-curation">Voting and curation</a></li><li><a href="#pixa-power-staking">Pixa Power (staking)</a></li><li><a href="#issuance">Issuance</a></li><li><a href="#pixa-supra-pxs-and-the-price-feed">Pixa Supra (PXS) and the price feed</a></li><li><a href="#decentralized-pixa-fund-dpf">Decentralized Pixa Fund (DPF)</a></li><li><a href="#resource-credits">Resource Credits</a></li><li><a href="#from-hardfork-31">From hardfork 31</a></li><li class="sub"><a href="#nfts">NFTs</a></li><li><a href="#reading-live-values">Reading live values</a></li><li><a href="#figures-you-may-meet-elsewhere">Figures you may meet elsewhere</a></li></ul></nav><div class="src"><a href="https://github.com/pixagram-blockchain/information/blob/main/21-reference/chain-parameters.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#code"/></svg>View the Markdown</a><a href="https://github.com/pixagram-blockchain/information/edit/main/21-reference/chain-parameters.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a></div></aside>
 </div>
 <footer class="footer">
   <div class="footer-in">
@@ -1310,6 +1493,7 @@ rpc<span class="w"> </span>database_api.list_proposals<span class="w"> </span><s
           <li><a href="../../wiki/index.html">Wiki</a></li>
           <li><a href="../../explorer/">Explorer</a></li>
           <li><a href="../../witness.html">Witness setup</a></li>
+          <li><a href="../../bigmac.html">Big Mac prices</a></li>
           <li><a href="../../skill/SKILL.md" download="SKILL.md">SKILL.md</a></li>
         </ul>
       </div>

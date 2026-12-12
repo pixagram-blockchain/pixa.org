@@ -2,6 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://pixa.org/</loc></url>
   <url><loc>https://pixa.org/witness.html</loc></url>
+  <url><loc>https://pixa.org/bigmac.html</loc></url>
   <url><loc>https://pixa.org/explorer/</loc></url>
   <url><loc>https://pixa.org/wiki/index.html</loc></url>
   <url><loc>https://pixa.org/wiki/start-here/what-is-pixagram.html</loc></url>
@@ -34,6 +35,7 @@
   <url><loc>https://pixa.org/wiki/governance/witnesses-and-dpos.html</loc></url>
   <url><loc>https://pixa.org/wiki/governance/decentralized-pixa-fund.html</loc></url>
   <url><loc>https://pixa.org/wiki/governance/protocol-upgrades.html</loc></url>
+  <url><loc>https://pixa.org/wiki/governance/hardfork-31.html</loc></url>
   <url><loc>https://pixa.org/wiki/governance/decentralization-and-safeguards.html</loc></url>
   <url><loc>https://pixa.org/wiki/governance/constitution.html</loc></url>
   <url><loc>https://pixa.org/wiki/guides/create-an-account.html</loc></url>

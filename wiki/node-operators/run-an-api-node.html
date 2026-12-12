@@ -29,6 +29,7 @@
       <a href="../../wiki/index.html" aria-current="page">Wiki</a>
       <a href="../../explorer/">Explorer</a>
       <a href="../../witness.html">Witness setup</a>
+      <a href="../../bigmac.html">Big Mac prices</a>
     </nav>
     <div class="appbar-actions">
       <button class="search-trigger" type="button" data-search-open aria-label="Search the wiki"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#search"/></svg><span>Search the wiki</span><kbd>/</kbd></button>
@@ -107,6 +108,7 @@
 <li><a class="nav-i" href="../governance/witnesses-and-dpos.html">Witnesses and DPoS</a></li>
 <li><a class="nav-i" href="../governance/decentralized-pixa-fund.html">Decentralized Pixa Fund</a></li>
 <li><a class="nav-i" href="../governance/protocol-upgrades.html">Protocol Upgrades</a></li>
+<li><a class="nav-i" href="../governance/hardfork-31.html">Hardfork 31</a></li>
 <li><a class="nav-i" href="../governance/decentralization-and-safeguards.html">Decentralization and Safeguards</a></li>
 <li><a class="nav-i" href="../governance/constitution.html">Constitution</a></li>
 </ul></details>
@@ -230,12 +232,12 @@
 </ul></details>
 </nav>
 <main class="doc" id="content"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Wiki</a><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#chevron_right"/></svg><a href="index.html">Node operators</a></nav><h1>Run an API Node</h1><div class="prose-doc"><div class="status"><span class="chip"><span class="px-live" aria-hidden="true"></span><span class="sr-only">Status: </span>Live</span><div class="status-text">
-<p>For the <code>pixagram-node</code> repository at commit <code>4a271e8</code>: hived and HAF 1.30.0, Hivemind <code>mainnet</code>. The six public nodes behaved as this stack does when checked on 2026-10-05. The full stack could not be run on the test machine; its configuration was checked with <code>docker compose config</code>.</p>
+<p>For the <code>pixagram-node</code> repository at commit <code>669f60a</code>: the node and HAF 1.31.1, the release for hardfork 31, and Pixamind 1.0.0, the indexer that replaces Hivemind. Its services are named after their repositories; up to 1.30.1 they were <code>pixagram</code>, <code>pixagram_haf</code> and <code>hivemind_*</code>. API nodes that still run 1.30.1 have to move before 2026-12-21 12:00 UTC (<a href="#upgrade-to-1311-for-hardfork-31">below</a>). The repository's own check started this stack from nothing and upgraded a running 1.30.1 stack on 2026-12-12. On that day <code>api.pixagram.com</code> and <code>api.pixtopia.net</code> still ran 1.30.1 (<code>database_api.get_version</code>).</p>
 </div></div>
 <p>An API node serves the chain to apps: balances, history, feeds, communities. The Pixagram app works only through API nodes, so each new one adds capacity and a place to fail over to, and a node near its users makes the app faster for them. This page sets one up, explains what each part does, and covers its ports, upgrades and the gateway's behaviour. An API node produces no blocks; for that, see <a href="become-a-witness.html">Become a Witness</a>.</p>
 <h2 id="what-the-stack-runs">What the stack runs<a class="anchor" href="#what-the-stack-runs" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
 <pre class="hl has-copy"><code>Internet → Caddy (TLS) → Jussi (routing, renames) → hived  (chain calls)
-                                                  → Hivemind (social calls) ← HAF (hived + PostgreSQL)</code></pre>
+                                                  → Pixamind (social and NFT calls) ← HAF (hived + PostgreSQL)</code></pre>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -246,29 +248,29 @@
 </thead>
 <tbody>
 <tr>
-<td><code>pixagram</code></td>
-<td><code>pixadock/pixagram:1.30.0</code></td>
+<td><code>pixacore</code></td>
+<td><code>pixarex/pixacore:1.31.1</code></td>
 <td>hived with the chain API plugins and account history</td>
 </tr>
 <tr>
-<td><code>pixagram_haf</code></td>
-<td><code>pixadock/pixagram-haf:1.30.0</code></td>
+<td><code>haf</code></td>
+<td><code>pixarex/haf:1.31.1</code></td>
 <td>A second hived that writes every block into PostgreSQL</td>
 </tr>
 <tr>
-<td><code>hivemind_setup</code></td>
-<td><code>pixadock/hivemind:mainnet</code></td>
-<td>Creates Hivemind's schema and roles, once</td>
+<td><code>pixamind_setup</code></td>
+<td><code>pixarex/pixamind:1.0.0</code></td>
+<td>Creates the indexer's schemas and roles, once</td>
 </tr>
 <tr>
-<td><code>hivemind_sync</code></td>
-<td><code>pixadock/hivemind:mainnet</code></td>
+<td><code>pixamind_sync</code></td>
+<td><code>pixarex/pixamind:1.0.0</code></td>
 <td>Indexes blocks from HAF</td>
 </tr>
 <tr>
-<td><code>hivemind</code></td>
-<td><code>pixadock/hivemind:mainnet</code></td>
-<td>Serves <code>bridge.*</code>, <code>follow_api.*</code>, <code>tags_api.*</code></td>
+<td><code>pixamind</code></td>
+<td><code>pixarex/pixamind:1.0.0</code></td>
+<td>Serves <code>bridge.*</code>, <code>follow_api.*</code>, <code>tags_api.*</code>, and Pixamind's own <code>pixamind_*</code> namespaces, the NFTs among them</td>
 </tr>
 <tr>
 <td><code>jussi</code></td>
@@ -287,6 +289,7 @@
 </tr>
 </tbody>
 </table></div>
+<p>Each of the first five services is named after the repository its image is built from: <a href="https://github.com/pixagram-blockchain/pixacore"><code>pixacore</code></a>, <a href="https://github.com/pixagram-blockchain/haf"><code>haf</code></a> and <a href="https://github.com/pixagram-blockchain/pixamind"><code>pixamind</code></a>. Two older names remain on purpose. The data directories are still <code>pixagram/</code> and <code>pixagram-haf/</code>, because they hold the block log and the database of nodes that are running. And inside PostgreSQL Pixamind keeps Hivemind's role, <code>hivemind</code>, and its schemas, <code>hivemind_app</code> and <code>hivemind_endpoints</code>, so that Hivemind's clients and tools still work.</p>
 <p><a href="../developers/chain-architecture.html">Chain Architecture</a> explains how a call travels through them.</p>
 <h2 id="size-the-server">Size the server<a class="anchor" href="#size-the-server" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
 <p><strong>Recommended: 4 vCPU, 16 GB of memory, 100 GB SSD,</strong> on Linux x86-64 (<a href="run-a-node.html#what-you-need">Run a Node</a>). On the pre-launch network the stack used 5.4 GB of memory and 0.21 vCPU when idle, 2.46 vCPU at peak during the first sync, and about 15 GB of disk with its images.</p>
@@ -319,30 +322,30 @@ chmod<span class="w"> </span><span class="m">600</span><span class="w"> </span>.
 <span class="s">EOF</span></code></pre>
 <p>Then start everything:</p>
 <pre class="hl has-copy"><span class="lang">Shell</span><code>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d
-docker<span class="w"> </span>compose<span class="w"> </span>logs<span class="w"> </span>-f<span class="w"> </span>pixagram_haf</code></pre>
+docker<span class="w"> </span>compose<span class="w"> </span>logs<span class="w"> </span>-f<span class="w"> </span>haf</code></pre>
 <ul>
 <li><strong>Without <code>SITE_ADDRESS</code></strong> Caddy serves plain HTTP on port 80 and requests no certificate. The default is deliberate: a template that names a real domain would make every unedited copy request certificates it cannot obtain.</li>
-<li><strong>The first sync</strong> pulls the chain over P2P twice, once for hived and once for HAF, and indexes it into PostgreSQL and Hivemind.</li>
-<li><strong><code>hivemind_setup</code> runs once</strong> and must exit with code 0 before <code>hivemind_sync</code> and <code>hivemind</code> start. Do not restart the stack while it runs.</li>
-<li><strong>Jussi may restart for up to a minute</strong> after a cold start. It looks up Hivemind's address when it loads its configuration and fails while Hivemind is still starting; its restart policy brings it back.</li>
+<li><strong>The first sync</strong> pulls the chain over P2P twice, once for hived and once for HAF, and indexes it into PostgreSQL and Pixamind. In the repository's check both nodes followed the head 8 to 15 minutes after the start, and the indexer within the next minute.</li>
+<li><strong><code>pixamind_setup</code> runs once</strong> and must exit with code 0 before <code>pixamind_sync</code> and <code>pixamind</code> start. Do not restart the stack while it runs.</li>
+<li><strong>Jussi may restart for up to a minute</strong> after a cold start. It looks up Pixamind's address when it loads its configuration and fails while Pixamind is still starting; its restart policy brings it back.</li>
 </ul>
 <h2 id="close-the-local-ports">Close the local ports<a class="anchor" href="#close-the-local-ports" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
-<p><code>docker-compose.yml</code> publishes four ports meant for the machine itself on <strong>every</strong> interface: hived's HTTP (7777), Hivemind (7778), HAF's HTTP (7779) and HAF's websocket (8092). Docker writes its own firewall rules, so the server's firewall (<code>ufw</code>, for example) does not close them. Either block them in your provider's firewall, or bind them to the machine itself with <code>docker-compose.override.yml</code>:</p>
+<p><code>docker-compose.yml</code> publishes four ports meant for the machine itself on <strong>every</strong> interface: hived's HTTP (7777), Pixamind (7778), HAF's HTTP (7779) and HAF's websocket (8092). Docker writes its own firewall rules, so the server's firewall (<code>ufw</code>, for example) does not close them. Either block them in your provider's firewall, or bind them to the machine itself with <code>docker-compose.override.yml</code>:</p>
 <pre class="hl has-copy"><span class="lang">YAML</span><code><span class="nt">services</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">pixagram</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">pixacore</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">ports</span><span class="p">:</span><span class="w"> </span><span class="kt">!override</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"127.0.0.1:7777:7777"</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"2001:2001"</span>
-<span class="w">  </span><span class="nt">pixagram_haf</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">haf</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">ports</span><span class="p">:</span><span class="w"> </span><span class="kt">!override</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"127.0.0.1:7779:7778"</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"127.0.0.1:8092:8092"</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"2002:2002"</span>
-<span class="w">  </span><span class="nt">hivemind</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">pixamind</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">ports</span><span class="p">:</span><span class="w"> </span><span class="kt">!override</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"127.0.0.1:7778:8080"</span></code></pre>
 <pre class="hl has-copy"><span class="lang">Shell</span><code>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d</code></pre>
-<p><code>!override</code> replaces the port list instead of adding to it, and needs Docker Compose 2.24.4 or newer. An override file is not tracked by git, so <code>git pull</code> leaves it alone.</p>
+<p><code>!override</code> replaces the port list instead of adding to it, and needs Docker Compose 2.24.4 or newer. An override file is not tracked by git, so <code>git pull</code> leaves it alone. For the same reason an override written before 1.31.1 still names <code>pixagram</code>, <code>pixagram_haf</code> and <code>hivemind</code>: rename its services as above when you upgrade, or Compose stops with an error about a service that has no image.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -370,7 +373,7 @@ docker<span class="w"> </span>compose<span class="w"> </span>logs<span class="w"
 <tr>
 <td>7777, 7778, 7779, 8092</td>
 <td>this machine only</td>
-<td>Direct access to hived, Hivemind and HAF, bypassing the gateway</td>
+<td>Direct access to hived, Pixamind and HAF, bypassing the gateway</td>
 </tr>
 </tbody>
 </table></div>
@@ -385,65 +388,77 @@ curl<span class="w"> </span>-s<span class="w"> </span>-X<span class="w"> </span>
 <span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"jsonrpc":"2.0","method":"bridge.get_ranked_posts","params":{"sort":"created","tag":"","limit":1},"id":1}'</span></code></pre>
 <ul>
 <li>
-<p>The first call's <code>head_block_number</code> should match <code>https://api.pixagram.com</code> within a block or two, and its fields should read <code>current_pxs_supply</code>, not <code>current_hbd_supply</code>. That shows the gateway's renames work.</p>
+<p>The first call's <code>head_block_number</code> should match <code>https://api.pixagram.com</code> within a block or two, and its fields should read <code>current_pxs_supply</code>, not <code>current_hbd_supply</code>.</p>
 </li>
 <li>
-<p>The second call should return one post.</p>
+<p>The second call should return one post. It returns an empty list for a few seconds after the indexer has reached the head.</p>
 </li>
 <li>
-<p>Hivemind's own progress is in PostgreSQL. On a healthy node it equals the head block:</p>
-<pre class="hl has-copy"><span class="lang">Shell</span><code>docker<span class="w"> </span>compose<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>pixagram_haf<span class="w"> </span>psql<span class="w"> </span>-U<span class="w"> </span>haf_admin<span class="w"> </span>-d<span class="w"> </span>haf_block_log<span class="w"> </span>-tAc<span class="w"> </span><span class="se">\</span>
+<p>A third call shows that Pixamind answers through the gateway:</p>
+<pre class="hl has-copy"><span class="lang">Shell</span><code>curl<span class="w"> </span>-s<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>https://api.example.com<span class="w"> </span>-H<span class="w"> </span><span class="s1">'Content-Type: application/json'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"jsonrpc":"2.0","method":"pixamind_api.get_info","params":{},"id":1}'</span></code></pre>
+<p>Expected output: a result whose <code>name</code> is <code>pixamind</code> and whose <code>version</code> begins with <code>1.0.0</code>. An answer <code>Could not find API pixamind_api</code> means the call reached hived: the gateway's configuration is older than 1.31.1.</p>
+</li>
+<li>
+<p>The indexer's own progress is in PostgreSQL, under the schema name Pixamind keeps from Hivemind. On a healthy node it equals the head block:</p>
+<pre class="hl has-copy"><span class="lang">Shell</span><code>docker<span class="w"> </span>compose<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>haf<span class="w"> </span>psql<span class="w"> </span>-U<span class="w"> </span>haf_admin<span class="w"> </span>-d<span class="w"> </span>haf_block_log<span class="w"> </span>-tAc<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span><span class="s1">'SELECT last_completed_block_num FROM hivemind_app.hive_state'</span></code></pre>
 </li>
 </ul>
 <h2 id="what-the-gateway-changes">What the gateway changes<a class="anchor" href="#what-the-gateway-changes" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
-<p>Jussi renames Hive's field names to Pixa's in every response, and some of them back in requests (<a href="../developers/differences-from-hive.html#field-renames">the full list</a>). Two consequences matter to operators:</p>
+<p>From release 1.31 the node writes most of Pixa's field names itself. Jussi renames the Hive names that remain in responses, and renames Pixa's names back in requests, which the node still accepts under Hive's (<a href="../developers/differences-from-hive.html#field-renames">the full list</a>). Two consequences matter to operators:</p>
 <ul>
 <li><strong>Clients expect the same API on every public node.</strong> Change <code>jussi/nginx.conf</code> through the repository, so that every node changes together, not on one node alone.</li>
 <li><strong>The renames apply to the whole body, text included.</strong> Until that is fixed, a transaction whose text contains a renamed name fails to broadcast through any node running this gateway (<a href="../developers/differences-from-hive.html#known-issue-renames-inside-text">known issue</a>).</li>
 </ul>
 <h2 id="run-it-day-to-day">Run it day to day<a class="anchor" href="#run-it-day-to-day" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
 <pre class="hl has-copy"><span class="lang">Shell</span><code>docker<span class="w"> </span>compose<span class="w"> </span>ps<span class="w">                         </span><span class="c1"># all long-running services should be "running"</span>
-docker<span class="w"> </span>compose<span class="w"> </span>logs<span class="w"> </span>-f<span class="w"> </span>hivemind_sync<span class="w">      </span><span class="c1"># indexing progress</span>
+docker<span class="w"> </span>compose<span class="w"> </span>logs<span class="w"> </span>-f<span class="w"> </span>pixamind_sync<span class="w">      </span><span class="c1"># indexing progress</span>
 docker<span class="w"> </span>compose<span class="w"> </span>restart<span class="w"> </span>jussi<span class="w">              </span><span class="c1"># if bridge.* calls return 502</span></code></pre>
 <ul>
-<li><strong>After a reboot</strong> every long-running service starts again by itself (<code>restart: unless-stopped</code>). <code>init_permissions</code> and <code>hivemind_setup</code> stay stopped; they run once.</li>
+<li><strong>After a reboot</strong> every long-running service starts again by itself (<code>restart: unless-stopped</code>). <code>init_permissions</code> and <code>pixamind_setup</code> stay stopped; they run once.</li>
 <li><strong>Keep <code>.env</code> and the data directories out of git.</strong> The repository's <code>.gitignore</code> covers them; the data directories hold your peer list and logs.</li>
 <li><strong>If <code>Permission denied</code> appears at start,</strong> run the stack's own ownership fix again: <code>docker compose run --rm init_permissions</code>. Do not <code>chown</code> all of <code>./pixagram-haf</code> yourself: PostgreSQL's data in <code>pixagram-haf/haf_db_store</code> must keep its own owner, and the fix leaves it alone.</li>
 </ul>
 <h2 id="upgrade">Upgrade<a class="anchor" href="#upgrade" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
-<p>A new hived version needs a replay of the consensus node, and HAF and Hivemind rebuilt from scratch, because HAF cannot replay into a database that already holds blocks. The whole chain resyncs in minutes. The repository's README gives these steps for the move to 1.30.0 at hardfork 30 (2026-10-07); a node left on 1.29.0 applies the old rules from block 949,330 and drifts from the network.</p>
-<pre class="hl has-copy"><span class="lang">Shell</span><code>git<span class="w"> </span>pull
-docker<span class="w"> </span>compose<span class="w"> </span>pull<span class="w"> </span>pixagram<span class="w"> </span>pixagram_haf
+<p>A new hived version needs a replay of the consensus node, and HAF and the indexer rebuilt from scratch, because HAF cannot replay into a database that already holds blocks. The whole chain resyncs in minutes. Pull the new images first, while the old stack still serves, and stop it only afterwards.</p>
+<h3 id="upgrade-to-1311-for-hardfork-31">Upgrade to 1.31.1 for hardfork 31<a class="anchor" href="#upgrade-to-1311-for-hardfork-31" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h3>
+<p>Every API node has to make this move before 2026-12-21 12:00 UTC: a node left on 1.30.1 stops at the hardfork (<a href="../governance/hardfork-31.html#when-it-applies">Hardfork 31</a>). Until the hardfork applies, a 1.31.1 node follows today's rules, so there is no reason to wait. The move changes four things at once: the images, the indexer (Pixamind replaces Hivemind), the gateway's routes, and the services' names.</p>
+<pre class="hl has-copy"><span class="lang">Shell</span><code>git<span class="w"> </span>pull<span class="w">                                   </span><span class="c1"># the 1.31.1 images, Pixamind, the new service names and routes</span>
 
-<span class="c1"># 1. hived: rebuild the state from the block log, then start normally</span>
-docker<span class="w"> </span>compose<span class="w"> </span>stop<span class="w"> </span>pixagram
-<span class="nv">HIVED_EXTRA_ARGS</span><span class="o">=</span><span class="s2">"--force-replay --exit-before-sync"</span><span class="w"> </span>docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--no-deps<span class="w"> </span>pixagram
-docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>pixagram
+<span class="c1"># 1. the new images, while the old stack still serves. If this fails, stop here: nothing has changed</span>
+docker<span class="w"> </span>compose<span class="w"> </span>pull
 
-<span class="c1"># 2. HAF and Hivemind: drop their derived data and resync them together</span>
-docker<span class="w"> </span>compose<span class="w"> </span>stop<span class="w"> </span>pixagram_haf<span class="w"> </span>hivemind_sync<span class="w"> </span>hivemind<span class="w"> </span>hivemind_setup
-docker<span class="w"> </span>compose<span class="w"> </span>rm<span class="w"> </span>-f<span class="w"> </span>pixagram_haf<span class="w"> </span>hivemind_sync<span class="w"> </span>hivemind<span class="w"> </span>hivemind_setup
+<span class="c1"># 2. stop the whole stack. --remove-orphans is what stops the services under their old names</span>
+docker<span class="w"> </span>compose<span class="w"> </span>down<span class="w"> </span>--remove-orphans
+
+<span class="c1"># 3. hived: rebuild the state from the block log (about a minute)</span>
+<span class="nv">HIVED_EXTRA_ARGS</span><span class="o">=</span><span class="s2">"--force-replay --exit-before-sync"</span><span class="w"> </span>docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--no-deps<span class="w"> </span>pixacore
+
+<span class="c1"># 4. HAF and Pixamind: drop their derived data; they sync again together</span>
 sudo<span class="w"> </span>rm<span class="w"> </span>-rf<span class="w"> </span>pixagram-haf/haf_db_store<span class="w"> </span>pixagram-haf/blockchain<span class="w"> </span>pixagram-haf/logs<span class="w"> </span>pixagram-haf/p2p
-docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d
 
-<span class="c1"># 3. Jussi keeps Hivemind's old address and answers 502 on bridge.* until restarted</span>
-docker<span class="w"> </span>compose<span class="w"> </span>restart<span class="w"> </span>jussi</code></pre>
+<span class="c1"># 5. start everything</span>
+docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d</code></pre>
 <ul>
-<li>HAF is healthy within a few minutes; <code>hivemind_sync</code> logs live blocks after 10 to 15 minutes.</li>
-<li>Start Hivemind together with HAF, as above. Started against a HAF that has already synced, its hand-over to live indexing has failed on <code>hive_notification_cache_pkey</code>.</li>
-<li>The <code>rm -rf</code> line keeps <code>pixagram-haf/haf_postgresql_conf.d/</code> and your <code>local.conf</code>.</li>
+<li><strong><code>down --remove-orphans</code> matters.</strong> After <code>git pull</code> the compose file no longer has the services <code>pixagram</code>, <code>pixagram_haf</code> and <code>hivemind_*</code>, so <code>docker compose stop pixagram</code> finds nothing. Without <code>--remove-orphans</code> the old containers keep running and hold the ports.</li>
+<li><strong>The API is away for about a quarter of an hour.</strong> In the repository's check on 2026-12-12, a stack running 1.30.1 and Hivemind served posts again as 1.31.1 and Pixamind 13 minutes after the upgrade began, on a four-core runner.</li>
+<li><strong>Jussi needs no restart</strong> after these steps, because it starts with the stack. It needs one only when Pixamind's container is recreated while Jussi keeps running: it then answers 502 on <code>bridge.*</code> until <code>docker compose restart jussi</code>.</li>
+<li><strong>The <code>rm -rf</code> line keeps</strong> <code>pixagram-haf/haf_postgresql_conf.d/</code> and your <code>local.conf</code>. The data directories keep their names.</li>
+<li><strong>Change what calls the old names</strong>: scripts, cron jobs, monitoring and any <code>docker-compose.override.yml</code>. The containers are now <code>pixacore_container</code>, <code>haf_container</code>, <code>pixamind_setup</code>, <code>pixamind_sync_container</code> and <code>pixamind_container</code>.</li>
 </ul>
+<p>Then run the three calls of <a href="#check-that-it-serves">Check that it serves</a>. Clients see the same answers as before, with two fields added to every post, <code>nft_minted</code> and <code>promoted</code>.</p>
 <h2 id="get-listed">Get listed<a class="anchor" href="#get-listed" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
 <p>Once both checks pass, ask the maintainers to add your node to the app's node list (<a href="https://github.com/pixagram-blockchain/pixagram-ui-dev/blob/ca1d15762b52ec08f33c69ca9afa34bb78c0df52/src/js/utils/constants.js#L94"><code>DEFAULT_NODES</code></a>), and name it on your witness page if you run one. A node in a region the others do not cover, such as Africa or South Asia on 2026-10-05, helps users there most.</p>
 <h2 id="sources">Sources<a class="anchor" href="#sources" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
 <ul>
+<li><strong>Release 1.31.1:</strong> the <code>pixagram-node</code> repository at commit <a href="https://github.com/pixagram-blockchain/pixagram-node/tree/669f60a117d6c78652d55ca86902c5643b91f23c"><code>669f60a</code></a>, 2026-12-12: its <a href="https://github.com/pixagram-blockchain/pixagram-node/blob/669f60a117d6c78652d55ca86902c5643b91f23c/README.md"><code>README.md</code></a> (the services, the upgrade), <a href="https://github.com/pixagram-blockchain/pixagram-node/blob/669f60a117d6c78652d55ca86902c5643b91f23c/docker-compose.yml"><code>docker-compose.yml</code></a>, <a href="https://github.com/pixagram-blockchain/pixagram-node/blob/669f60a117d6c78652d55ca86902c5643b91f23c/jussi/nginx.conf"><code>jussi/nginx.conf</code></a> (the routes to Pixamind) and its stack check, <a href="https://github.com/pixagram-blockchain/pixagram-node/blob/669f60a117d6c78652d55ca86902c5643b91f23c/.github/workflows/stack-check.yml"><code>.github/workflows/stack-check.yml</code></a>, whose two jobs passed with the 1.31.1 images on 2026-12-12: the stack from nothing, and the upgrade of a running 1.30.1 stack. Pixamind's move from Hivemind: <a href="https://github.com/pixagram-blockchain/pixamind/blob/42507df/docs/pixamind/MIGRATION.md"><code>docs/pixamind/MIGRATION.md</code></a>.</li>
 <li><strong>Repository</strong> <a href="https://github.com/pixagram-blockchain/pixagram-node/tree/4a271e879818b194ffbef57b8efc5744151017c4"><code>pixagram-blockchain/pixagram-node</code></a> at commit <code>4a271e8</code>: <a href="https://github.com/pixagram-blockchain/pixagram-node/blob/4a271e879818b194ffbef57b8efc5744151017c4/README.md"><code>README.md</code></a> (sizing, PostgreSQL, setup, verification, restarts, upgrade), <a href="https://github.com/pixagram-blockchain/pixagram-node/blob/4a271e879818b194ffbef57b8efc5744151017c4/docker-compose.yml"><code>docker-compose.yml</code></a> (services and published ports), <a href="https://github.com/pixagram-blockchain/pixagram-node/blob/4a271e879818b194ffbef57b8efc5744151017c4/ssl-proxy/Caddyfile"><code>ssl-proxy/Caddyfile</code></a> and <a href="https://github.com/pixagram-blockchain/pixagram-node/blob/4a271e879818b194ffbef57b8efc5744151017c4/jussi/nginx.conf"><code>jussi/nginx.conf</code></a>.</li>
 <li><strong>Override syntax:</strong> Docker's <a href="https://docs.docker.com/reference/compose-file/merge/">Merge Compose files</a> (<code>!override</code> requires Compose 2.24.4); the override above checked with <code>docker compose config</code> on 2026-10-05.</li>
 <li><strong>Public nodes:</strong> the gateway's renames, request limit, compression and method list, compared on all six on 2026-10-05; locations from the app's node list.</li>
 </ul>
-</div><footer class="doc-foot"><a class="btn text small" href="https://github.com/pixagram-blockchain/information/edit/main/10-node-operators/run-an-api-node.md"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a><span>Built from <a href="https://github.com/pixagram-blockchain/information/tree/e4afea2fb0d7e678c94eb2ae5c06ce65647046d3">information@e4afea2</a>, 2026-11-03. Text under the <a href="https://github.com/pixagram-blockchain/information/blob/main/LICENSE">MIT License</a>; the Pixagram name and logo are not covered by it.</span></footer><nav class="pager" aria-label="Previous and next page"><a class="prev" href="run-a-node.html"><span class="k">Previous</span><span class="t">Run a Node</span></a><a class="next" href="become-a-witness.html"><span class="k">Next</span><span class="t">Become a Witness</span></a></nav></main>
-<aside class="otp" aria-label="Page tools"><h2>On this page</h2><nav class="toc" aria-label="On this page"><ul><li><a href="#what-the-stack-runs">What the stack runs</a></li><li><a href="#size-the-server">Size the server</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#set-it-up">Set it up</a></li><li><a href="#close-the-local-ports">Close the local ports</a></li><li><a href="#check-that-it-serves">Check that it serves</a></li><li><a href="#what-the-gateway-changes">What the gateway changes</a></li><li><a href="#run-it-day-to-day">Run it day to day</a></li><li><a href="#upgrade">Upgrade</a></li><li><a href="#get-listed">Get listed</a></li><li><a href="#sources">Sources</a></li></ul></nav><div class="src"><a href="https://github.com/pixagram-blockchain/information/blob/main/10-node-operators/run-an-api-node.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#code"/></svg>View the Markdown</a><a href="https://github.com/pixagram-blockchain/information/edit/main/10-node-operators/run-an-api-node.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a></div></aside>
+</div><footer class="doc-foot"><a class="btn text small" href="https://github.com/pixagram-blockchain/information/edit/main/10-node-operators/run-an-api-node.md"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a><span>Built from <a href="https://github.com/pixagram-blockchain/information/tree/4b624e10ea062886a279b8e95e3e2fc504504830">information@4b624e1</a>, 2026-12-12. Text under the <a href="https://github.com/pixagram-blockchain/information/blob/main/LICENSE">MIT License</a>; the Pixagram name and logo are not covered by it.</span></footer><nav class="pager" aria-label="Previous and next page"><a class="prev" href="run-a-node.html"><span class="k">Previous</span><span class="t">Run a Node</span></a><a class="next" href="become-a-witness.html"><span class="k">Next</span><span class="t">Become a Witness</span></a></nav></main>
+<aside class="otp" aria-label="Page tools"><h2>On this page</h2><nav class="toc" aria-label="On this page"><ul><li><a href="#what-the-stack-runs">What the stack runs</a></li><li><a href="#size-the-server">Size the server</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#set-it-up">Set it up</a></li><li><a href="#close-the-local-ports">Close the local ports</a></li><li><a href="#check-that-it-serves">Check that it serves</a></li><li><a href="#what-the-gateway-changes">What the gateway changes</a></li><li><a href="#run-it-day-to-day">Run it day to day</a></li><li><a href="#upgrade">Upgrade</a></li><li class="sub"><a href="#upgrade-to-1311-for-hardfork-31">Upgrade to 1.31.1 for hardfork 31</a></li><li><a href="#get-listed">Get listed</a></li><li><a href="#sources">Sources</a></li></ul></nav><div class="src"><a href="https://github.com/pixagram-blockchain/information/blob/main/10-node-operators/run-an-api-node.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#code"/></svg>View the Markdown</a><a href="https://github.com/pixagram-blockchain/information/edit/main/10-node-operators/run-an-api-node.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a></div></aside>
 </div>
 <footer class="footer">
   <div class="footer-in">
@@ -460,6 +475,7 @@ docker<span class="w"> </span>compose<span class="w"> </span>restart<span class=
           <li><a href="../../wiki/index.html">Wiki</a></li>
           <li><a href="../../explorer/">Explorer</a></li>
           <li><a href="../../witness.html">Witness setup</a></li>
+          <li><a href="../../bigmac.html">Big Mac prices</a></li>
           <li><a href="../../skill/SKILL.md" download="SKILL.md">SKILL.md</a></li>
         </ul>
       </div>

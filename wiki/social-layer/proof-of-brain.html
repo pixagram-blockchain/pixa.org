@@ -29,6 +29,7 @@
       <a href="../../wiki/index.html" aria-current="page">Wiki</a>
       <a href="../../explorer/">Explorer</a>
       <a href="../../witness.html">Witness setup</a>
+      <a href="../../bigmac.html">Big Mac prices</a>
     </nav>
     <div class="appbar-actions">
       <button class="search-trigger" type="button" data-search-open aria-label="Search the wiki"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#search"/></svg><span>Search the wiki</span><kbd>/</kbd></button>
@@ -107,6 +108,7 @@
 <li><a class="nav-i" href="../governance/witnesses-and-dpos.html">Witnesses and DPoS</a></li>
 <li><a class="nav-i" href="../governance/decentralized-pixa-fund.html">Decentralized Pixa Fund</a></li>
 <li><a class="nav-i" href="../governance/protocol-upgrades.html">Protocol Upgrades</a></li>
+<li><a class="nav-i" href="../governance/hardfork-31.html">Hardfork 31</a></li>
 <li><a class="nav-i" href="../governance/decentralization-and-safeguards.html">Decentralization and Safeguards</a></li>
 <li><a class="nav-i" href="../governance/constitution.html">Constitution</a></li>
 </ul></details>
@@ -230,7 +232,7 @@
 </ul></details>
 </nav>
 <main class="doc" id="content"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Wiki</a><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#chevron_right"/></svg><a href="index.html">Social layer</a></nav><h1>Proof-of-Brain</h1><div class="prose-doc"><div class="status"><span class="chip"><span class="px-live" aria-hidden="true"></span><span class="sr-only">Status: </span>Live</span><div class="status-text">
-<p>Rewards have been paid since hardfork 29 (2026-09-18); hardfork 30 (2026-10-07) let votes from small accounts count. Figures from the live chain were read at block 895,415 on 2026-10-05 and block 977,074 on 2026-10-08.</p>
+<p>Rewards have been paid since hardfork 29 (2026-09-18); hardfork 30 (2026-10-07) let votes from small accounts count. Figures from the live chain were read at block 895,415 on 2026-10-05 and block 977,074 on 2026-10-08. Hardfork 31, dated 2026-12-21 12:00 UTC, changes the cost of a vote and the curve authors are paid by (<a href="#from-hardfork-31">from hardfork 31</a>).</p>
 </div></div>
 <p>A blockchain can check a signature or a hash, but it cannot judge a drawing. Proof-of-Brain solves this by handing the judgement to people. Each day a fixed amount of new PIXA is issued. Members holding stake vote on what they value, and the chain divides that amount in proportion to their votes. This page explains the idea, how the Pixa chain carries it out, and where it falls short today.</p>
 <h2 id="the-idea">The idea<a class="anchor" href="#the-idea" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
@@ -249,7 +251,7 @@
 <p><strong>Funding.</strong> Each block adds 70% of new issuance to a single reward fund (<a href="../reference/chain-parameters.html#issuance">Issuance</a>). On 2026-10-05 that came to about 18,800 PIXA a day (<code>condenser_api.get_dynamic_global_properties</code>).</p>
 </li>
 <li>
-<p><strong>Voting.</strong> A full-strength vote spends 2% of the voter's full mana bar. The mana spent, minus a fixed dust deduction, becomes the vote's <em>rshares</em>: its weight in the reward calculation (<a href="voting-and-curation.html">Voting and Curation</a>).</p>
+<p><strong>Voting.</strong> A full-strength vote spends 2% of the voter's full mana bar, and 3% from hardfork 31. The mana spent, minus a fixed dust deduction, becomes the vote's <em>rshares</em>: its weight in the reward calculation (<a href="voting-and-curation.html">Voting and Curation</a>).</p>
 </li>
 <li>
 <p><strong>Cash-out.</strong> Seven days after publication, the post's net rshares become its <em>claim</em>. The claim is added to a running total of recent claims, and the post receives that share of the fund:</p>
@@ -266,18 +268,28 @@
 <li><strong>Authors: <code>convergent_linear</code>.</strong> With Pixa's content constant of 2,500, this is linear for any vote large enough to count. Twice the votes means twice the reward.</li>
 <li><strong>Curators: <code>convergent_square_root</code>.</strong> A curator's weight is the growth in the square root of the post's total rshares that their vote caused. The first vote on a post therefore earns more than a later vote of the same size. On a post with two equal votes, the second earns between about a third and a half of what the first earns. The range comes from the chain's fast approximation of the square root. The intent is to reward discovery rather than piling on.</li>
 </ul>
+<h3 id="from-hardfork-31">From hardfork 31<a class="anchor" href="#from-hardfork-31" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h3>
+<p>From hardfork 31 authors are paid by a different curve, <code>capped_quadratic</code>, and a post's claim is no longer its rshares (<a href="../governance/hardfork-31.html#author-rewards">Hardfork 31</a>). With <em>r</em> the post's net rshares and <em>c</em> a ceiling:</p>
+<pre class="hl has-copy"><code>claim = r × min(r + 3c ÷ 10, c) ÷ c          (claim = r while c is 0)</code></pre>
+<ul>
+<li><strong>A vote is worth more the more votes its post has.</strong> On the smallest post a vote counts for 30% of a full vote. The share grows in a straight line with the post's votes and reaches a full vote at 70% of the ceiling.</li>
+<li><strong>Above the ceiling a vote counts once.</strong> This is the bound Steem's first curve lacked. In 2016 a claim was <code>r × (r + 2s)</code> with nothing above it, so the largest account took the fund by voting for itself, and Steem made rewards linear in 2017.</li>
+<li><strong>The ceiling follows the votes.</strong> It is 290% of the post size above which half of the votes of the last 15 days sit, so it rises and falls with activity and is the same for every post paid in a block. A single post counts for at most four times that size, and posts with next to no votes do not move it.</li>
+</ul>
+<p>The payout formula of step 3 is unchanged, and so is the curators' curve. What changes is the division between posts: on the posts paid in the 15 days to 2026-12-08, the top 3% would have received 34.2% of the fund instead of 23.2%, and the median post about half of what it was paid.</p>
 <h2 id="what-pixa-changed">What Pixa changed<a class="anchor" href="#what-pixa-changed" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
 <ul>
 <li><strong>Holding stake earns nothing.</strong> Hive pays stakers 15% of issuance, and pays interest on HBD held in savings. Pixa pays neither (<a href="../tokens-and-economy/supply-inflation-and-yield.html">Supply, Inflation and Yield</a>). Curation rewards pay for the work of voting.</li>
 <li><strong>Curators receive 40%</strong> of a post's rewards, where Hive pays 50%. More of each reward goes to the person who made the work.</li>
-<li><strong>The 2019 curves are kept.</strong> Hive switched both curves to linear in 2021. Pixa keeps the convergent curves Steem adopted in 2019, which favour early curation.</li>
+<li><strong>The 2019 curves are kept, until hardfork 31 for authors.</strong> Hive switched both curves to linear in 2021. Pixa keeps the convergent curves Steem adopted in 2019, which favour early curation. Hardfork 31 replaces the authors' curve and keeps the curators' (<a href="#from-hardfork-31">from hardfork 31</a>).</li>
 <li><strong>The inherited denominator was reset.</strong> At genesis, Pixa applied Hive's hardfork 21 value for the total of recent claims, a 2019 Steem figure about 18,000 times the scale that hardfork 29 later set. Every early payout fell below the 0.020 PXS minimum and was paid as nothing. Hardfork 29 lowered the total to this chain's scale (<a href="../reference/chain-parameters.html#voting-and-curation">Chain Parameters</a>).</li>
 </ul>
 <h2 id="where-it-falls-short-today">Where it falls short today<a class="anchor" href="#where-it-falls-short-today" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
 <ul>
 <li><strong>Small votes counted for nothing until hardfork 30.</strong> Every vote loses a fixed dust deduction inherited from Hive, and on Pixa one VESTS stands for about 1,600 times more stake than on Hive, so until 2026-10-07 a vote moved rewards only from 2,500 effective Pixa Power, and 21 of the chain's 83 accounts could take part. Hardfork 30 divided the deduction by 1,000: a full vote now counts from 2.5 Pixa Power, and 75 of 100 accounts clear it on 2026-10-08 (<a href="voting-and-curation.html#from-vote-to-rshares">details</a>). A post still pays nothing under 0.020 PXS, so the smallest accounts move rewards only together.</li>
 <li><strong>Few voters, so few judges.</strong> Because most stake sits in a handful of accounts, rewards reflect the judgement of very few people (<a href="../governance/decentralization-and-safeguards.html">Decentralization and Safeguards</a>).</li>
-<li><strong>Self-voting is allowed.</strong> The chain does not stop anyone voting for their own posts. Downvotes and social pressure are the only checks.</li>
+<li><strong>Self-voting is allowed.</strong> The chain does not stop anyone voting for their own posts. Downvotes and social pressure are the only checks. From hardfork 31 a large holder who votes for its own post is paid about one and a half times its share of the votes, where it is paid once today; the ceiling is what keeps it there.</li>
+<li><strong>From hardfork 31, most posts are paid less.</strong> The curve moves reward toward the most-voted posts by design. A vote on a post near the ceiling moves up to 3.3 times the reward of a vote on a post nobody has seen yet.</li>
 </ul>
 <p>None of this is hidden. Each limit follows from rules listed on <a href="../reference/chain-parameters.html">Chain Parameters</a>, and changing any of them takes a hardfork.</p>
 <h2 id="inherited--changed">Inherited → changed<a class="anchor" href="#inherited--changed" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
@@ -303,7 +315,7 @@
 <tr>
 <td>Curves</td>
 <td>linear since Hive's HF25</td>
-<td>convergent linear and convergent square root</td>
+<td>convergent linear and convergent square root; from hardfork 31, capped quadratic for authors</td>
 </tr>
 <tr>
 <td>Reward for holding stake</td>
@@ -329,6 +341,7 @@
 <li><a href="https://hive.io/whitepaper.pdf">Hive whitepaper</a>, §V.4–V.6.</li>
 <li><strong>Code</strong>:
 <ul>
+<li>Hardfork 31: the curve, <a href="https://github.com/pixagram-blockchain/pixacore/blob/75e1cf0221289ecafad04ded7d7d94322ac9c780/libraries/chain/util/reward.cpp#L75">reward.cpp:75</a>, and the ceiling, <a href="https://github.com/pixagram-blockchain/pixacore/blob/75e1cf0221289ecafad04ded7d7d94322ac9c780/libraries/chain/util/reward_ceiling.cpp">reward_ceiling.cpp</a>, of <code>pixagram-blockchain/pixacore</code> at tag <code>v1.31.1</code>; the replay figures are from <a href="https://github.com/pixagram-blockchain/pixacore/blob/75e1cf0221289ecafad04ded7d7d94322ac9c780/doc/hf31-reward-curve.md"><code>doc/hf31-reward-curve.md</code></a>.</li>
 <li>The curves: <a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/util/reward.cpp#L60-L71">reward.cpp:60-71</a>.</li>
 <li>The payout: <a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/util/reward.cpp#L17-L29">reward.cpp:17-29</a>.</li>
 <li>The 60/40 split: <a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/database_comment.cpp#L222-L236">database_comment.cpp:222-236</a>; the claims decay: <a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/database_comment.cpp#L400-L410">database_comment.cpp:400-410</a>.</li>
@@ -336,8 +349,8 @@
 </li>
 <li><strong>Live chain</strong>: <code>condenser_api.get_reward_fund [&quot;post&quot;]</code>.</li>
 </ul>
-</div><footer class="doc-foot"><a class="btn text small" href="https://github.com/pixagram-blockchain/information/edit/main/02-social-layer/proof-of-brain.md"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a><span>Built from <a href="https://github.com/pixagram-blockchain/information/tree/e4afea2fb0d7e678c94eb2ae5c06ce65647046d3">information@e4afea2</a>, 2026-11-03. Text under the <a href="https://github.com/pixagram-blockchain/information/blob/main/LICENSE">MIT License</a>; the Pixagram name and logo are not covered by it.</span></footer><nav class="pager" aria-label="Previous and next page"><a class="prev" href="index.html"><span class="k">Previous</span><span class="t">Social layer</span></a><a class="next" href="posting-and-rewards.html"><span class="k">Next</span><span class="t">Posting and Rewards</span></a></nav></main>
-<aside class="otp" aria-label="Page tools"><h2>On this page</h2><nav class="toc" aria-label="On this page"><ul><li><a href="#the-idea">The idea</a></li><li><a href="#how-the-pixa-chain-does-it">How the Pixa chain does it</a></li><li class="sub"><a href="#the-shape-of-the-curves">The shape of the curves</a></li><li><a href="#what-pixa-changed">What Pixa changed</a></li><li><a href="#where-it-falls-short-today">Where it falls short today</a></li><li><a href="#inherited--changed">Inherited → changed</a></li><li><a href="#sources">Sources</a></li></ul></nav><div class="src"><a href="https://github.com/pixagram-blockchain/information/blob/main/02-social-layer/proof-of-brain.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#code"/></svg>View the Markdown</a><a href="https://github.com/pixagram-blockchain/information/edit/main/02-social-layer/proof-of-brain.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a></div></aside>
+</div><footer class="doc-foot"><a class="btn text small" href="https://github.com/pixagram-blockchain/information/edit/main/02-social-layer/proof-of-brain.md"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a><span>Built from <a href="https://github.com/pixagram-blockchain/information/tree/4b624e10ea062886a279b8e95e3e2fc504504830">information@4b624e1</a>, 2026-12-12. Text under the <a href="https://github.com/pixagram-blockchain/information/blob/main/LICENSE">MIT License</a>; the Pixagram name and logo are not covered by it.</span></footer><nav class="pager" aria-label="Previous and next page"><a class="prev" href="index.html"><span class="k">Previous</span><span class="t">Social layer</span></a><a class="next" href="posting-and-rewards.html"><span class="k">Next</span><span class="t">Posting and Rewards</span></a></nav></main>
+<aside class="otp" aria-label="Page tools"><h2>On this page</h2><nav class="toc" aria-label="On this page"><ul><li><a href="#the-idea">The idea</a></li><li><a href="#how-the-pixa-chain-does-it">How the Pixa chain does it</a></li><li class="sub"><a href="#the-shape-of-the-curves">The shape of the curves</a></li><li class="sub"><a href="#from-hardfork-31">From hardfork 31</a></li><li><a href="#what-pixa-changed">What Pixa changed</a></li><li><a href="#where-it-falls-short-today">Where it falls short today</a></li><li><a href="#inherited--changed">Inherited → changed</a></li><li><a href="#sources">Sources</a></li></ul></nav><div class="src"><a href="https://github.com/pixagram-blockchain/information/blob/main/02-social-layer/proof-of-brain.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#code"/></svg>View the Markdown</a><a href="https://github.com/pixagram-blockchain/information/edit/main/02-social-layer/proof-of-brain.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a></div></aside>
 </div>
 <footer class="footer">
   <div class="footer-in">
@@ -354,6 +367,7 @@
           <li><a href="../../wiki/index.html">Wiki</a></li>
           <li><a href="../../explorer/">Explorer</a></li>
           <li><a href="../../witness.html">Witness setup</a></li>
+          <li><a href="../../bigmac.html">Big Mac prices</a></li>
           <li><a href="../../skill/SKILL.md" download="SKILL.md">SKILL.md</a></li>
         </ul>
       </div>

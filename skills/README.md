@@ -3,8 +3,8 @@
 Six skill files that give Claude Code, Codex and similar agents working knowledge of the Pixa blockchain
 ecosystem: how the repositories fit together, where the documentation lives, how to build applications, and
 how to run witness and API nodes. They are written against the code of `pixacore`, `haf`, `pixamind`,
-`pixaclient`, `bigmac-feed`, `witness` and `pixagram-node` at their `main` branches of 2026-12-10/11, and cover
-hardfork 31 (release 1.31.0, mainnet 2026-12-21 12:00 UTC).
+`pixaclient`, `bigmac-feed`, `witness` and `pixagram-node` at their `main` branches of 2026-12-10/11, brought up to the releases of 2026-12-12, and cover
+hardfork 31 (release 1.31.1, mainnet 2026-12-21 12:00 UTC).
 
 | Skill | Load it when |
 |---|---|

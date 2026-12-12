@@ -29,6 +29,7 @@
       <a href="../../wiki/index.html" aria-current="page">Wiki</a>
       <a href="../../explorer/">Explorer</a>
       <a href="../../witness.html">Witness setup</a>
+      <a href="../../bigmac.html">Big Mac prices</a>
     </nav>
     <div class="appbar-actions">
       <button class="search-trigger" type="button" data-search-open aria-label="Search the wiki"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#search"/></svg><span>Search the wiki</span><kbd>/</kbd></button>
@@ -107,6 +108,7 @@
 <li><a class="nav-i" href="../governance/witnesses-and-dpos.html">Witnesses and DPoS</a></li>
 <li><a class="nav-i" href="../governance/decentralized-pixa-fund.html">Decentralized Pixa Fund</a></li>
 <li><a class="nav-i" href="../governance/protocol-upgrades.html">Protocol Upgrades</a></li>
+<li><a class="nav-i" href="../governance/hardfork-31.html">Hardfork 31</a></li>
 <li><a class="nav-i" href="../governance/decentralization-and-safeguards.html">Decentralization and Safeguards</a></li>
 <li><a class="nav-i" href="../governance/constitution.html">Constitution</a></li>
 </ul></details>
@@ -230,7 +232,7 @@
 </ul></details>
 </nav>
 <main class="doc" id="content"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Wiki</a><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#chevron_right"/></svg><a href="index.html">Social layer</a></nav><h1>Posting and Rewards</h1><div class="prose-doc"><div class="status"><span class="chip"><span class="px-live" aria-hidden="true"></span><span class="sr-only">Status: </span>Live</span><div class="status-text">
-<p>Checked against the chain at block 895,415 and the app at commit <code>ca1d157</code> on 2026-10-05; the hardfork-30 changes to payouts were checked on 2026-10-08.</p>
+<p>Checked against the chain at block 895,415 and the app at commit <code>ca1d157</code> on 2026-10-05; the hardfork-30 changes to payouts were checked on 2026-10-08. Hardfork 31, dated 2026-12-21 12:00 UTC, changes how the fund is divided between posts and lets an author mint a post as an NFT.</p>
 </div></div>
 <p>This page follows a post from publication to payout. It covers what a post is on chain, how its rewards are split and in which tokens, which options exist, and what happens when you edit or delete it.</p>
 <h2 id="what-a-post-is">What a post is<a class="anchor" href="#what-a-post-is" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
@@ -267,7 +269,7 @@
 <ol>
 <li><strong>Publish.</strong> The post is in the chain from the next block onward.</li>
 <li><strong>Seven days of voting.</strong> Members can vote until payout. Votes cast in the last 12 hours count for less, shrinking toward zero at the deadline (<a href="voting-and-curation.html#late-votes">Voting and Curation</a>).</li>
-<li><strong>Payout.</strong> Exactly seven days after publication, the chain computes the post's share of the reward fund (<a href="proof-of-brain.html">Proof-of-Brain</a>). A payout worth less than 0.020 PXS is not made.</li>
+<li><strong>Payout.</strong> Exactly seven days after publication, the chain computes the post's share of the reward fund (<a href="proof-of-brain.html">Proof-of-Brain</a>). From hardfork 31 that share grows faster than the post's votes, up to a ceiling (<a href="proof-of-brain.html#from-hardfork-31">the curve</a>). A payout worth less than 0.020 PXS is not made.</li>
 <li><strong>Claim.</strong> The rewards land in each recipient's reward balance. You move them into your wallet with a claim, which the app offers as a button.</li>
 </ol>
 <p>The pending amount the app shows during the week is an estimate. It moves as votes arrive and as other posts cash out.</p>
@@ -351,6 +353,7 @@
 <ul>
 <li><strong>Editing</strong> re-sends the post with the same permlink. The chain keeps every version in its history. When you edit an artwork's title, tags or description, the app re-sends the whole image too, so each edit writes another copy of it into the chain.</li>
 <li><strong>Deleting in the app</strong> replaces an artwork's body with the word <code>deleted</code> and marks the post as deleted in its metadata. The app then hides it from feeds and profiles. <strong>The version first published stays in its block.</strong> Anyone reading the chain's history can still see it.</li>
+<li><strong>A minted post is final.</strong> From hardfork 31 an author can mint a post as an NFT. The chain then refuses every later edit or deletion of it, so check the title, tags and description first (<a href="../marketplace/nfts-and-marketplace.html#minting">NFTs and Marketplace</a>).</li>
 <li><strong>Deleting a reply</strong> with the chain's own <code>delete_comment</code> works only before payout, while the reply has no replies of its own and no net positive votes. Even then, the reply stays in the block where it was published.</li>
 </ul>
 <h2 id="limits">Limits<a class="anchor" href="#limits" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
@@ -421,7 +424,7 @@
 </li>
 <li><strong>Live chain</strong>: <code>author_reward</code> and <code>curation_reward</code> operations in block 891,898; <code>condenser_api.get_content</code> for a post's options.</li>
 </ul>
-</div><footer class="doc-foot"><a class="btn text small" href="https://github.com/pixagram-blockchain/information/edit/main/02-social-layer/posting-and-rewards.md"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a><span>Built from <a href="https://github.com/pixagram-blockchain/information/tree/e4afea2fb0d7e678c94eb2ae5c06ce65647046d3">information@e4afea2</a>, 2026-11-03. Text under the <a href="https://github.com/pixagram-blockchain/information/blob/main/LICENSE">MIT License</a>; the Pixagram name and logo are not covered by it.</span></footer><nav class="pager" aria-label="Previous and next page"><a class="prev" href="proof-of-brain.html"><span class="k">Previous</span><span class="t">Proof-of-Brain</span></a><a class="next" href="voting-and-curation.html"><span class="k">Next</span><span class="t">Voting and Curation</span></a></nav></main>
+</div><footer class="doc-foot"><a class="btn text small" href="https://github.com/pixagram-blockchain/information/edit/main/02-social-layer/posting-and-rewards.md"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a><span>Built from <a href="https://github.com/pixagram-blockchain/information/tree/4b624e10ea062886a279b8e95e3e2fc504504830">information@4b624e1</a>, 2026-12-12. Text under the <a href="https://github.com/pixagram-blockchain/information/blob/main/LICENSE">MIT License</a>; the Pixagram name and logo are not covered by it.</span></footer><nav class="pager" aria-label="Previous and next page"><a class="prev" href="proof-of-brain.html"><span class="k">Previous</span><span class="t">Proof-of-Brain</span></a><a class="next" href="voting-and-curation.html"><span class="k">Next</span><span class="t">Voting and Curation</span></a></nav></main>
 <aside class="otp" aria-label="Page tools"><h2>On this page</h2><nav class="toc" aria-label="On this page"><ul><li><a href="#what-a-post-is">What a post is</a></li><li><a href="#the-life-of-a-post">The life of a post</a></li><li><a href="#who-receives-what">Who receives what</a></li><li><a href="#options-the-chain-offers">Options the chain offers</a></li><li><a href="#editing-and-deleting">Editing and deleting</a></li><li><a href="#limits">Limits</a></li><li><a href="#inherited--changed">Inherited → changed</a></li><li><a href="#sources">Sources</a></li></ul></nav><div class="src"><a href="https://github.com/pixagram-blockchain/information/blob/main/02-social-layer/posting-and-rewards.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#code"/></svg>View the Markdown</a><a href="https://github.com/pixagram-blockchain/information/edit/main/02-social-layer/posting-and-rewards.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a></div></aside>
 </div>
 <footer class="footer">
@@ -439,6 +442,7 @@
           <li><a href="../../wiki/index.html">Wiki</a></li>
           <li><a href="../../explorer/">Explorer</a></li>
           <li><a href="../../witness.html">Witness setup</a></li>
+          <li><a href="../../bigmac.html">Big Mac prices</a></li>
           <li><a href="../../skill/SKILL.md" download="SKILL.md">SKILL.md</a></li>
         </ul>
       </div>

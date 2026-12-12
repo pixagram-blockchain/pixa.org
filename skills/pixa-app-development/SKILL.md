@@ -26,7 +26,7 @@ so Hive knowledge transfers; this skill is the list of things that do not.
 | JS/TS in Node ≥ 20.19 or the browser | **`@pixagram/dpixa`** (repo `pixaclient`). 1.7.0 for HF31 (NFTs, voting bar, Pixa field names); check `npm view @pixagram/dpixa version` — if 1.7.0 is not published yet, build from `pixaclient` `main`. |
 | Any language, read only | plain JSON-RPC over HTTPS |
 | Another language, signing | a Hive library where you can set chain ID and prefix, **after** the digest test below |
-| Offline keys | `cli_wallet -o` in `pixadock/pixagram:<version>` |
+| Offline keys | `cli_wallet -o` in `pixarex/pixacore:<version>` (`pixadock/pixagram:<version>` up to 1.30.1) |
 | SQL over the whole chain | a HAF database (see `pixa-api-node`) |
 
 Do not use `@hiveio/dhive` to sign transfers: it writes Hive's legacy symbol bytes and refuses `PIXA`.
@@ -54,13 +54,13 @@ Useful methods: `condenser_api.get_reward_fund("post")`, `get_current_median_his
 **Social data** (`bridge.*`, `follow_api.*`, `tags_api.*`, social `condenser_api` calls) comes from the
 indexer. Pixamind adds `pixamind_api` (`get_info`, `get_events`, `get_metrics`), `pixamind_content`
 (`get_content_metadata`, `get_post_history`), `pixamind_graph`, `pixamind_feed` (`get_promoted_posts`,
-`get_promotions`) and `pixamind_nft`. Nodes deployed from `pixagram-node` at 1.30.1 run Hivemind 1.28.8,
-which has none of the `pixamind_*` namespaces: probe with
+`get_promotions`) and `pixamind_nft`. Nodes deployed from `pixagram-node` at 1.31.1 run Pixamind 1.0.0; a node still on 1.30.1 runs Hivemind 1.28.8,
+which has none of the `pixamind_*` namespaces (on 2026-12-12 `api.pixagram.com` still did): probe with
 `{"method":"pixamind_api.get_info"}` and fall back to `bridge.*`. Reference: `pixamind/docs/pixamind/API.md`.
 
 **Field names.** Read both spellings: `pxs_balance`/`hbd_balance`, `percent_pxs`/`percent_hbd`,
 `reward_pixa`/`reward_hive`, `total_vesting_fund_pixa`/`_hive`. Public 1.30.x nodes rename through the gateway,
-a bare 1.30.x hived answers Hive's names, 1.31.0 answers Pixa's itself. dpixa 1.7.0 types declare both.
+a bare 1.30.x hived answers Hive's names, 1.31 answers Pixa's itself. dpixa 1.7.0 types declare both.
 
 ## Write
 

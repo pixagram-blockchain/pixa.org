@@ -29,6 +29,7 @@
       <a href="../../wiki/index.html" aria-current="page">Wiki</a>
       <a href="../../explorer/">Explorer</a>
       <a href="../../witness.html">Witness setup</a>
+      <a href="../../bigmac.html">Big Mac prices</a>
     </nav>
     <div class="appbar-actions">
       <button class="search-trigger" type="button" data-search-open aria-label="Search the wiki"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#search"/></svg><span>Search the wiki</span><kbd>/</kbd></button>
@@ -107,6 +108,7 @@
 <li><a class="nav-i" href="../governance/witnesses-and-dpos.html">Witnesses and DPoS</a></li>
 <li><a class="nav-i" href="../governance/decentralized-pixa-fund.html">Decentralized Pixa Fund</a></li>
 <li><a class="nav-i" href="../governance/protocol-upgrades.html">Protocol Upgrades</a></li>
+<li><a class="nav-i" href="../governance/hardfork-31.html">Hardfork 31</a></li>
 <li><a class="nav-i" href="../governance/decentralization-and-safeguards.html">Decentralization and Safeguards</a></li>
 <li><a class="nav-i" href="../governance/constitution.html">Constitution</a></li>
 </ul></details>
@@ -230,7 +232,7 @@
 </ul></details>
 </nav>
 <main class="doc" id="content"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Wiki</a><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#chevron_right"/></svg><a href="index.html">Node operators</a></nav><h1>Become a Witness</h1><div class="prose-doc"><div class="status"><span class="chip"><span class="px-live" aria-hidden="true"></span><span class="sr-only">Status: </span>Live</span><div class="status-text">
-<p>21 witnesses scheduled on 2026-11-03; up to 21 elected, 1 required. For the <code>witness</code> repository at commit <code>704a68f</code>, with <code>pixadock/pixagram:1.30.1</code> and <code>pixarex/bigmac-feed:v1.3.0</code>. Steps 1 to 4 were run on 2026-10-05 with 1.30.0, which 1.30.1 replaced on 2026-10-15 without a hardfork; the feed's dry runs on 2026-11-03. Commands that need a registered witness were not run.</p>
+<p>21 witnesses scheduled on 2026-11-03; up to 21 elected, 1 required. For the <code>witness</code> repository at commit <code>c709729</code>, with <code>pixarex/pixacore:1.31.1</code>, the release for hardfork 31, and <code>pixarex/bigmac-feed:v1.3.0</code>. Witnesses that still run 1.30.1 have to move before 2026-12-21 12:00 UTC (<a href="#upgrade-to-1311-for-hardfork-31">below</a>). Steps 1 to 4 were run on 2026-10-05 with 1.30.0; the feed's dry runs on 2026-11-03; the start and the upgrade of the node with 1.31.1 by the repository's check on 2026-12-12. Commands that need a registered witness were not run.</p>
 </div></div>
 <p>A witness runs a node that produces blocks in turn, publishes a price feed every hour and asks stakeholders for their votes. What witnesses decide, how they are elected and how they are paid is on <a href="../governance/witnesses-and-dpos.html">Witnesses and DPoS</a>. This page is the procedure: keys, node, registration, price feed and upkeep. <a href="../../index.html">pixa.org</a>'s <a href="../../witness.html">node operator guide</a> walks through the same setup, together with an API node, from renting the server onward; this page pins the versions and gives the expected output of each step.</p>
 <h2 id="what-you-commit-to">What you commit to<a class="anchor" href="#what-you-commit-to" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
@@ -276,7 +278,7 @@
 </ul>
 <h2 id="1-create-a-signing-key">1. Create a signing key<a class="anchor" href="#1-create-a-signing-key" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
 <p>Generate it offline, with the wallet inside the node image. Nothing is sent anywhere.</p>
-<pre class="hl has-copy"><span class="lang">Shell</span><code>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>-it<span class="w"> </span>--entrypoint<span class="w"> </span>/home/hived/bin/cli_wallet<span class="w"> </span>pixadock/pixagram:1.30.1<span class="w"> </span>-o</code></pre>
+<pre class="hl has-copy"><span class="lang">Shell</span><code>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>-it<span class="w"> </span>--entrypoint<span class="w"> </span>/home/hived/bin/cli_wallet<span class="w"> </span>pixarex/pixacore:1.31.1<span class="w"> </span>-o</code></pre>
 <p>At the <code>new &gt;&gt;&gt;</code> prompt, type:</p>
 <pre class="hl has-copy"><code>suggest_brain_key</code></pre>
 <p>Expected output (your values differ):</p>
@@ -289,8 +291,8 @@
 <h2 id="2-set-up-the-node">2. Set up the node<a class="anchor" href="#2-set-up-the-node" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
 <pre class="hl has-copy"><span class="lang">Shell</span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/pixagram-blockchain/witness.git
 <span class="nb">cd</span><span class="w"> </span>witness
-grep<span class="w"> </span><span class="s1">'image: pixadock/pixagram'</span><span class="w"> </span>docker-compose.yml</code></pre>
-<p>Expected output: the line <code>image: pixadock/pixagram:1.30.1</code>, indented. The repository pins every image version; this page describes its commit <code>704a68f</code>.</p>
+grep<span class="w"> </span><span class="s1">'image: pixarex/pixacore'</span><span class="w"> </span>docker-compose.yml</code></pre>
+<p>Expected output: the line <code>image: pixarex/pixacore:1.31.1</code>, indented. The repository pins every image version; this page describes its commit <code>c709729</code>. The node's service is called <code>pixacore</code>; its data directory is still <code>pixagram/</code>.</p>
 <p><strong>Fill in <code>pixagram/config.ini</code>.</strong> Near the end, two lines ship commented out, because hived stops with <code>unable to parse private key</code> when <code>private-key =</code> is present but empty. Open the file with <code>nano pixagram/config.ini</code>, remove the <code>#</code> from both lines and fill them in:</p>
 <pre class="hl has-copy"><span class="lang">INI</span><code><span class="na">witness</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"your-account"</span>
 <span class="na">private-key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">5…the wif_priv_key from step 1</span></code></pre>
@@ -350,8 +352,8 @@ rm<span class="w"> </span>~/config.ini.mine<span class="w">                     
 <p>Expected output: a line such as <code>clock offset: +0.0031s  (9 samples)</code>. Under about 50 ms is fine. Past about half a second, you cost your neighbours in the schedule their blocks.</p>
 <h2 id="3-start-the-node-and-let-it-sync">3. Start the node and let it sync<a class="anchor" href="#3-start-the-node-and-let-it-sync" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
 <p>Start the node alone; the feed comes in step 5.</p>
-<pre class="hl has-copy"><span class="lang">Shell</span><code>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>pixagram
-docker<span class="w"> </span>compose<span class="w"> </span>logs<span class="w"> </span>-f<span class="w"> </span>pixagram</code></pre>
+<pre class="hl has-copy"><span class="lang">Shell</span><code>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>pixacore
+docker<span class="w"> </span>compose<span class="w"> </span>logs<span class="w"> </span>-f<span class="w"> </span>pixacore</code></pre>
 <p>Wait for <code>entering live mode</code>, followed by one <code>Got … transactions on block …</code> line every 3 seconds (<a href="run-a-node.html#start-a-node-that-follows-the-chain">what the log shows</a>). Register only once the node is in live mode.</p>
 <h2 id="4-register-on-chain">4. Register on chain<a class="anchor" href="#4-register-on-chain" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
 <p>Registration is one <code>witness_update</code> operation, signed with your active key. This script sends it with dpixa through <code>api.pixagram.com</code>. Run it on any machine with Node.js 18 or newer:</p>
@@ -489,7 +491,7 @@ Dry run: would publish 1.000 PXS = 64.301 PIXA for your-account</code></pre>
 <span class="w">  </span><span class="nt">bigmac-feed</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">command</span><span class="p">:</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--witness=${WITNESS_ACCOUNT}</span>
-<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--rpc=http://pixagram:7777</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--rpc=http://pixacore:7777</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--interval=1h</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--country=CH</span></code></pre>
 <h3 id="start-it">Start it<a class="anchor" href="#start-it" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h3>
@@ -533,7 +535,7 @@ Feed published by your-account: 1.000 PXS = 44.906 PIXA</code></pre>
 <h2 id="keep-it-healthy">Keep it healthy<a class="anchor" href="#keep-it-healthy" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
 <ul>
 <li>
-<p><strong>When your witness is scheduled,</strong> which needs votes from 1% of all Pixa Power (<a href="#before-you-announce">below</a>), <code>condenser_api.get_witness_schedule</code> lists it in <code>current_shuffled_witnesses</code>, and the node logs <code>Generated block #&lt;n&gt; with timestamp &lt;time&gt; at time &lt;time&gt;</code> at each of its turns. If it logs <code>Won't produce block because I don't have the private key for PIX…</code> instead, the key in <code>config.ini</code> does not match the one you registered: fix one of them and run <code>docker compose restart pixagram</code>.</p>
+<p><strong>When your witness is scheduled,</strong> which needs votes from 1% of all Pixa Power (<a href="#before-you-announce">below</a>), <code>condenser_api.get_witness_schedule</code> lists it in <code>current_shuffled_witnesses</code>, and the node logs <code>Generated block #&lt;n&gt; with timestamp &lt;time&gt; at time &lt;time&gt;</code> at each of its turns. If it logs <code>Won't produce block because I don't have the private key for PIX…</code> instead, the key in <code>config.ini</code> does not match the one you registered: fix one of them and run <code>docker compose restart pixacore</code>.</p>
 </li>
 <li>
 <p><strong>Look daily</strong> at the <a href="https://pixagram.com/witness-status/">witness status page</a>: your missed blocks, your feed's age, your version against the majority.</p>
@@ -549,18 +551,42 @@ Feed published by your-account: 1.000 PXS = 44.906 PIXA</code></pre>
 <p><code>total_missed</code> should stay flat; <code>running_version</code> should match the other witnesses.</p>
 </li>
 <li>
-<p><strong>Short maintenance.</strong> Restart right after your node has produced a block, with <code>docker compose restart pixagram</code>, so it is back within seconds.</p>
+<p><strong>Short maintenance.</strong> Restart right after your node has produced a block, with <code>docker compose restart pixacore</code>, so it is back within seconds.</p>
 </li>
 <li>
 <p><strong>Longer maintenance: a standby node.</strong> Run a second synced node with its <strong>own</strong> signing key. Move to it by running <code>register-witness.js</code> with the standby's public key, do the work, and move back the same way. Never let two nodes sign with the same key at the same time: that can harm the chain, not just you.</p>
 </li>
 <li>
-<p><strong>Upgrades</strong> follow <a href="run-a-node.html#upgrade-to-a-new-hived-version">Run a Node</a>. Running the new version is how your node signals support for its hardfork.</p>
+<p><strong>Upgrades</strong> follow <a href="run-a-node.html#upgrade-to-a-new-hived-version">Run a Node</a>. Running the new version is how your node signals support for its hardfork. The one due now is <a href="#upgrade-to-1311-for-hardfork-31">below</a>.</p>
 </li>
 <li>
 <p><strong>Back up keys, not the chain.</strong> <code>config.ini</code>, <code>.env</code> and your key store cannot be downloaded again; the chain can.</p>
 </li>
 </ul>
+<h2 id="upgrade-to-1311-for-hardfork-31">Upgrade to 1.31.1 for hardfork 31<a class="anchor" href="#upgrade-to-1311-for-hardfork-31" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
+<p>Hardfork 31 is dated 2026-12-21 12:00 UTC and applies once 17 of the 21 scheduled witnesses run release 1.31 (<a href="../governance/hardfork-31.html#when-it-applies">Hardfork 31</a>). Upgrade before that time: once it applies, a node on 1.30.1 stops following the chain, and the network refuses blocks signed by a witness on an older version. Until it applies, a 1.31.1 node follows today's rules, so there is no reason to wait.</p>
+<pre class="hl has-copy"><span class="lang">Shell</span><code>git<span class="w"> </span>pull<span class="w">                                   </span><span class="c1"># pixarex/pixacore:1.31.1, and the service's new name</span>
+docker<span class="w"> </span>compose<span class="w"> </span>pull<span class="w"> </span>pixacore<span class="w">               </span><span class="c1"># the old node keeps producing while the image downloads</span>
+docker<span class="w"> </span>compose<span class="w"> </span>down<span class="w"> </span>--remove-orphans<span class="w">       </span><span class="c1"># stops the node under its old name, and the price feed</span>
+<span class="nv">HIVED_EXTRA_ARGS</span><span class="o">=</span><span class="s2">"--force-replay --exit-before-sync"</span><span class="w"> </span>docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--no-deps<span class="w"> </span>pixacore
+docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d<span class="w">                       </span><span class="c1"># the node and the price feed</span></code></pre>
+<ul>
+<li><strong>Do it right after one of your blocks.</strong> The replay takes about a minute on two cores, so the witness is away for about two minutes.</li>
+<li><strong>If the pull fails, stop there.</strong> The old node is still producing and nothing has changed.</li>
+<li><strong><code>down --remove-orphans</code> matters.</strong> The service is renamed from <code>pixagram</code> to <code>pixacore</code>, so after <code>git pull</code> the compose file no longer knows the old one. Without <code>--remove-orphans</code> the old container keeps running and <code>docker compose up -d</code> reports that port 2001 is already allocated.</li>
+<li><strong>Your files stay where they are.</strong> The data directory is still <code>pixagram/</code>: <code>config.ini</code> with the signing key, <code>.env</code> and the block log are not touched.</li>
+<li><strong>Change what calls the old names.</strong> A script or a monitor that runs <code>docker compose … pixagram</code> or reads <code>witness_pixagram_container</code> has to say <code>pixacore</code> and <code>witness_pixacore_container</code>.</li>
+<li><strong>Check <code>docker-compose.override.yml</code> before you start,</strong> if you have one. <code>git pull</code> does not touch it, so it still carries the old name. A feed section with <code>--rpc=http://pixagram:7777</code>, as earlier versions of this page gave it, has to say <code>--rpc=http://pixacore:7777</code>, or the feed no longer reaches the node and stops publishing. A section headed <code>pixagram:</code> has to be headed <code>pixacore:</code>, or Compose stops with <code>service &quot;pixagram&quot; has neither an image nor a build context specified</code>.</li>
+</ul>
+<p>After your next block, check what your witness reports:</p>
+<pre class="hl has-copy"><span class="lang">Shell</span><code>curl<span class="w"> </span>-s<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>https://api.pixagram.com<span class="w"> </span>-H<span class="w"> </span><span class="s1">'Content-Type: application/json'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"jsonrpc":"2.0","method":"condenser_api.get_witness_by_account","params":["your-account"],"id":1}'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-oE<span class="w"> </span><span class="s1">'"(running_version|hardfork_version_vote|hardfork_time_vote)":"[^"]*"'</span></code></pre>
+<p>Expected output:</p>
+<pre class="hl has-copy"><code>&quot;running_version&quot;:&quot;1.31.1&quot;
+&quot;hardfork_version_vote&quot;:&quot;1.31.0&quot;
+&quot;hardfork_time_vote&quot;:&quot;2026-12-21T12:00:00&quot;</code></pre>
+<p>The hardfork vote reads 1.31.0 because a hardfork is named by its first two numbers. A witness left on 1.30.1 reports <code>running_version</code> 1.30.1 and is not counted toward the 17.</p>
 <h2 id="before-you-announce">Before you announce<a class="anchor" href="#before-you-announce" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
 <ul class="contains-task-list">
 <li class="task-list-item enabled">&lt;input class=&quot;task-list-item-checkbox&quot;  type=&quot;checkbox&quot;&gt; <code>get_witness_by_account</code> shows your signing key and URL, and once you are scheduled, your missed count stays flat.</li>
@@ -573,6 +599,7 @@ Feed published by your-account: 1.000 PXS = 44.906 PIXA</code></pre>
 <p>Then ask for votes: tell stakeholders why you run a witness and what you run besides it. They vote as shown in <a href="../governance/witnesses-and-dpos.html#how-to-vote">Witnesses and DPoS</a>. Since hardfork 30 your witness is scheduled only once accounts holding at least 1% of all Pixa Power have voted for it, so registering alone produces no blocks (<a href="../governance/witnesses-and-dpos.html#how-witnesses-are-elected">Witnesses and DPoS</a>).</p>
 <h2 id="sources">Sources<a class="anchor" href="#sources" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
 <ul>
+<li><strong>Release 1.31.1:</strong> the <code>witness</code> repository at commit <a href="https://github.com/pixagram-blockchain/witness/tree/c709729f3431b6ace9c348c9f7e4c8cf238aa6cf"><code>c709729</code></a>, 2026-12-12: its <a href="https://github.com/pixagram-blockchain/witness/blob/c709729f3431b6ace9c348c9f7e4c8cf238aa6cf/README.md#upgrading-to-1311-hardfork-31"><code>README.md</code></a> and <a href="https://github.com/pixagram-blockchain/witness/blob/c709729f3431b6ace9c348c9f7e4c8cf238aa6cf/docker-compose.yml"><code>docker-compose.yml</code></a>. Its node check started <code>pixarex/pixacore:1.31.1</code> from nothing and upgraded a running 1.30.1 node with the steps above on 2026-12-12; the upgraded node followed the head again 34 seconds after the upgrade began.</li>
 <li><strong>Repository</strong> <a href="https://github.com/pixagram-blockchain/witness/tree/704a68f8225ba768226dea3495095e9b9cc0bd1c"><code>pixagram-blockchain/witness</code></a> at commit <code>704a68f</code>, 2026-10-30: <a href="https://github.com/pixagram-blockchain/witness/blob/704a68f8225ba768226dea3495095e9b9cc0bd1c/README.md"><code>README.md</code></a> (keys, clock incident, verification, the 1.30.1 upgrade), <a href="https://github.com/pixagram-blockchain/witness/blob/704a68f8225ba768226dea3495095e9b9cc0bd1c/docker-compose.yml"><code>docker-compose.yml</code></a>, <a href="https://github.com/pixagram-blockchain/witness/blob/704a68f8225ba768226dea3495095e9b9cc0bd1c/pixagram/config.ini"><code>pixagram/config.ini</code></a>. Since commit <code>e3b8841</code>, which the first version of this page described, only the image versions, the feed's settings and the README changed.</li>
 <li><strong>Feed:</strong> <a href="https://github.com/pixagram-blockchain/bigmac-feed/tree/11f8ad1a4546440416c405f5afcd23e51434ae7c"><code>bigmac-feed</code></a> v1.3.0 at commit <code>11f8ad1</code>, 2026-10-30: <a href="https://github.com/pixagram-blockchain/bigmac-feed/blob/11f8ad1a4546440416c405f5afcd23e51434ae7c/README.md">README</a> and <a href="https://github.com/pixagram-blockchain/bigmac-feed/blob/11f8ad1a4546440416c405f5afcd23e51434ae7c/main.go"><code>main.go</code></a> for the settings and log lines, <a href="https://github.com/pixagram-blockchain/bigmac-feed/blob/11f8ad1a4546440416c405f5afcd23e51434ae7c/chain.go#L280-L290"><code>chain.go:280-290</code></a> for the line logged after each publish. The dry runs above were made on 2026-11-03 between 08:49 and 08:58 UTC with the program built from that commit, which its README calls v1.3.0, and reached <code>api.pixagram.com</code>, Coinstore and the exchange-rate services read-only. Docker Hub refused anonymous pulls from the test machine that day, so the image itself was not run. The superseded <a href="https://github.com/pixagram-blockchain/bigmac-feed-agnostic/tree/96b9d4a1f1a203d1fedbf603e7769f005c77cfba"><code>bigmac-feed-agnostic</code></a> is at commit <code>96b9d4a</code>.</li>
 <li><strong>Registration:</strong> the <code>witness_update</code> above, signed by dpixa, matched the public node's serialization (<code>condenser_api.get_transaction_hex</code>) on 2026-10-05. Validation of the properties: <a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/protocol/hive_operations.cpp#L312-L336"><code>hive_operations.cpp:312-336</code></a> at commit <code>48f75a2</code>.</li>
@@ -581,8 +608,8 @@ Feed published by your-account: 1.000 PXS = 44.906 PIXA</code></pre>
 <li><strong>Monitoring:</strong> <a href="https://github.com/pixagram-blockchain/witness-status/tree/a376149c1c04e97d1b2391d4394699c6dc8c202c"><code>witness-status</code></a> at commit <code>a376149</code>.</li>
 <li><strong>The same procedure on the developer site:</strong> <a href="../../index.html">pixa.org</a>, <a href="../../witness.html">Run a Pixagram node</a>, node operator guide version 1.0, 2026-09-05.</li>
 </ul>
-</div><footer class="doc-foot"><a class="btn text small" href="https://github.com/pixagram-blockchain/information/edit/main/10-node-operators/become-a-witness.md"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a><span>Built from <a href="https://github.com/pixagram-blockchain/information/tree/e4afea2fb0d7e678c94eb2ae5c06ce65647046d3">information@e4afea2</a>, 2026-11-03. Text under the <a href="https://github.com/pixagram-blockchain/information/blob/main/LICENSE">MIT License</a>; the Pixagram name and logo are not covered by it.</span></footer><nav class="pager" aria-label="Previous and next page"><a class="prev" href="run-an-api-node.html"><span class="k">Previous</span><span class="t">Run an API Node</span></a><a class="next" href="cli-wallet.html"><span class="k">Next</span><span class="t">CLI Wallet</span></a></nav></main>
-<aside class="otp" aria-label="Page tools"><h2>On this page</h2><nav class="toc" aria-label="On this page"><ul><li><a href="#what-you-commit-to">What you commit to</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#the-two-keys">The two keys</a></li><li><a href="#1-create-a-signing-key">1. Create a signing key</a></li><li><a href="#2-set-up-the-node">2. Set up the node</a></li><li class="sub"><a href="#check-the-clock-to-the-millisecond">Check the clock to the millisecond</a></li><li><a href="#3-start-the-node-and-let-it-sync">3. Start the node and let it sync</a></li><li><a href="#4-register-on-chain">4. Register on chain</a></li><li><a href="#5-publish-the-price-feed">5. Publish the price feed</a></li><li class="sub"><a href="#check-the-version">Check the version</a></li><li class="sub"><a href="#try-it-without-a-key">Try it without a key</a></li><li class="sub"><a href="#choose-your-big-mac">Choose your Big Mac</a></li><li class="sub"><a href="#start-it">Start it</a></li><li><a href="#keep-it-healthy">Keep it healthy</a></li><li><a href="#before-you-announce">Before you announce</a></li><li><a href="#sources">Sources</a></li></ul></nav><div class="src"><a href="https://github.com/pixagram-blockchain/information/blob/main/10-node-operators/become-a-witness.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#code"/></svg>View the Markdown</a><a href="https://github.com/pixagram-blockchain/information/edit/main/10-node-operators/become-a-witness.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a></div></aside>
+</div><footer class="doc-foot"><a class="btn text small" href="https://github.com/pixagram-blockchain/information/edit/main/10-node-operators/become-a-witness.md"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a><span>Built from <a href="https://github.com/pixagram-blockchain/information/tree/4b624e10ea062886a279b8e95e3e2fc504504830">information@4b624e1</a>, 2026-12-12. Text under the <a href="https://github.com/pixagram-blockchain/information/blob/main/LICENSE">MIT License</a>; the Pixagram name and logo are not covered by it.</span></footer><nav class="pager" aria-label="Previous and next page"><a class="prev" href="run-an-api-node.html"><span class="k">Previous</span><span class="t">Run an API Node</span></a><a class="next" href="cli-wallet.html"><span class="k">Next</span><span class="t">CLI Wallet</span></a></nav></main>
+<aside class="otp" aria-label="Page tools"><h2>On this page</h2><nav class="toc" aria-label="On this page"><ul><li><a href="#what-you-commit-to">What you commit to</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#the-two-keys">The two keys</a></li><li><a href="#1-create-a-signing-key">1. Create a signing key</a></li><li><a href="#2-set-up-the-node">2. Set up the node</a></li><li class="sub"><a href="#check-the-clock-to-the-millisecond">Check the clock to the millisecond</a></li><li><a href="#3-start-the-node-and-let-it-sync">3. Start the node and let it sync</a></li><li><a href="#4-register-on-chain">4. Register on chain</a></li><li><a href="#5-publish-the-price-feed">5. Publish the price feed</a></li><li class="sub"><a href="#check-the-version">Check the version</a></li><li class="sub"><a href="#try-it-without-a-key">Try it without a key</a></li><li class="sub"><a href="#choose-your-big-mac">Choose your Big Mac</a></li><li class="sub"><a href="#start-it">Start it</a></li><li><a href="#keep-it-healthy">Keep it healthy</a></li><li><a href="#upgrade-to-1311-for-hardfork-31">Upgrade to 1.31.1 for hardfork 31</a></li><li><a href="#before-you-announce">Before you announce</a></li><li><a href="#sources">Sources</a></li></ul></nav><div class="src"><a href="https://github.com/pixagram-blockchain/information/blob/main/10-node-operators/become-a-witness.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#code"/></svg>View the Markdown</a><a href="https://github.com/pixagram-blockchain/information/edit/main/10-node-operators/become-a-witness.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a></div></aside>
 </div>
 <footer class="footer">
   <div class="footer-in">
@@ -599,6 +626,7 @@ Feed published by your-account: 1.000 PXS = 44.906 PIXA</code></pre>
           <li><a href="../../wiki/index.html">Wiki</a></li>
           <li><a href="../../explorer/">Explorer</a></li>
           <li><a href="../../witness.html">Witness setup</a></li>
+          <li><a href="../../bigmac.html">Big Mac prices</a></li>
           <li><a href="../../skill/SKILL.md" download="SKILL.md">SKILL.md</a></li>
         </ul>
       </div>

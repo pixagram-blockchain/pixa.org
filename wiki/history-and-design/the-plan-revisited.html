@@ -29,6 +29,7 @@
       <a href="../../wiki/index.html" aria-current="page">Wiki</a>
       <a href="../../explorer/">Explorer</a>
       <a href="../../witness.html">Witness setup</a>
+      <a href="../../bigmac.html">Big Mac prices</a>
     </nav>
     <div class="appbar-actions">
       <button class="search-trigger" type="button" data-search-open aria-label="Search the wiki"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#search"/></svg><span>Search the wiki</span><kbd>/</kbd></button>
@@ -107,6 +108,7 @@
 <li><a class="nav-i" href="../governance/witnesses-and-dpos.html">Witnesses and DPoS</a></li>
 <li><a class="nav-i" href="../governance/decentralized-pixa-fund.html">Decentralized Pixa Fund</a></li>
 <li><a class="nav-i" href="../governance/protocol-upgrades.html">Protocol Upgrades</a></li>
+<li><a class="nav-i" href="../governance/hardfork-31.html">Hardfork 31</a></li>
 <li><a class="nav-i" href="../governance/decentralization-and-safeguards.html">Decentralization and Safeguards</a></li>
 <li><a class="nav-i" href="../governance/constitution.html">Constitution</a></li>
 </ul></details>
@@ -289,7 +291,7 @@
 <td><strong>A marketplace for goods and services</strong></td>
 <td>Not built</td>
 <td>Built by second-layer apps, not by the protocol</td>
-<td>Buying and selling artworks is planned in the protocol for 2027</td>
+<td>Minting and selling artworks as NFTs is in the protocol from hardfork 31, dated 2026-12-21</td>
 </tr>
 <tr>
 <td><strong>Private messaging and a &quot;classified&quot; tag</strong></td>
@@ -335,7 +337,7 @@
 <li><strong>Escrow shipped within three months; no protocol gained a marketplace.</strong> The operations Larimer promised have been in the protocol since 2016-09-20, and Pixa still carries them. Marketplaces on Hive came from second-layer apps, and no classified section or messaging followed (<a href="../marketplace/nfts-and-marketplace.html#where-the-idea-comes-from">NFTs and Marketplace</a>).</li>
 <li><strong>Phase 3 was built beside the chain, not in it.</strong> Smart contracts and user-issued tokens came from Steem Engine, a third party's sidechain. Smart Media Tokens never launched.</li>
 </ol>
-<p>On Pixa, PXS is live and promises no price. Buying and selling artworks is planned in the protocol for 2027, with no specification published (<a href="../marketplace/nfts-and-marketplace.html#what-is-planned">NFTs and Marketplace</a>).</p>
+<p>On Pixa, PXS is live and promises no price. Minting and selling artworks as NFTs is part of hardfork 31, dated 2026-12-21: one operation of the chain, with fixed prices in PXS (<a href="../marketplace/nfts-and-marketplace.html#from-hardfork-31">NFTs and Marketplace</a>).</p>
 <h2 id="the-2025-essay-checked">The 2025 essay, checked<a class="anchor" href="#the-2025-essay-checked" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
 <p>Matias Affolter, Pixagram's co-founder and CTO, published &quot;How Pixagram Completes the Vision for Blockchain World Domination&quot; on Pixagram's LinkedIn page on 2025-12-20 (<a href="essays.html">Essays</a>). It was written before mainnet, and several of its figures describe plans that have since changed. Each claim below is checked against the chain and the code as of 2026-10-06.</p>
 <p><strong>About Larimer and Steem</strong></p>
@@ -397,12 +399,12 @@
 </tr>
 <tr>
 <td>The marketplace is &quot;nearly realized&quot;, with fees of 10% on first sales and 2.5% on resales, paid in PIXA and burned</td>
-<td>Buying and selling artworks in the protocol remains the plan, for 2027. No specification has been published, and the fees are proposals.</td>
-<td><a href="../marketplace/nfts-and-marketplace.html#what-is-planned">NFTs and Marketplace</a></td>
+<td>Minting and selling artworks is part of hardfork 31, dated 2026-12-21. The fees were proposals and were not adopted: the chain takes no fee on sales, which are priced in PXS, and burns only the mint fee of 1.000 PXS per copy.</td>
+<td><a href="../marketplace/nfts-and-marketplace.html#the-earlier-proposals">NFTs and Marketplace</a></td>
 </tr>
 <tr>
 <td>&quot;Layer-1 native NFT integration … built directly into the blockchain protocol&quot;</td>
-<td>No NFT operation exists in hived 1.30.0. The app's NFT tab is a preview.</td>
+<td>No NFT operation exists in hived 1.30.0. Release 1.31 adds one, <code>nft_operation</code>, in force from hardfork 31 (2026-12-21). On 2026-12-12 the app's NFT tab was a preview.</td>
 <td><a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/protocol/include/hive/protocol/operations.hpp#L15-L74">operations.hpp:15-74</a></td>
 </tr>
 <tr>
@@ -452,7 +454,7 @@
 </tr>
 <tr>
 <td>&quot;By May 2025, we will unveil a pre-alpha social media marketplace alongside the alpha testnet&quot;</td>
-<td>Mainnet launched on 2026-09-04 with the social network. The marketplace is planned for 2027.</td>
+<td>Mainnet launched on 2026-09-04 with the social network. Minting and selling artworks as NFTs is part of hardfork 31, dated 2026-12-21.</td>
 <td><a href="../start-here/roadmap.html">Roadmap</a></td>
 </tr>
 <tr>
@@ -487,7 +489,7 @@
 <li><strong>SBD and HBD prices:</strong> <a href="../pixa-supra/from-sbd-to-pxs.html#sources">From SBD to PXS</a>.</li>
 <li><strong>The essay:</strong> Matias Affolter, &quot;<a href="https://www.linkedin.com/pulse/how-pixagram-completes-vision-blockchain-world-domination-8ntve/">How Pixagram Completes the Vision for Blockchain World Domination</a>&quot;, LinkedIn, 2025-12-20.</li>
 </ul>
-</div><footer class="doc-foot"><a class="btn text small" href="https://github.com/pixagram-blockchain/information/edit/main/20-history-and-design/the-plan-revisited.md"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a><span>Built from <a href="https://github.com/pixagram-blockchain/information/tree/e4afea2fb0d7e678c94eb2ae5c06ce65647046d3">information@e4afea2</a>, 2026-11-03. Text under the <a href="https://github.com/pixagram-blockchain/information/blob/main/LICENSE">MIT License</a>; the Pixagram name and logo are not covered by it.</span></footer><nav class="pager" aria-label="Previous and next page"><a class="prev" href="network-timeline.html"><span class="k">Previous</span><span class="t">Network Timeline</span></a><a class="next" href="essays.html"><span class="k">Next</span><span class="t">Essays</span></a></nav></main>
+</div><footer class="doc-foot"><a class="btn text small" href="https://github.com/pixagram-blockchain/information/edit/main/20-history-and-design/the-plan-revisited.md"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a><span>Built from <a href="https://github.com/pixagram-blockchain/information/tree/4b624e10ea062886a279b8e95e3e2fc504504830">information@4b624e1</a>, 2026-12-12. Text under the <a href="https://github.com/pixagram-blockchain/information/blob/main/LICENSE">MIT License</a>; the Pixagram name and logo are not covered by it.</span></footer><nav class="pager" aria-label="Previous and next page"><a class="prev" href="network-timeline.html"><span class="k">Previous</span><span class="t">Network Timeline</span></a><a class="next" href="essays.html"><span class="k">Next</span><span class="t">Essays</span></a></nav></main>
 <aside class="otp" aria-label="Page tools"><h2>On this page</h2><nav class="toc" aria-label="On this page"><ul><li><a href="#the-plan-2016">The plan, 2016</a></li><li><a href="#what-was-built">What was built</a></li><li><a href="#what-the-record-shows">What the record shows</a></li><li><a href="#the-2025-essay-checked">The 2025 essay, checked</a></li><li><a href="#sources">Sources</a></li></ul></nav><div class="src"><a href="https://github.com/pixagram-blockchain/information/blob/main/20-history-and-design/the-plan-revisited.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#code"/></svg>View the Markdown</a><a href="https://github.com/pixagram-blockchain/information/edit/main/20-history-and-design/the-plan-revisited.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a></div></aside>
 </div>
 <footer class="footer">
@@ -505,6 +507,7 @@
           <li><a href="../../wiki/index.html">Wiki</a></li>
           <li><a href="../../explorer/">Explorer</a></li>
           <li><a href="../../witness.html">Witness setup</a></li>
+          <li><a href="../../bigmac.html">Big Mac prices</a></li>
           <li><a href="../../skill/SKILL.md" download="SKILL.md">SKILL.md</a></li>
         </ul>
       </div>

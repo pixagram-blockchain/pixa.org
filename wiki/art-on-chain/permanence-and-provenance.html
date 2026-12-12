@@ -29,6 +29,7 @@
       <a href="../../wiki/index.html" aria-current="page">Wiki</a>
       <a href="../../explorer/">Explorer</a>
       <a href="../../witness.html">Witness setup</a>
+      <a href="../../bigmac.html">Big Mac prices</a>
     </nav>
     <div class="appbar-actions">
       <button class="search-trigger" type="button" data-search-open aria-label="Search the wiki"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#search"/></svg><span>Search the wiki</span><kbd>/</kbd></button>
@@ -107,6 +108,7 @@
 <li><a class="nav-i" href="../governance/witnesses-and-dpos.html">Witnesses and DPoS</a></li>
 <li><a class="nav-i" href="../governance/decentralized-pixa-fund.html">Decentralized Pixa Fund</a></li>
 <li><a class="nav-i" href="../governance/protocol-upgrades.html">Protocol Upgrades</a></li>
+<li><a class="nav-i" href="../governance/hardfork-31.html">Hardfork 31</a></li>
 <li><a class="nav-i" href="../governance/decentralization-and-safeguards.html">Decentralization and Safeguards</a></li>
 <li><a class="nav-i" href="../governance/constitution.html">Constitution</a></li>
 </ul></details>
@@ -375,7 +377,7 @@ curl<span class="w"> </span>-s<span class="w"> </span>-X<span class="w"> </span>
 <li><strong>A royalty percentage</strong>, 5% by default.</li>
 <li><strong>Governing-law fields:</strong> a jurisdiction, a court and arbitration terms.</li>
 </ul>
-<p><strong>Who enforces the licence.</strong> The licence is a statement of the author's terms, recorded publicly with the work. The chain does not enforce it. In particular, no royalty is collected anywhere today, because there is no marketplace yet (<a href="../marketplace/nfts-and-marketplace.html">NFTs and Marketplace</a>). Enforcing it is a matter for the law of the jurisdiction the author names. The governing-law fields are empty by default, and most artworks published so far leave them empty.</p>
+<p><strong>Who enforces the licence.</strong> The licence is a statement of the author's terms, recorded publicly with the work. The chain does not enforce it. In particular, the royalty percentage in this record is collected nowhere. From hardfork 31, dated 2026-12-21, the chain pays a royalty on the sales of a minted artwork, but it is the royalty the author sets at minting, with the licence text supplied then; the chain does not read this record (<a href="../marketplace/nfts-and-marketplace.html#minting">NFTs and Marketplace</a>). Enforcing it is a matter for the law of the jurisdiction the author names. The governing-law fields are empty by default, and most artworks published so far leave them empty.</p>
 <h2 id="inherited--changed">Inherited → changed<a class="anchor" href="#inherited--changed" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
 <div class="table-wrap"><table>
 <thead>
@@ -420,7 +422,7 @@ curl<span class="w"> </span>-s<span class="w"> </span>-X<span class="w"> </span>
 <li><strong>Chain</strong>: <a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_social.cpp#L56-L75"><code>delete_comment</code> conditions</a>.</li>
 <li><strong>Perceptual hash</strong>: <a href="https://github.com/pixagram-blockchain/paph-js">github.com/pixagram-blockchain/paph-js</a>, not used by the app.</li>
 </ul>
-</div><footer class="doc-foot"><a class="btn text small" href="https://github.com/pixagram-blockchain/information/edit/main/03-art-on-chain/permanence-and-provenance.md"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a><span>Built from <a href="https://github.com/pixagram-blockchain/information/tree/e4afea2fb0d7e678c94eb2ae5c06ce65647046d3">information@e4afea2</a>, 2026-11-03. Text under the <a href="https://github.com/pixagram-blockchain/information/blob/main/LICENSE">MIT License</a>; the Pixagram name and logo are not covered by it.</span></footer><nav class="pager" aria-label="Previous and next page"><a class="prev" href="pixel-art-on-chain.html"><span class="k">Previous</span><span class="t">Pixel Art On Chain</span></a><a class="next" href="../tokens-and-economy/index.html"><span class="k">Next</span><span class="t">Tokens and economy</span></a></nav></main>
+</div><footer class="doc-foot"><a class="btn text small" href="https://github.com/pixagram-blockchain/information/edit/main/03-art-on-chain/permanence-and-provenance.md"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a><span>Built from <a href="https://github.com/pixagram-blockchain/information/tree/4b624e10ea062886a279b8e95e3e2fc504504830">information@4b624e1</a>, 2026-12-12. Text under the <a href="https://github.com/pixagram-blockchain/information/blob/main/LICENSE">MIT License</a>; the Pixagram name and logo are not covered by it.</span></footer><nav class="pager" aria-label="Previous and next page"><a class="prev" href="pixel-art-on-chain.html"><span class="k">Previous</span><span class="t">Pixel Art On Chain</span></a><a class="next" href="../tokens-and-economy/index.html"><span class="k">Next</span><span class="t">Tokens and economy</span></a></nav></main>
 <aside class="otp" aria-label="Page tools"><h2>On this page</h2><nav class="toc" aria-label="On this page"><ul><li><a href="#permanence">Permanence</a></li><li><a href="#provenance">Provenance</a></li><li><a href="#licence">Licence</a></li><li><a href="#inherited--changed">Inherited → changed</a></li><li><a href="#sources">Sources</a></li></ul></nav><div class="src"><a href="https://github.com/pixagram-blockchain/information/blob/main/03-art-on-chain/permanence-and-provenance.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#code"/></svg>View the Markdown</a><a href="https://github.com/pixagram-blockchain/information/edit/main/03-art-on-chain/permanence-and-provenance.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a></div></aside>
 </div>
 <footer class="footer">
@@ -438,6 +440,7 @@ curl<span class="w"> </span>-s<span class="w"> </span>-X<span class="w"> </span>
           <li><a href="../../wiki/index.html">Wiki</a></li>
           <li><a href="../../explorer/">Explorer</a></li>
           <li><a href="../../witness.html">Witness setup</a></li>
+          <li><a href="../../bigmac.html">Big Mac prices</a></li>
           <li><a href="../../skill/SKILL.md" download="SKILL.md">SKILL.md</a></li>
         </ul>
       </div>

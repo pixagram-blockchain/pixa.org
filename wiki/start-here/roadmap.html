@@ -29,6 +29,7 @@
       <a href="../../wiki/index.html" aria-current="page">Wiki</a>
       <a href="../../explorer/">Explorer</a>
       <a href="../../witness.html">Witness setup</a>
+      <a href="../../bigmac.html">Big Mac prices</a>
     </nav>
     <div class="appbar-actions">
       <button class="search-trigger" type="button" data-search-open aria-label="Search the wiki"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#search"/></svg><span>Search the wiki</span><kbd>/</kbd></button>
@@ -107,6 +108,7 @@
 <li><a class="nav-i" href="../governance/witnesses-and-dpos.html">Witnesses and DPoS</a></li>
 <li><a class="nav-i" href="../governance/decentralized-pixa-fund.html">Decentralized Pixa Fund</a></li>
 <li><a class="nav-i" href="../governance/protocol-upgrades.html">Protocol Upgrades</a></li>
+<li><a class="nav-i" href="../governance/hardfork-31.html">Hardfork 31</a></li>
 <li><a class="nav-i" href="../governance/decentralization-and-safeguards.html">Decentralization and Safeguards</a></li>
 <li><a class="nav-i" href="../governance/constitution.html">Constitution</a></li>
 </ul></details>
@@ -230,7 +232,7 @@
 </ul></details>
 </nav>
 <main class="doc" id="content"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Wiki</a><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#chevron_right"/></svg><a href="index.html">Start here</a></nav><h1>Roadmap</h1><div class="prose-doc"><div class="status"><span class="chip">Status</span><div class="status-text">
-<p>Live items run on mainnet today. The one dated item is <strong>Planned (2027)</strong>. Last updated 2026-10-08.</p>
+<p>Live items run on mainnet today. The one dated item is <strong>Planned (2026-12-21)</strong>: hardfork 31. Last updated 2026-12-12.</p>
 </div></div>
 <p>This page lists what exists, what is committed with a date, and what is only proposed. It replaces the dates in earlier articles, such as a pre-alpha &quot;by May 2025&quot;, which have passed. It makes no statement about prices, exchanges or listings.</p>
 <h2 id="live">Live<a class="anchor" href="#live" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
@@ -285,8 +287,35 @@
 </tr>
 </tbody>
 </table></div>
-<h2 id="planned-2027">Planned (2027)<a class="anchor" href="#planned-2027" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
-<p><strong>Buying and selling artworks on chain.</strong> The aim is a marketplace built into the protocol rather than added on top. <a href="../marketplace/nfts-and-marketplace.html">NFTs and Marketplace</a> separates what is decided from what is still open.</p>
+<h2 id="planned-2026-12-21">Planned (2026-12-21)<a class="anchor" href="#planned-2026-12-21" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
+<p><strong>Hardfork 31.</strong> Release 1.31.1 of the node carries it for 2026-12-21 12:00 UTC. It applies once 17 of the 21 scheduled witnesses run that release; with fewer, it waits for the seventeenth (<a href="../governance/hardfork-31.html">Hardfork 31</a>).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Area</th>
+<th>What changes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NFTs</td>
+<td>The author of a post can mint it in 1 to 10,000 copies for 1.000 PXS a copy, and copies are sold at a fixed price in PXS with a royalty of up to 25% (<a href="../marketplace/nfts-and-marketplace.html">NFTs and Marketplace</a>)</td>
+</tr>
+<tr>
+<td>Voting</td>
+<td>A full vote costs 3% of the mana bar instead of 2%, and the bar refills 15% a day instead of 20% (<a href="../social-layer/voting-and-curation.html#from-hardfork-31">Voting and Curation</a>)</td>
+</tr>
+<tr>
+<td>Author rewards</td>
+<td>A vote is worth more the more votes its post has, up to a ceiling: the most-voted posts are paid more and the others less (<a href="../social-layer/proof-of-brain.html#from-hardfork-31">Proof-of-Brain</a>)</td>
+</tr>
+<tr>
+<td>API nodes</td>
+<td>Pixamind replaces Hivemind as the indexer and serves the NFTs (<a href="../node-operators/run-an-api-node.html">Run an API Node</a>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>This is the chain. The Pixagram app's screens for minting and buying are not dated here: on 2026-12-12 the app had none.</p>
 <h2 id="scheduled-by-the-protocol">Scheduled by the protocol<a class="anchor" href="#scheduled-by-the-protocol" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
 <p>These are not product promises. They are dates already fixed by the chain's own rules.</p>
 <div class="table-wrap"><table>
@@ -318,7 +347,11 @@
 </tr>
 <tr>
 <td>Marketplace fees</td>
-<td>10% on first sales and 2.5% on resales, paid in PIXA and burned, proposed in 2025; not decided</td>
+<td>10% on first sales and 2.5% on resales, paid in PIXA and burned, proposed in 2025; not adopted by hardfork 31, which takes no fee on sales</td>
+</tr>
+<tr>
+<td>Minting and buying in the app</td>
+<td>The chain's rules come with hardfork 31; the app's screens have no date</td>
 </tr>
 <tr>
 <td>Payout choices in the app</td>
@@ -330,13 +363,14 @@
 <p>Items move from <em>Proposed</em> to <em>Planned</em> only with a date, and from <em>Planned</em> to <em>Live</em> only when they run on mainnet. A date that slips is changed here, never left to stand.</p>
 <h2 id="sources">Sources<a class="anchor" href="#sources" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
 <ul>
+<li>Hardfork 31: release <a href="https://github.com/pixagram-blockchain/pixacore/releases/tag/v1.31.1"><code>v1.31.1</code></a> of <code>pixagram-blockchain/pixacore</code>; the witnesses' versions from <code>condenser_api.get_witness_schedule</code>, read on 2026-12-12.</li>
 <li>Chain milestones: <code>condenser_api.get_ops_in_block</code> for blocks 1 and 402,205; <a href="../reference/chain-parameters.html">Chain Parameters</a>.</li>
 <li>First reward payout after hardfork 29: the <code>author_reward</code> operation at 2026-09-18 12:05:30 UTC (account history).</li>
 <li>Communities: <code>bridge.list_communities</code>, read on 2026-10-05.</li>
 <li>Account funding: DPF proposal 1 (<code>database_api.list_proposals</code>).</li>
 </ul>
-</div><footer class="doc-foot"><a class="btn text small" href="https://github.com/pixagram-blockchain/information/edit/main/01-start-here/roadmap.md"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a><span>Built from <a href="https://github.com/pixagram-blockchain/information/tree/e4afea2fb0d7e678c94eb2ae5c06ce65647046d3">information@e4afea2</a>, 2026-11-03. Text under the <a href="https://github.com/pixagram-blockchain/information/blob/main/LICENSE">MIT License</a>; the Pixagram name and logo are not covered by it.</span></footer><nav class="pager" aria-label="Previous and next page"><a class="prev" href="design-principles.html"><span class="k">Previous</span><span class="t">Design Principles</span></a><a class="next" href="who-does-what.html"><span class="k">Next</span><span class="t">Who Does What</span></a></nav></main>
-<aside class="otp" aria-label="Page tools"><h2>On this page</h2><nav class="toc" aria-label="On this page"><ul><li><a href="#live">Live</a></li><li><a href="#planned-2027">Planned (2027)</a></li><li><a href="#scheduled-by-the-protocol">Scheduled by the protocol</a></li><li><a href="#proposed-not-committed">Proposed, not committed</a></li><li><a href="#how-this-page-changes">How this page changes</a></li><li><a href="#sources">Sources</a></li></ul></nav><div class="src"><a href="https://github.com/pixagram-blockchain/information/blob/main/01-start-here/roadmap.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#code"/></svg>View the Markdown</a><a href="https://github.com/pixagram-blockchain/information/edit/main/01-start-here/roadmap.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a></div></aside>
+</div><footer class="doc-foot"><a class="btn text small" href="https://github.com/pixagram-blockchain/information/edit/main/01-start-here/roadmap.md"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a><span>Built from <a href="https://github.com/pixagram-blockchain/information/tree/4b624e10ea062886a279b8e95e3e2fc504504830">information@4b624e1</a>, 2026-12-12. Text under the <a href="https://github.com/pixagram-blockchain/information/blob/main/LICENSE">MIT License</a>; the Pixagram name and logo are not covered by it.</span></footer><nav class="pager" aria-label="Previous and next page"><a class="prev" href="design-principles.html"><span class="k">Previous</span><span class="t">Design Principles</span></a><a class="next" href="who-does-what.html"><span class="k">Next</span><span class="t">Who Does What</span></a></nav></main>
+<aside class="otp" aria-label="Page tools"><h2>On this page</h2><nav class="toc" aria-label="On this page"><ul><li><a href="#live">Live</a></li><li><a href="#planned-2026-12-21">Planned (2026-12-21)</a></li><li><a href="#scheduled-by-the-protocol">Scheduled by the protocol</a></li><li><a href="#proposed-not-committed">Proposed, not committed</a></li><li><a href="#how-this-page-changes">How this page changes</a></li><li><a href="#sources">Sources</a></li></ul></nav><div class="src"><a href="https://github.com/pixagram-blockchain/information/blob/main/01-start-here/roadmap.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#code"/></svg>View the Markdown</a><a href="https://github.com/pixagram-blockchain/information/edit/main/01-start-here/roadmap.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a></div></aside>
 </div>
 <footer class="footer">
   <div class="footer-in">
@@ -353,6 +387,7 @@
           <li><a href="../../wiki/index.html">Wiki</a></li>
           <li><a href="../../explorer/">Explorer</a></li>
           <li><a href="../../witness.html">Witness setup</a></li>
+          <li><a href="../../bigmac.html">Big Mac prices</a></li>
           <li><a href="../../skill/SKILL.md" download="SKILL.md">SKILL.md</a></li>
         </ul>
       </div>

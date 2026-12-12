@@ -29,6 +29,7 @@
       <a href="../../wiki/index.html" aria-current="page">Wiki</a>
       <a href="../../explorer/">Explorer</a>
       <a href="../../witness.html">Witness setup</a>
+      <a href="../../bigmac.html">Big Mac prices</a>
     </nav>
     <div class="appbar-actions">
       <button class="search-trigger" type="button" data-search-open aria-label="Search the wiki"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#search"/></svg><span>Search the wiki</span><kbd>/</kbd></button>
@@ -107,6 +108,7 @@
 <li><a class="nav-i" href="../governance/witnesses-and-dpos.html">Witnesses and DPoS</a></li>
 <li><a class="nav-i" href="../governance/decentralized-pixa-fund.html">Decentralized Pixa Fund</a></li>
 <li><a class="nav-i" href="../governance/protocol-upgrades.html">Protocol Upgrades</a></li>
+<li><a class="nav-i" href="../governance/hardfork-31.html">Hardfork 31</a></li>
 <li><a class="nav-i" href="../governance/decentralization-and-safeguards.html">Decentralization and Safeguards</a></li>
 <li><a class="nav-i" href="../governance/constitution.html">Constitution</a></li>
 </ul></details>
@@ -230,7 +232,7 @@
 </ul></details>
 </nav>
 <main class="doc" id="content"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Wiki</a><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#chevron_right"/></svg><a href="index.html">Reference</a></nav><h1>Risks and Open Problems</h1><div class="prose-doc"><div class="status"><span class="chip"><span class="px-live" aria-hidden="true"></span><span class="sr-only">Status: </span>Live</span><div class="status-text">
-<p>A register of the known risks to the network and of the problems its design leaves open, with the state of each on 2026-10-08, and of the price feed, the treasury and the witnesses on 2026-11-03. It changes when a risk does.</p>
+<p>A register of the known risks to the network and of the problems its design leaves open, with the state of each on 2026-10-08, and of the price feed, the treasury and the witnesses on 2026-11-03; the rows on hardfork 31 were written on 2026-12-12. It changes when a risk does.</p>
 </div></div>
 <p>This page lists what could go wrong, how far each risk has gone, and what limits it, with a link to the page that explains it. Security vulnerabilities are handled under the <a href="../about/style-guide.html#security-and-disclosure">Style Guide's disclosure rule</a>: reported privately, and documented once fixed.</p>
 <h2 id="pxs-and-the-economy">PXS and the economy<a class="anchor" href="#pxs-and-the-economy" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
@@ -415,11 +417,25 @@
 <td><a href="../social-layer/voting-and-curation.html#from-vote-to-rshares">Voting and Curation</a>, <a href="../governance/decentralization-and-safeguards.html">Decentralization and Safeguards</a></td>
 </tr>
 <tr>
-<td>The marketplace is not built</td>
-<td>Selling artworks, the project's stated aim, is not yet possible on chain</td>
-<td>Planned for 2027</td>
-<td>—</td>
-<td><a href="../marketplace/nfts-and-marketplace.html#open-questions">NFTs and Marketplace</a></td>
+<td>Selling artworks is new and untried</td>
+<td>The chain's NFT rules come with hardfork 31; the app has no screen for them, and nothing checks that a minter made the work</td>
+<td>Dated 2026-12-21; no NFT exists yet</td>
+<td>A purchase is one operation with no funds held by the chain; a minted post cannot be edited</td>
+<td><a href="../marketplace/nfts-and-marketplace.html#what-the-chain-does-not-do">NFTs and Marketplace</a></td>
+</tr>
+<tr>
+<td>The new reward curve concentrates rewards</td>
+<td>From hardfork 31 the most-voted posts are paid more and most posts less; a large holder voting for its own post is paid about one and a half times its share of the votes</td>
+<td>Dated 2026-12-21; on the posts paid in the 15 days to 2026-12-08 the median post would be paid about half</td>
+<td>A ceiling above which a vote counts once; downvotes</td>
+<td><a href="../governance/hardfork-31.html#known-limits">Hardfork 31</a></td>
+</tr>
+<tr>
+<td>The hardfork needs 17 witnesses</td>
+<td>Hardfork 31 applies only once 17 of the 21 scheduled witnesses run release 1.31; nodes left on 1.30.1 stop at that block</td>
+<td>On 2026-12-12 all 21 ran 1.30.1</td>
+<td>With fewer than 17 the hardfork waits, and the chain goes on under today's rules</td>
+<td><a href="../governance/hardfork-31.html#when-it-applies">Hardfork 31</a></td>
 </tr>
 <tr>
 <td>Dependence on the operator</td>
@@ -492,9 +508,9 @@
 <td><a href="../pixa-supra/the-four-components.html#atlas-the-collateral-base">The Four Components</a></td>
 </tr>
 <tr>
-<td>What a sale settles in</td>
-<td>Whether the marketplace settles in PIXA, PXS or both</td>
-<td><a href="../marketplace/nfts-and-marketplace.html#open-questions">NFTs and Marketplace</a></td>
+<td>Originality of minted works</td>
+<td>Hardfork 31 settles sales in PXS and fixes royalties at minting; it has no check that a minter made the work, and none is specified</td>
+<td><a href="../marketplace/nfts-and-marketplace.html#what-the-chain-does-not-do">NFTs and Marketplace</a></td>
 </tr>
 <tr>
 <td>Who pays for history</td>
@@ -510,7 +526,7 @@
 </table></div>
 <h2 id="sources">Sources<a class="anchor" href="#sources" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
 <p>Each row links to the page that sources its figures. Figures dated 2026-10-08 were read at blocks 979,298 to 979,332 with <code>condenser_api.get_dynamic_global_properties</code>, <code>condenser_api.get_feed_history</code>, <code>condenser_api.get_accounts</code>, <code>condenser_api.get_order_book</code> and <code>condenser_api.get_account_count</code>; those dated 2026-10-06 at block 917,250.</p>
-</div><footer class="doc-foot"><a class="btn text small" href="https://github.com/pixagram-blockchain/information/edit/main/21-reference/risks-and-open-problems.md"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a><span>Built from <a href="https://github.com/pixagram-blockchain/information/tree/e4afea2fb0d7e678c94eb2ae5c06ce65647046d3">information@e4afea2</a>, 2026-11-03. Text under the <a href="https://github.com/pixagram-blockchain/information/blob/main/LICENSE">MIT License</a>; the Pixagram name and logo are not covered by it.</span></footer><nav class="pager" aria-label="Previous and next page"><a class="prev" href="glossary.html"><span class="k">Previous</span><span class="t">Glossary</span></a><a class="next" href="sources-and-credits.html"><span class="k">Next</span><span class="t">Sources and Credits</span></a></nav></main>
+</div><footer class="doc-foot"><a class="btn text small" href="https://github.com/pixagram-blockchain/information/edit/main/21-reference/risks-and-open-problems.md"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a><span>Built from <a href="https://github.com/pixagram-blockchain/information/tree/4b624e10ea062886a279b8e95e3e2fc504504830">information@4b624e1</a>, 2026-12-12. Text under the <a href="https://github.com/pixagram-blockchain/information/blob/main/LICENSE">MIT License</a>; the Pixagram name and logo are not covered by it.</span></footer><nav class="pager" aria-label="Previous and next page"><a class="prev" href="glossary.html"><span class="k">Previous</span><span class="t">Glossary</span></a><a class="next" href="sources-and-credits.html"><span class="k">Next</span><span class="t">Sources and Credits</span></a></nav></main>
 <aside class="otp" aria-label="Page tools"><h2>On this page</h2><nav class="toc" aria-label="On this page"><ul><li><a href="#pxs-and-the-economy">PXS and the economy</a></li><li><a href="#governance">Governance</a></li><li><a href="#technology">Technology</a></li><li><a href="#product-and-growth">Product and growth</a></li><li><a href="#legal-and-regulatory">Legal and regulatory</a></li><li><a href="#open-problems">Open problems</a></li><li><a href="#sources">Sources</a></li></ul></nav><div class="src"><a href="https://github.com/pixagram-blockchain/information/blob/main/21-reference/risks-and-open-problems.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#code"/></svg>View the Markdown</a><a href="https://github.com/pixagram-blockchain/information/edit/main/21-reference/risks-and-open-problems.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a></div></aside>
 </div>
 <footer class="footer">
@@ -528,6 +544,7 @@
           <li><a href="../../wiki/index.html">Wiki</a></li>
           <li><a href="../../explorer/">Explorer</a></li>
           <li><a href="../../witness.html">Witness setup</a></li>
+          <li><a href="../../bigmac.html">Big Mac prices</a></li>
           <li><a href="../../skill/SKILL.md" download="SKILL.md">SKILL.md</a></li>
         </ul>
       </div>

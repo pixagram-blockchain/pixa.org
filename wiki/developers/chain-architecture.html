@@ -29,6 +29,7 @@
       <a href="../../wiki/index.html" aria-current="page">Wiki</a>
       <a href="../../explorer/">Explorer</a>
       <a href="../../witness.html">Witness setup</a>
+      <a href="../../bigmac.html">Big Mac prices</a>
     </nav>
     <div class="appbar-actions">
       <button class="search-trigger" type="button" data-search-open aria-label="Search the wiki"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#search"/></svg><span>Search the wiki</span><kbd>/</kbd></button>
@@ -107,6 +108,7 @@
 <li><a class="nav-i" href="../governance/witnesses-and-dpos.html">Witnesses and DPoS</a></li>
 <li><a class="nav-i" href="../governance/decentralized-pixa-fund.html">Decentralized Pixa Fund</a></li>
 <li><a class="nav-i" href="../governance/protocol-upgrades.html">Protocol Upgrades</a></li>
+<li><a class="nav-i" href="../governance/hardfork-31.html">Hardfork 31</a></li>
 <li><a class="nav-i" href="../governance/decentralization-and-safeguards.html">Decentralization and Safeguards</a></li>
 <li><a class="nav-i" href="../governance/constitution.html">Constitution</a></li>
 </ul></details>
@@ -230,7 +232,7 @@
 </ul></details>
 </nav>
 <main class="doc" id="content"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Wiki</a><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#chevron_right"/></svg><a href="index.html">Developers</a></nav><h1>Chain Architecture</h1><div class="prose-doc"><div class="status"><span class="chip"><span class="px-live" aria-hidden="true"></span><span class="sr-only">Status: </span>Live</span><div class="status-text">
-<p>Describes hived 1.30.0 and the public API stack of the <code>pixagram-node</code> repository at commit <code>4a271e8</code>. Checked against the six public nodes on 2026-10-05 and 2026-10-08; on 2026-11-03 all six ran 1.30.1, a release without a hardfork.</p>
+<p>Describes hived 1.30.0 and the public API stack of the <code>pixagram-node</code> repository at commit <code>4a271e8</code>. Checked against the six public nodes on 2026-10-05 and 2026-10-08; on 2026-11-03 all six ran 1.30.1, a release without a hardfork. Release 1.31.1, which nodes move to before hardfork 31 (2026-12-21), replaces Hivemind with Pixamind and names the stack's services <code>pixacore</code>, <code>haf</code> and <code>pixamind</code> (<a href="../node-operators/run-an-api-node.html#what-the-stack-runs">Run an API Node</a>); on 2026-12-12 the public nodes still ran 1.30.1, and this page describes them as they ran.</p>
 </div></div>
 <p>This page shows the parts of the Pixa network a developer talks to, what each part does, and where each kind of data lives. Read it before the <a href="developer-quickstart.html">Developer Quickstart</a> if you are new to Hive-family chains, or before running a node (<a href="../node-operators/run-a-node.html">Run a Node</a>).</p>
 <h2 id="the-parts-at-a-glance">The parts at a glance<a class="anchor" href="#the-parts-at-a-glance" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
@@ -262,6 +264,11 @@
 <tr>
 <td><strong>Hivemind</strong></td>
 <td>The social indexer. It reads HAF's database and answers <code>bridge.*</code>, <code>follow_api.*</code>, <code>tags_api.*</code> and some <code>condenser_api.*</code> calls: feeds, follows, communities, notifications.</td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Pixamind</strong></td>
+<td>The indexer that takes Hivemind's place from release 1.31.1. It answers the same calls, follows irreversible blocks only, and adds its own namespaces, among them <code>pixamind_nft</code> for the NFTs of hardfork 31 (<a href="../api-reference/json-rpc.html#from-release-1311">JSON-RPC Surface</a>). Where this page says Hivemind, a 1.31.1 node runs Pixamind.</td>
 <td>No</td>
 </tr>
 <tr>
@@ -428,12 +435,12 @@
 <tr>
 <td>Node software</td>
 <td>hived (Hive), steemd (Steem)</td>
-<td>hived, forked from Hive's 1.28.7; 1.30.1 merged Hive's 1.28.8 (<a href="../governance/protocol-upgrades.html#1301-a-release-without-a-hardfork">Protocol Upgrades</a>)</td>
+<td>hived, forked from Hive's 1.28.7; 1.30.1 merged Hive's 1.28.8 (<a href="../governance/protocol-upgrades.html#1301-a-release-without-a-hardfork">Protocol Upgrades</a>). From 1.31.0 its repository is <code>pixagram-blockchain/pixacore</code></td>
 </tr>
 <tr>
 <td>Social indexer</td>
 <td>Hivemind; on Hive, built on HAF</td>
-<td>the same, built on HAF</td>
+<td>the same, built on HAF, up to 1.30.1; Pixamind, its fork, from 1.31.1</td>
 </tr>
 <tr>
 <td>Gateway called Jussi</td>
@@ -451,12 +458,13 @@
 <ul>
 <li>Gateway: <a href="https://github.com/pixagram-blockchain/pixagram-node/blob/4a271e879818b194ffbef57b8efc5744151017c4/jussi/nginx.conf"><code>jussi/nginx.conf</code></a> (routing at lines 18-51, renames at 63-117), <a href="https://github.com/pixagram-blockchain/pixagram-node/blob/4a271e879818b194ffbef57b8efc5744151017c4/docker-compose.yml"><code>docker-compose.yml</code></a> and <a href="https://github.com/pixagram-blockchain/pixagram-node/blob/4a271e879818b194ffbef57b8efc5744151017c4/ssl-proxy/Caddyfile"><code>ssl-proxy/Caddyfile</code></a>, at commit <code>4a271e8</code>, which moved the images to 1.30.0 and changed nothing else.</li>
 <li>Witness node: <a href="https://github.com/pixagram-blockchain/witness/tree/e3b88414f563e02beff7587a3722d076214652c3"><code>witness</code></a> at commit <code>e3b8841</code>.</li>
+<li>Release 1.31.1: <a href="https://github.com/pixagram-blockchain/pixacore/tree/75e1cf0221289ecafad04ded7d7d94322ac9c780"><code>pixagram-blockchain/pixacore</code></a> at tag <code>v1.31.1</code>, <a href="https://github.com/pixagram-blockchain/pixamind/tree/42507df"><code>pixagram-blockchain/pixamind</code></a> at release 1.0.0 and the <code>pixagram-node</code> repository at commit <a href="https://github.com/pixagram-blockchain/pixagram-node/tree/669f60a117d6c78652d55ca86902c5643b91f23c"><code>669f60a</code></a>.</li>
 <li>Node software: <a href="https://github.com/pixagram-blockchain/pixagram/tree/746118eb3b87dcca768b72fa262ad2aa63e1f177"><code>pixagram-blockchain/pixagram</code></a> at tag <code>v1.30.0</code>.</li>
 <li>Public nodes: the app's node list in <a href="https://github.com/pixagram-blockchain/pixagram-ui-dev/blob/ca1d15762b52ec08f33c69ca9afa34bb78c0df52/src/js/utils/constants.js#L94"><code>constants.js</code></a>; each answered <code>condenser_api.get_dynamic_global_properties</code> and <code>bridge.get_ranked_posts</code> on 2026-10-05.</li>
 <li><a href="https://hive.io/whitepaper.pdf">Hive whitepaper</a> (2020), §III.5 &quot;Node Types&quot; and §IV.1 &quot;Integration&quot;; <a href="https://steem.com/steem-whitepaper.pdf">Steem whitepaper</a>, &quot;Consensus in Steem&quot;.</li>
 <li>Comment archive: <a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/external_storage/rocksdb_comment_archive.cpp"><code>rocksdb_comment_archive.cpp</code></a>, called at payout from <a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/database_comment.cpp#L118"><code>database_comment.cpp:118</code></a>.</li>
 </ul>
-</div><footer class="doc-foot"><a class="btn text small" href="https://github.com/pixagram-blockchain/information/edit/main/09-developers/chain-architecture.md"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a><span>Built from <a href="https://github.com/pixagram-blockchain/information/tree/e4afea2fb0d7e678c94eb2ae5c06ce65647046d3">information@e4afea2</a>, 2026-11-03. Text under the <a href="https://github.com/pixagram-blockchain/information/blob/main/LICENSE">MIT License</a>; the Pixagram name and logo are not covered by it.</span></footer><nav class="pager" aria-label="Previous and next page"><a class="prev" href="index.html"><span class="k">Previous</span><span class="t">Developers</span></a><a class="next" href="developer-quickstart.html"><span class="k">Next</span><span class="t">Developer Quickstart</span></a></nav></main>
+</div><footer class="doc-foot"><a class="btn text small" href="https://github.com/pixagram-blockchain/information/edit/main/09-developers/chain-architecture.md"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a><span>Built from <a href="https://github.com/pixagram-blockchain/information/tree/4b624e10ea062886a279b8e95e3e2fc504504830">information@4b624e1</a>, 2026-12-12. Text under the <a href="https://github.com/pixagram-blockchain/information/blob/main/LICENSE">MIT License</a>; the Pixagram name and logo are not covered by it.</span></footer><nav class="pager" aria-label="Previous and next page"><a class="prev" href="index.html"><span class="k">Previous</span><span class="t">Developers</span></a><a class="next" href="developer-quickstart.html"><span class="k">Next</span><span class="t">Developer Quickstart</span></a></nav></main>
 <aside class="otp" aria-label="Page tools"><h2>On this page</h2><nav class="toc" aria-label="On this page"><ul><li><a href="#the-parts-at-a-glance">The parts at a glance</a></li><li><a href="#the-chain-blocks-transactions-operations">The chain: blocks, transactions, operations</a></li><li><a href="#what-a-node-keeps-on-disk">What a node keeps on disk</a></li><li><a href="#how-a-read-travels">How a read travels</a></li><li><a href="#how-a-write-travels">How a write travels</a></li><li><a href="#where-each-kind-of-data-lives">Where each kind of data lives</a></li><li><a href="#compared-with-hive">Compared with Hive</a></li><li><a href="#sources">Sources</a></li></ul></nav><div class="src"><a href="https://github.com/pixagram-blockchain/information/blob/main/09-developers/chain-architecture.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#code"/></svg>View the Markdown</a><a href="https://github.com/pixagram-blockchain/information/edit/main/09-developers/chain-architecture.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a></div></aside>
 </div>
 <footer class="footer">
@@ -474,6 +482,7 @@
           <li><a href="../../wiki/index.html">Wiki</a></li>
           <li><a href="../../explorer/">Explorer</a></li>
           <li><a href="../../witness.html">Witness setup</a></li>
+          <li><a href="../../bigmac.html">Big Mac prices</a></li>
           <li><a href="../../skill/SKILL.md" download="SKILL.md">SKILL.md</a></li>
         </ul>
       </div>
