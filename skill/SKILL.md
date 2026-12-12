@@ -78,6 +78,7 @@ The main image includes `/home/hived/bin/cli_wallet`. Override the entrypoint to
 ```bash
 mkdir -p wallet
 docker run --rm -it \
+  --user "$(id -u):$(id -g)" \
   -v "$PWD/wallet:/wallet" \
   -w /wallet \
   --entrypoint /home/hived/bin/cli_wallet \
@@ -89,6 +90,7 @@ Minimal direct node example:
 
 ```bash
 mkdir -p pixagram
+sudo chown 1000:1000 pixagram      # the image's hived user; changes nothing if that is your own uid
 docker run --rm -it \
   -p 7777:7777 -p 2001:2001 \
   -v "$PWD/pixagram:/home/hived/datadir" \
@@ -101,6 +103,8 @@ docker run --rm -it \
   pixarex/pixacore:1.31.1 \
   -lc 'exec /home/hived/docker_entrypoint.sh /home/hived/bin/hived'
 ```
+
+**Both examples write into a directory of the host, so the user matters.** The wallet runs as your own user (`--user`), or it cannot save `wallet.json`. The node runs as the image's `hived` user, uid 1000, and has to own its data directory: hence the `chown`, which the two setups do in their `init_permissions` container. Without it, a host whose user has another uid gets `mkdir: Permission denied` and the container stops. `HIVED_UID` does not replace the `chown`: the entrypoint then changes the uid of `hived` in the image, but the process that is already running keeps uid 1000.
 
 **Entrypoint path differs by image generation.** Images built from the pre-1.28.7 tree run the build and the daemon as `hived_admin`, so the entrypoint is `/home/hived_admin/docker_entrypoint.sh`. From hived 1.28.7 onward (`:mainnet`, `:1.29.0`, `:1.30.0`, `:1.30.1`, and `pixarex/pixacore:1.31.1`) everything runs as `hived` and the entrypoint is **`/home/hived/docker_entrypoint.sh`** (as above). Check with `docker inspect --format '{{.Config.Entrypoint}}' <image>` rather than assuming.
 
