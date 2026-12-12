@@ -15,9 +15,9 @@ hardfork 31 (release 1.31.1, mainnet 2026-12-21 12:00 UTC).
 | [`pixa-witness-node`](pixa-witness-node/SKILL.md) | Setting up, registering, feeding, monitoring and upgrading a block producer |
 | [`pixa-api-node`](pixa-api-node/SKILL.md) | Deploying and upgrading a public API node, and moving from Hivemind to Pixamind |
 
-`../skill/SKILL.md` is the older single-file skill copied from
-[pixagram-skill](https://github.com/pixagram-blockchain/pixagram-skill). It describes the chain up to 1.30.1;
-these skills supersede it for anything hardfork 31 changes.
+`../skill/SKILL.md` is the single-file skill copied from
+[pixagram-skill](https://github.com/pixagram-blockchain/pixagram-skill): the differences from Hive and, since
+2026-12-12, a summary of hardfork 31. These skills go deeper, topic by topic.
 
 ## Install
 
