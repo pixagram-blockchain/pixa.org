@@ -54,7 +54,7 @@ Useful methods: `condenser_api.get_reward_fund("post")`, `get_current_median_his
 **Social data** (`bridge.*`, `follow_api.*`, `tags_api.*`, social `condenser_api` calls) comes from the
 indexer. Pixamind adds `pixamind_api` (`get_info`, `get_events`, `get_metrics`), `pixamind_content`
 (`get_content_metadata`, `get_post_history`), `pixamind_graph`, `pixamind_feed` (`get_promoted_posts`,
-`get_promotions`) and `pixamind_nft`. Nodes deployed from `pixagram-node` at 1.31.1 run Pixamind 1.0.0; a node still on 1.30.1 runs Hivemind 1.28.8,
+`get_promotions`) and `pixamind_nft`. Nodes deployed from `pixa-node-api` at 1.31.1 run Pixamind 1.0.0; a node still on 1.30.1 runs Hivemind 1.28.8,
 which has none of the `pixamind_*` namespaces (on 2026-12-12 `api.pixagram.com` still did): probe with
 `{"method":"pixamind_api.get_info"}` and fall back to `bridge.*`. Reference: `pixamind/docs/pixamind/API.md`.
 
