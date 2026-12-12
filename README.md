@@ -144,7 +144,7 @@ run starts them again.
 
 `skill/SKILL.md` and `skill/README.md` are copies of
 [pixagram-blockchain/pixagram-skill](https://github.com/pixagram-blockchain/pixagram-skill)
-at commit `83a398e` (12 December 2026), which covers hardfork 31. Re-copy when the skill changes.
+at commit `a9b35b5` (12 December 2026), which covers hardfork 31. Re-copy when the skill changes.
 
 `skills/` holds a set of six skills, one per topic, written for this site: the ecosystem map and where each
 document lives, the architecture, hardfork 31, building applications, running a witness and running an API
