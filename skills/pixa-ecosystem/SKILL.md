@@ -48,7 +48,7 @@ Repositories outside that list that you will need:
 | [`pixa-node-witness`](https://github.com/pixagram-blockchain/pixa-node-witness) | The two-container deployment for a block producer: `pixacore` (hived) + `bigmac-feed`. Named `witness` until December 2026. |
 | [`pixa-node-api`](https://github.com/pixagram-blockchain/pixa-node-api) | The full public API node: hived, HAF, Pixamind, the Jussi gateway (OpenResty), Caddy TLS. Named `pixagram-node` until December 2026. |
 | [`pixa.org`](https://github.com/pixagram-blockchain/pixa.org) | The developer site: home, block explorer, node operator guide (`witness.html`), Big Mac page, the wiki build, and these skills. |
-| [`pixagram-skill`](https://github.com/pixagram-blockchain/pixagram-skill) | The original single-file agent skill (deltas from Hive). Pre-HF31; the `pixa-*` skills supersede it for HF31 topics. |
+| [`pixagram-skill`](https://github.com/pixagram-blockchain/pixagram-skill) | The original single-file agent skill (deltas from Hive), with a summary of hardfork 31 since 2026-12-12; the `pixa-*` skills go deeper, topic by topic. |
 | [`witness-status`](https://github.com/pixagram-blockchain/witness-status) | The witness status page and a CLI health check (`npx github:pixagram-blockchain/witness-status#<commit> --check`). |
 
 **Old names still resolve to old code.** `pixagram-blockchain/pixagram` (node), `dpixa` (client) and

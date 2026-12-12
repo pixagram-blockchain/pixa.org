@@ -3,14 +3,16 @@
 A Claude Code / Codex skill that gives an AI agent the context it needs to interact with the [Pixagram](https://pixagram.com) blockchain — a Hive fork.
 
 The skill covers:
-- Mainnet (`api.pixagram.com`) and testnet (`pixagram.dev`) RPC endpoints
+- The mainnet RPC endpoints (`api.pixagram.com` and five more). There is no testnet endpoint
 - Token renames vs Hive (PIXA, PXS, VESTS, `PIX` pubkey prefix)
 - API field renames Jussi performs (`pxs_balance`, `dpf_interval_ledger`, …)
 - Genesis / system accounts (`initminer`, `pixa.rex`, `pixa.team`, `pixa.omnibus`, …) and the VESTS-only restrictions on the allocation accounts
-- Hivemind routing for `bridge.*` / `follow_api.*` / `tags_api.*`
+- The social indexer's routing for `bridge.*` / `follow_api.*` / `tags_api.*`: Pixamind from release 1.31.1, Hivemind before
+- Hardfork 31 (2026-12-21): native NFTs, the voting bar, the author reward curve, and how to tell whether it is in force
+- The images and the two node setups under their current names (`pixarex/pixacore`, `pixa-node-api`, `pixa-node-witness`)
 - Curl examples for the most common queries
 
-The skill is intentionally brief — it points at [Hive's developer docs](https://developers.hive.io/) for everything that didn't change.
+The skill is intentionally brief — it points at [Hive's developer docs](https://developers.hive.io/) for everything that didn't change, and at the wiki at [pixa.org/wiki](https://pixa.org/wiki/) for the chain's own rules.
 
 ---
 
