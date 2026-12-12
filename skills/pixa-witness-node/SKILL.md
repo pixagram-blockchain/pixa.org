@@ -37,7 +37,7 @@ docker run --rm -it --entrypoint /home/hived/bin/cli_wallet pixarex/pixacore:<ve
 #    new >>> suggest_brain_key        → keep brain_priv_key, wif_priv_key, pub_key (PIX…)
 
 # 2. the stack: pixacore (hived, 4 plugins) + bigmac-feed; the data directory is still pixagram/
-git clone https://github.com/pixagram-blockchain/witness.git && cd witness
+git clone https://github.com/pixagram-blockchain/pixa-node-witness.git && cd pixa-node-witness
 nano pixagram/config.ini      # uncomment and fill: witness = "your-account" / private-key = 5…
 chmod 600 pixagram/config.ini && git update-index --skip-worktree pixagram/config.ini
 nano .env                     # WITNESS_ACCOUNT=your-account / WITNESS_WIF=<active key>
@@ -90,7 +90,7 @@ the scheduled witnesses hourly, conversions use the median of the last 84 sample
   into the binary). A country without a row **fails the round**; it never falls back to the US.
 - No fair value or no FX rate → nothing is published that hour; the chain keeps your previous feed (7 days).
 - **Version**: current release is **v1.4.0** (`pixarex/bigmac-feed:v1.4.0`, 2026-11-20: own price file,
-  per-country euro rows, no US fallback). The `witness` repo still pins v1.3.0 (as of 2026-12-11). Dry-run
+  per-country euro rows, no US fallback). The `pixa-node-witness` repo still pins v1.3.0 (as of 2026-12-11). Dry-run
   before switching; if your country has no row, set `--bigmac-price` and report a price (issue form in the
   `bigmac-feed` repo).
 
@@ -151,7 +151,7 @@ If the pull fails, stop: the old node is still producing and nothing has changed
 2. 1.31 changes the state layout (new global property, NFT indexes, the reward-fund vote histogram): the
    forced replay above is mandatory, or load a snapshot made by 1.31. It takes about a minute on two cores;
    in the repository's check a 1.30.1 node followed the head again as 1.31.1 34 seconds after the upgrade began.
-3. **Since 2026-12-12 the `witness` repo pins `pixarex/pixacore:1.31.1`** (commit `c709729`), and the service
+3. **Since 2026-12-12 the `pixa-node-witness` repo pins `pixarex/pixacore:1.31.1`** (commit `c709729`), and the service
    is renamed `pixagram` → `pixacore` (container `witness_pixacore_container`). That is why the upgrade uses
    `docker compose down --remove-orphans`: after `git pull` the old service is no longer in the file, and
    without `--remove-orphans` the old container keeps running and holds port 2001. `config.ini`, `.env` and

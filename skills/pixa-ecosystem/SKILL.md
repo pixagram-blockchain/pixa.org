@@ -45,8 +45,8 @@ Repositories outside that list that you will need:
 
 | Repository | Use it for |
 |---|---|
-| [`witness`](https://github.com/pixagram-blockchain/witness) | The two-container deployment for a block producer: `pixagram` (hived) + `bigmac-feed`. |
-| [`pixagram-node`](https://github.com/pixagram-blockchain/pixagram-node) | The full public API node: hived, HAF, Hivemind/Pixamind, the Jussi gateway (OpenResty), Caddy TLS. |
+| [`pixa-node-witness`](https://github.com/pixagram-blockchain/pixa-node-witness) | The two-container deployment for a block producer: `pixacore` (hived) + `bigmac-feed`. Named `witness` until December 2026. |
+| [`pixa-node-api`](https://github.com/pixagram-blockchain/pixa-node-api) | The full public API node: hived, HAF, Pixamind, the Jussi gateway (OpenResty), Caddy TLS. Named `pixagram-node` until December 2026. |
 | [`pixa.org`](https://github.com/pixagram-blockchain/pixa.org) | The developer site: home, block explorer, node operator guide (`witness.html`), Big Mac page, the wiki build, and these skills. |
 | [`pixagram-skill`](https://github.com/pixagram-blockchain/pixagram-skill) | The original single-file agent skill (deltas from Hive). Pre-HF31; the `pixa-*` skills supersede it for HF31 topics. |
 | [`witness-status`](https://github.com/pixagram-blockchain/witness-status) | The witness status page and a CLI health check (`npx github:pixagram-blockchain/witness-status#<commit> --check`). |
@@ -71,7 +71,7 @@ and the wiki cites every commit in the new repositories.
 | The JS client | `pixaclient/README.md` (full guide), `pixaclient/CHANGELOG.md`, generated reference in `pixaclient/documentation/` (Markdown) and `docs/` (HTML) |
 | The price feed | `bigmac-feed/README.md` (flags, fair-value rules, price-file rules) |
 | Running a witness | `witness/README.md`, [pixa.org/witness.html](https://pixa.org/witness.html), wiki `10-node-operators/become-a-witness.md` |
-| Running an API node | `pixagram-node/README.md`, wiki `10-node-operators/run-an-api-node.md` |
+| Running an API node | `pixa-node-api/README.md`, wiki `10-node-operators/run-an-api-node.md` |
 | Anything Pixa did not change | [Hive developer docs](https://developers.hive.io/) |
 
 When two sources disagree, trust them in this order: the code (`pixacore`) > the repo's own `doc/` and README

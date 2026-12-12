@@ -1,16 +1,16 @@
 ---
 name: pixa-api-node
-description: Use when deploying, sizing, verifying, upgrading or troubleshooting a public Pixa API node - hived with API plugins, HAF on PostgreSQL, Hivemind or Pixamind, the Jussi gateway and Caddy - from the pixagram-node repository, including the move to 1.31.0 and from Hivemind to Pixamind.
+description: Use when deploying, sizing, verifying, upgrading or troubleshooting a public Pixa API node - hived with API plugins, HAF on PostgreSQL, Hivemind or Pixamind, the Jussi gateway and Caddy - from the pixa-node-api repository, including the move to 1.31.0 and from Hivemind to Pixamind.
 ---
 
 # Running a Pixa API node
 
 An API node serves the public JSON-RPC (chain and social) and **produces no blocks**. For block production use
-`pixa-witness-node`; never add a witness to a public API box. Sources: `pixagram-node/README.md`, wiki
+`pixa-witness-node`; never add a witness to a public API box. Sources: `pixa-node-api/README.md`, wiki
 `10-node-operators/run-an-api-node.md`, `pixamind/README.md`, `pixamind/docs/pixamind/MIGRATION.md`,
 `pixamind/docs/pixamind/OPERATIONS.md`, `haf/README.md`.
 
-## The stack (`pixagram-node`)
+## The stack (`pixa-node-api`)
 
 | Service | Image (repo pins as of 2026-12-12, commit `669f60a`) | Role |
 |---|---|---|
@@ -40,7 +40,7 @@ check with `docker compose config --services`.
 - NTP-synchronised clock (Debian cloud images often ship none: install `chrony`).
 
 ```bash
-git clone https://github.com/pixagram-blockchain/pixagram-node.git && cd pixagram-node
+git clone https://github.com/pixagram-blockchain/pixa-node-api.git && cd pixa-node-api
 echo 'SITE_ADDRESS=api.example.com' > .env && chmod 600 .env     # default :80 = plain HTTP, no ACME
 docker compose up -d && docker compose logs -f haf
 ```
@@ -83,7 +83,7 @@ answers 502 on `bridge.*`.
 
 ### To 1.31.1 (hardfork 31, 2026-12-21 12:00 UTC)
 
-These are the commands above; `pixagram-node` pins the 1.31.1 images since 2026-12-12. What is particular:
+These are the commands above; `pixa-node-api` pins the 1.31.1 images since 2026-12-12. What is particular:
 
 - **1.31.1, not 1.31.0.** 1.31.0 has binaries and no Docker image (its full build did not compile). 1.31.1 is
   the same node with the build fixed; both vote for the same hardfork.
@@ -109,7 +109,7 @@ These are the commands above; `pixagram-node` pins the 1.31.1 images since 2026-
   `pixamind_api`, `pixamind_content`, `pixamind_graph`, `pixamind_feed`, `pixamind_nft` and
   `database_api.find_comments`/`find_votes`/`list_votes` to Pixamind.
 - **As of 2026-12-12** the images `pixarex/pixacore:1.31.1`, `pixarex/haf:1.31.1` and `pixarex/pixamind:1.0.0`
-  are on Docker Hub and `pixagram-node` pins them. `api.pixagram.com` and `api.pixtopia.net` still answered
+  are on Docker Hub and `pixa-node-api` pins them. `api.pixagram.com` and `api.pixtopia.net` still answered
   1.30.1 that day: re-check a node's version before assuming which names and methods it has.
 
 ### Hivemind → Pixamind

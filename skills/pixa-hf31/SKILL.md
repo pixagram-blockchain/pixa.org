@@ -133,7 +133,7 @@ keys `hbd_interest_rate` / `hbd_exchange_rate` keep Hive's names (signed data). 
 Released on 2026-12-12: pixacore `v1.31.1`, haf `v1.31.1`, pixamind `v1.0.0`; the images
 `pixarex/pixacore:1.31.1`, `pixarex/haf:1.31.1`, `pixarex/pixamind:1.0.0` on Docker Hub (the images are named
 after their repositories; up to 1.30.1 they were `pixadock/pixagram`, `pixadock/pixagram-haf`,
-`pixadock/hivemind`); `@pixagram/dpixa` 1.7.0 on npm (2026-12-11); the `witness` and `pixagram-node`
+`pixadock/hivemind`); `@pixagram/dpixa` 1.7.0 on npm (2026-12-11); the `pixa-node-witness` and `pixa-node-api`
 repositories pin 1.31.1. **Not yet on that day:** all 21 scheduled witnesses and the public API nodes still
 ran 1.30.1, and the app had no screen that mints or buys. Check before you assume otherwise:
 

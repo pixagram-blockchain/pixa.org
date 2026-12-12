@@ -79,6 +79,7 @@
   <h2>Hardfork 31: upgrade before 21 December 2026</h2>
   <p>Hardfork 31 is dated <b>Monday 21 December 2026, 12:00 UTC</b>. It brings native NFTs, a new voting bar and a new author reward curve (<a href="/wiki/governance/hardfork-31.html">what changes</a>). It applies once 17 of the 21 scheduled witnesses run release 1.31.1; with fewer, it waits for the seventeenth. A node left on 1.30.1 stops at the hardfork, and the network refuses blocks signed by a witness on an older version. Until the hardfork applies, a 1.31.1 node follows today's rules, so upgrade as soon as you can.</p>
   <p>From this release the images and the services are named after their repositories: <code>pixarex/pixacore</code>, <code>pixarex/haf</code> and <code>pixarex/pixamind</code>, in the services <code>pixacore</code>, <code>haf</code> and <code>pixamind</code>. They were <code>pixagram</code>, <code>pixagram_haf</code> and <code>hivemind</code>. That is why both upgrades stop the node with <code>docker compose down --remove-orphans</code>: after <code>git pull</code> the old services are no longer in the file, and without <code>--remove-orphans</code> their containers keep running and hold the ports. The data directories keep their names, <code>pixagram/</code> and <code>pixagram-haf/</code>.</p>
+  <p>The two setups are renamed as well: <code>witness</code> is now <code>pixa-node-witness</code> and <code>pixagram-node</code> is <code>pixa-node-api</code>. That asks nothing of you. <code>git pull</code> in the directory you have works as before, because GitHub redirects the earlier address. Keep the directory under its name: Compose names the network after it, and on an API node the volumes that hold the TLS certificate.</p>
   <h3>A witness</h3>
 <pre><code>git pull                               <span class="c"># 1.31.1, and the service's new name</span>
 docker compose pull pixacore           <span class="c"># the old node keeps producing meanwhile</span>
@@ -304,8 +305,8 @@ quit</code></pre>
 <section id="s5" class="step">
   <h2><span class="n">5</span><span>Start the witness</span></h2>
   <p>The witness repository is a ready-made Compose stack: hived with the four plugins a producer needs, and the price feed. Clone it, then fill in two files.</p>
-<pre><code>git clone https://github.com/pixagram-blockchain/witness.git
-cd witness
+<pre><code>git clone https://github.com/pixagram-blockchain/pixa-node-witness.git
+cd pixa-node-witness
 nano pixagram/config.ini</code></pre>
   <p>Near the end of <code>config.ini</code> two lines are commented out on purpose. Remove the <code>#</code> and fill them in — they ship disabled because hived crashes on an empty <code>private-key</code> rather than starting without one:</p>
 <pre><code>witness     = "<span class="v">your-account</span>"
@@ -398,8 +399,8 @@ docker compose logs -f bigmac-feed     <span class="c"># Feed published by your-
   <h2><span class="n">8</span><span>API node</span></h2>
   <p>On the second server, repeat steps 1 to 3 with the API firewall rules, then give it a name. At your domain registrar, create an <b>A record</b> — for example host <code>api</code>, value your server's IPv4 — and wait until it resolves before you go on. Caddy asks Let's Encrypt for a certificate the moment it starts, and a name that does not yet point at the server produces failed attempts that count against that domain's rate limit.</p>
 <pre><code>dig +short api.<span class="v">example.com</span>          <span class="c"># must print your server's IP; nslookup works too</span></code></pre>
-<pre><code>git clone https://github.com/pixagram-blockchain/pixagram-node.git
-cd pixagram-node
+<pre><code>git clone https://github.com/pixagram-blockchain/pixa-node-api.git
+cd pixa-node-api
 echo 'SITE_ADDRESS=api.<span class="v">example.com</span>' &gt; .env &amp;&amp; chmod 600 .env</code></pre>
   <p>HAF ships PostgreSQL tuned for Hive at full scale, with 16 GiB of shared buffers; Postgres refuses to start if it cannot reserve them. On anything under about 24 GB of RAM, override it in the bind-mounted directory before the first start (raise the numbers in proportion on a bigger machine):</p>
 <pre><code>mkdir -p pixagram-haf/haf_postgresql_conf.d
@@ -535,8 +536,8 @@ crontab -e
 
   <h3>Where the pieces live</h3>
   <ul>
-    <li><a href="https://github.com/pixagram-blockchain/witness">pixagram-blockchain/witness</a> — the two-container witness stack used in steps 5–7</li>
-    <li><a href="https://github.com/pixagram-blockchain/pixagram-node">pixagram-blockchain/pixagram-node</a> — the full API node stack used in step 8</li>
+    <li><a href="https://github.com/pixagram-blockchain/pixa-node-witness">pixagram-blockchain/pixa-node-witness</a> — the two-container witness stack used in steps 5–7</li>
+    <li><a href="https://github.com/pixagram-blockchain/pixa-node-api">pixagram-blockchain/pixa-node-api</a> — the full API node stack used in step 8</li>
     <li><a href="https://github.com/pixagram-blockchain/bigmac-feed">pixagram-blockchain/bigmac-feed</a> — the price feed publisher and its flags</li>
     <li><a href="https://pixagram.com/witness-status/">pixagram.com/witness-status</a> — live schedule, missed blocks, feeds, versions; <a href="https://github.com/pixagram-blockchain/witness-status">source and CLI</a></li>
     <li><a href="https://github.com/pixagram-blockchain/pixaclient">pixagram-blockchain/pixaclient</a> — dpixa, the client library used by the registration script</li>
