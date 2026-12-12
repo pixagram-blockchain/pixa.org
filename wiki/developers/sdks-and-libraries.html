@@ -29,6 +29,7 @@
       <a href="../../wiki/index.html" aria-current="page">Wiki</a>
       <a href="../../explorer/">Explorer</a>
       <a href="../../witness.html">Witness setup</a>
+      <a href="../../bigmac.html">Big Mac prices</a>
     </nav>
     <div class="appbar-actions">
       <button class="search-trigger" type="button" data-search-open aria-label="Search the wiki"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#search"/></svg><span>Search the wiki</span><kbd>/</kbd></button>
@@ -107,6 +108,7 @@
 <li><a class="nav-i" href="../governance/witnesses-and-dpos.html">Witnesses and DPoS</a></li>
 <li><a class="nav-i" href="../governance/decentralized-pixa-fund.html">Decentralized Pixa Fund</a></li>
 <li><a class="nav-i" href="../governance/protocol-upgrades.html">Protocol Upgrades</a></li>
+<li><a class="nav-i" href="../governance/hardfork-31.html">Hardfork 31</a></li>
 <li><a class="nav-i" href="../governance/decentralization-and-safeguards.html">Decentralization and Safeguards</a></li>
 <li><a class="nav-i" href="../governance/constitution.html">Constitution</a></li>
 </ul></details>
@@ -230,7 +232,7 @@
 </ul></details>
 </nav>
 <main class="doc" id="content"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Wiki</a><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#chevron_right"/></svg><a href="index.html">Developers</a></nav><h1>SDKs and Libraries</h1><div class="prose-doc"><div class="status"><span class="chip"><span class="px-live" aria-hidden="true"></span><span class="sr-only">Status: </span>Live</span><div class="status-text">
-<p>Versions read from the npm registry on 2026-10-05. Behaviour tested on that date with <code>@pixagram/dpixa</code> 1.5.4 and <code>@hiveio/dhive</code> 1.3.2 against <code>api.pixagram.com</code>.</p>
+<p>Versions read from the npm registry on 2026-10-05. Behaviour tested on that date with <code>@pixagram/dpixa</code> 1.5.4 and <code>@hiveio/dhive</code> 1.3.2 against <code>api.pixagram.com</code>. <code>@pixagram/dpixa</code> 1.7.0, for hardfork 31, was published on 2026-12-11; what was checked of it on 2026-12-12 is in <a href="#dpixa-170">dpixa 1.7.0</a>.</p>
 </div></div>
 <p>This page lists the libraries and tools for building on the Pixa chain, says which of them can sign which operations, and records the quirks of the current versions with a workaround for each. It ends with a test you can run on any library before you trust it with a key.</p>
 <h2 id="which-client-to-use">Which client to use<a class="anchor" href="#which-client-to-use" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
@@ -368,6 +370,40 @@
 </tr>
 </tbody>
 </table></div>
+<h3 id="dpixa-170">dpixa 1.7.0<a class="anchor" href="#dpixa-170" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h3>
+<p>Version 1.7.0 was published on 2026-12-11 for hardfork 31 (2026-12-21). Its source moved to <code>pixagram-blockchain/pixaclient</code>; the package keeps its name.</p>
+<pre class="hl has-copy"><span class="lang">Shell</span><code>npm<span class="w"> </span>install<span class="w"> </span>@pixagram/dpixa@1.7.0</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>What</th>
+<th>In 1.7.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Loading</td>
+<td><code>require(&quot;@pixagram/dpixa&quot;)</code> works; the bundle <code>@pixagram/dpixa/dist/dpixa.js</code> still does. Run on 2026-12-12 with Node.js 22.23, with one read from <code>api.pixagram.com</code>.</td>
+</tr>
+<tr>
+<td>NFTs</td>
+<td><code>client.nft</code> reads from the node (<code>getParams</code>, <code>find</code>, <code>getNft</code>, <code>listByCreator</code>, <code>listEditions</code>, <code>listByOwner</code>) and sends the five actions (<code>mint</code>, <code>list</code>, <code>unlist</code>, <code>buy</code>, <code>transfer</code>, with <code>burn</code>, <code>offerReserve</code>, <code>withdrawReserve</code> and <code>buyFromReserve</code>). The chain accepts them from hardfork 31.</td>
+</tr>
+<tr>
+<td>Pixamind</td>
+<td><code>client.pixamind</code> adds the NFT pages, the market, the history and the licence text, the promoted feed, <code>getContentMetadata</code> and <code>getPostHistory</code>. They need a node that runs Pixamind (<a href="../api-reference/json-rpc.html#from-release-1311">JSON-RPC Surface</a>).</td>
+</tr>
+<tr>
+<td>The voting bar</td>
+<td><code>client.rc</code> reads the recharge time from the chain and computes what a vote costs, before and after hardfork 31.</td>
+</tr>
+<tr>
+<td>Field names</td>
+<td>Payout and reward fields are written under both of their names, so nodes of 1.30 and 1.31 read the value that was signed.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Nothing else on this page was run again with 1.7.0: the examples and the quirks below are those of 1.5.4.</p>
 <h3 id="quirks-in-154">Quirks in 1.5.4<a class="anchor" href="#quirks-in-154" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h3>
 <p>Each was reproduced on 2026-10-05.</p>
 <div class="table-wrap"><table>
@@ -504,7 +540,7 @@
 <tbody>
 <tr>
 <td><code>dpixa</code></td>
-<td>1.5.4</td>
+<td>1.5.4 on 2026-10-05; 1.7.0 since 2026-12-11</td>
 <td>The chain client (<a href="#dpixa">above</a>)</td>
 <td>BSD-3-Clause-No-Military-License</td>
 </tr>
@@ -613,7 +649,7 @@
 <tr>
 <td><code>cli_wallet</code></td>
 <td>Generates keys offline; signs and broadcasts through a node that serves <code>wallet_bridge_api</code></td>
-<td>Inside <code>pixadock/pixagram:1.30.0</code>; <a href="../node-operators/cli-wallet.html">CLI Wallet</a></td>
+<td>Inside the node image, <code>pixadock/pixagram:1.30.0</code> and <code>pixarex/pixacore:1.31.1</code>; <a href="../node-operators/cli-wallet.html">CLI Wallet</a></td>
 </tr>
 <tr>
 <td><code>witness-status</code></td>
@@ -627,20 +663,31 @@
 </tr>
 <tr>
 <td>Docker images</td>
-<td><code>pixadock/pixagram</code>, <code>pixadock/pixagram-haf</code>, <code>pixadock/hivemind</code>, <code>pixadock/bigmac-feed</code> for <code>linux/amd64</code>; <code>pixarex/bigmac-feed:v1.3.0</code>, the feed image the <code>witness</code> repository pins since 2026-10-30</td>
+<td>From release 1.31.1, named after their repositories: <code>pixarex/pixacore:1.31.1</code>, <code>pixarex/haf:1.31.1</code> and <code>pixarex/pixamind:1.0.0</code>, with <code>pixarex/bigmac-feed:v1.3.0</code>, for <code>linux/amd64</code>. Up to 1.30.1: <code>pixadock/pixagram</code>, <code>pixadock/pixagram-haf</code>, <code>pixadock/hivemind</code> and <code>pixadock/bigmac-feed</code></td>
 <td><a href="../node-operators/run-a-node.html">Run a Node</a>, <a href="../node-operators/become-a-witness.html#check-the-version">Become a Witness</a></td>
 </tr>
 </tbody>
 </table></div>
 <h2 id="sources">Sources<a class="anchor" href="#sources" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
 <ul>
-<li><strong>dpixa</strong> 1.5.4 on <a href="https://www.npmjs.com/package/@pixagram/dpixa">npm</a>; source at commit <a href="https://github.com/pixagram-blockchain/dpixa/tree/fddb47d677bf6b2364c1a7bcaba704208432071c"><code>fddb47d</code></a>: options in <a href="https://github.com/pixagram-blockchain/dpixa/blob/fddb47d677bf6b2364c1a7bcaba704208432071c/src/client.ts#L131-L180"><code>src/client.ts:131-180</code></a>; testnet in <a href="https://github.com/pixagram-blockchain/dpixa/blob/fddb47d677bf6b2364c1a7bcaba704208432071c/src/client.ts#L288-L300"><code>src/client.ts:288-300</code></a> and <a href="https://github.com/pixagram-blockchain/dpixa/blob/fddb47d677bf6b2364c1a7bcaba704208432071c/src/parameters.ts"><code>src/parameters.ts</code></a>; amounts in <a href="https://github.com/pixagram-blockchain/dpixa/blob/fddb47d677bf6b2364c1a7bcaba704208432071c/src/chain/asset.ts#L86-L98"><code>src/chain/asset.ts:86-98</code></a>; broadcast in <a href="https://github.com/pixagram-blockchain/dpixa/blob/fddb47d677bf6b2364c1a7bcaba704208432071c/src/helpers/broadcast.ts#L312-L363"><code>src/helpers/broadcast.ts:312-363</code></a>; witness properties in <a href="https://github.com/pixagram-blockchain/dpixa/blob/fddb47d677bf6b2364c1a7bcaba704208432071c/src/utils.ts#L207-L271"><code>src/utils.ts:207-271</code></a>.</li>
-<li><strong>Package versions and licences:</strong> <code>https://registry.npmjs.org/@pixagram/&lt;name&gt;/latest</code>, read on 2026-10-05. Descriptions from the developer site, <a href="https://pixa.org/library.html">pixa.org</a>.</li>
-<li><strong>dhive</strong> <a href="https://www.npmjs.com/package/@hiveio/dhive">1.3.2</a>, tested on 2026-10-05.</li>
-<li><strong>witness-status</strong> at commit <a href="https://github.com/pixagram-blockchain/witness-status/tree/a376149c1c04e97d1b2391d4394699c6dc8c202c"><code>a376149</code></a>: exit codes in its <a href="https://github.com/pixagram-blockchain/witness-status/blob/a376149c1c04e97d1b2391d4394699c6dc8c202c/README.md">README</a>.</li>
+<li>
+<p><strong>dpixa 1.7.0</strong> on <a href="https://www.npmjs.com/package/@pixagram/dpixa">npm</a>, published 2026-12-11 22:24 UTC; its <a href="https://github.com/pixagram-blockchain/pixaclient/blob/962e3af/README.md">README</a> in <code>pixagram-blockchain/pixaclient</code> at commit <code>962e3af</code>. Installed and loaded on 2026-12-12; the methods of <code>client.nft</code> were listed from the installed package and not called.</p>
+</li>
+<li>
+<p><strong>dpixa</strong> 1.5.4 on <a href="https://www.npmjs.com/package/@pixagram/dpixa">npm</a>; source at commit <a href="https://github.com/pixagram-blockchain/dpixa/tree/fddb47d677bf6b2364c1a7bcaba704208432071c"><code>fddb47d</code></a>: options in <a href="https://github.com/pixagram-blockchain/dpixa/blob/fddb47d677bf6b2364c1a7bcaba704208432071c/src/client.ts#L131-L180"><code>src/client.ts:131-180</code></a>; testnet in <a href="https://github.com/pixagram-blockchain/dpixa/blob/fddb47d677bf6b2364c1a7bcaba704208432071c/src/client.ts#L288-L300"><code>src/client.ts:288-300</code></a> and <a href="https://github.com/pixagram-blockchain/dpixa/blob/fddb47d677bf6b2364c1a7bcaba704208432071c/src/parameters.ts"><code>src/parameters.ts</code></a>; amounts in <a href="https://github.com/pixagram-blockchain/dpixa/blob/fddb47d677bf6b2364c1a7bcaba704208432071c/src/chain/asset.ts#L86-L98"><code>src/chain/asset.ts:86-98</code></a>; broadcast in <a href="https://github.com/pixagram-blockchain/dpixa/blob/fddb47d677bf6b2364c1a7bcaba704208432071c/src/helpers/broadcast.ts#L312-L363"><code>src/helpers/broadcast.ts:312-363</code></a>; witness properties in <a href="https://github.com/pixagram-blockchain/dpixa/blob/fddb47d677bf6b2364c1a7bcaba704208432071c/src/utils.ts#L207-L271"><code>src/utils.ts:207-271</code></a>.</p>
+</li>
+<li>
+<p><strong>Package versions and licences:</strong> <code>https://registry.npmjs.org/@pixagram/&lt;name&gt;/latest</code>, read on 2026-10-05. Descriptions from the developer site, <a href="https://pixa.org/library.html">pixa.org</a>.</p>
+</li>
+<li>
+<p><strong>dhive</strong> <a href="https://www.npmjs.com/package/@hiveio/dhive">1.3.2</a>, tested on 2026-10-05.</p>
+</li>
+<li>
+<p><strong>witness-status</strong> at commit <a href="https://github.com/pixagram-blockchain/witness-status/tree/a376149c1c04e97d1b2391d4394699c6dc8c202c"><code>a376149</code></a>: exit codes in its <a href="https://github.com/pixagram-blockchain/witness-status/blob/a376149c1c04e97d1b2391d4394699c6dc8c202c/README.md">README</a>.</p>
+</li>
 </ul>
-</div><footer class="doc-foot"><a class="btn text small" href="https://github.com/pixagram-blockchain/information/edit/main/09-developers/sdks-and-libraries.md"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a><span>Built from <a href="https://github.com/pixagram-blockchain/information/tree/e4afea2fb0d7e678c94eb2ae5c06ce65647046d3">information@e4afea2</a>, 2026-11-03. Text under the <a href="https://github.com/pixagram-blockchain/information/blob/main/LICENSE">MIT License</a>; the Pixagram name and logo are not covered by it.</span></footer><nav class="pager" aria-label="Previous and next page"><a class="prev" href="artwork-encoding-spec.html"><span class="k">Previous</span><span class="t">Artwork Encoding Spec</span></a><a class="next" href="../node-operators/index.html"><span class="k">Next</span><span class="t">Node operators</span></a></nav></main>
-<aside class="otp" aria-label="Page tools"><h2>On this page</h2><nav class="toc" aria-label="On this page"><ul><li><a href="#which-client-to-use">Which client to use</a></li><li><a href="#dpixa">dpixa</a></li><li class="sub"><a href="#install-and-load">Install and load</a></li><li class="sub"><a href="#configure">Configure</a></li><li class="sub"><a href="#what-it-covers">What it covers</a></li><li class="sub"><a href="#quirks-in-154">Quirks in 1.5.4</a></li><li><a href="#hive-libraries">Hive libraries</a></li><li><a href="#test-a-library-before-you-trust-it">Test a library before you trust it</a></li><li><a href="#other-pixagram-packages">Other @pixagram packages</a></li><li><a href="#tools">Tools</a></li><li><a href="#sources">Sources</a></li></ul></nav><div class="src"><a href="https://github.com/pixagram-blockchain/information/blob/main/09-developers/sdks-and-libraries.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#code"/></svg>View the Markdown</a><a href="https://github.com/pixagram-blockchain/information/edit/main/09-developers/sdks-and-libraries.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a></div></aside>
+</div><footer class="doc-foot"><a class="btn text small" href="https://github.com/pixagram-blockchain/information/edit/main/09-developers/sdks-and-libraries.md"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a><span>Built from <a href="https://github.com/pixagram-blockchain/information/tree/4b624e10ea062886a279b8e95e3e2fc504504830">information@4b624e1</a>, 2026-12-12. Text under the <a href="https://github.com/pixagram-blockchain/information/blob/main/LICENSE">MIT License</a>; the Pixagram name and logo are not covered by it.</span></footer><nav class="pager" aria-label="Previous and next page"><a class="prev" href="artwork-encoding-spec.html"><span class="k">Previous</span><span class="t">Artwork Encoding Spec</span></a><a class="next" href="../node-operators/index.html"><span class="k">Next</span><span class="t">Node operators</span></a></nav></main>
+<aside class="otp" aria-label="Page tools"><h2>On this page</h2><nav class="toc" aria-label="On this page"><ul><li><a href="#which-client-to-use">Which client to use</a></li><li><a href="#dpixa">dpixa</a></li><li class="sub"><a href="#install-and-load">Install and load</a></li><li class="sub"><a href="#configure">Configure</a></li><li class="sub"><a href="#what-it-covers">What it covers</a></li><li class="sub"><a href="#dpixa-170">dpixa 1.7.0</a></li><li class="sub"><a href="#quirks-in-154">Quirks in 1.5.4</a></li><li><a href="#hive-libraries">Hive libraries</a></li><li><a href="#test-a-library-before-you-trust-it">Test a library before you trust it</a></li><li><a href="#other-pixagram-packages">Other @pixagram packages</a></li><li><a href="#tools">Tools</a></li><li><a href="#sources">Sources</a></li></ul></nav><div class="src"><a href="https://github.com/pixagram-blockchain/information/blob/main/09-developers/sdks-and-libraries.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#code"/></svg>View the Markdown</a><a href="https://github.com/pixagram-blockchain/information/edit/main/09-developers/sdks-and-libraries.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a></div></aside>
 </div>
 <footer class="footer">
   <div class="footer-in">
@@ -657,6 +704,7 @@
           <li><a href="../../wiki/index.html">Wiki</a></li>
           <li><a href="../../explorer/">Explorer</a></li>
           <li><a href="../../witness.html">Witness setup</a></li>
+          <li><a href="../../bigmac.html">Big Mac prices</a></li>
           <li><a href="../../skill/SKILL.md" download="SKILL.md">SKILL.md</a></li>
         </ul>
       </div>

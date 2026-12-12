@@ -29,6 +29,7 @@
       <a href="../../wiki/index.html" aria-current="page">Wiki</a>
       <a href="../../explorer/">Explorer</a>
       <a href="../../witness.html">Witness setup</a>
+      <a href="../../bigmac.html">Big Mac prices</a>
     </nav>
     <div class="appbar-actions">
       <button class="search-trigger" type="button" data-search-open aria-label="Search the wiki"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#search"/></svg><span>Search the wiki</span><kbd>/</kbd></button>
@@ -107,6 +108,7 @@
 <li><a class="nav-i" href="../governance/witnesses-and-dpos.html">Witnesses and DPoS</a></li>
 <li><a class="nav-i" href="../governance/decentralized-pixa-fund.html">Decentralized Pixa Fund</a></li>
 <li><a class="nav-i" href="../governance/protocol-upgrades.html">Protocol Upgrades</a></li>
+<li><a class="nav-i" href="../governance/hardfork-31.html">Hardfork 31</a></li>
 <li><a class="nav-i" href="../governance/decentralization-and-safeguards.html">Decentralization and Safeguards</a></li>
 <li><a class="nav-i" href="../governance/constitution.html">Constitution</a></li>
 </ul></details>
@@ -230,7 +232,7 @@
 </ul></details>
 </nav>
 <main class="doc" id="content"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Wiki</a><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#chevron_right"/></svg><a href="index.html">API reference</a></nav><h1>JSON-RPC Surface</h1><div class="prose-doc"><div class="status"><span class="chip"><span class="px-live" aria-hidden="true"></span><span class="sr-only">Status: </span>Live</span><div class="status-text">
-<p>Six public nodes running hived 1.30.0, Hivemind at commit <code>5765e21</code> and the gateway at commit <code>4a271e8</code>. Methods and limits were checked on <code>api.pixagram.com</code> on 2026-10-08.</p>
+<p>Six public nodes running hived 1.30.0, Hivemind at commit <code>5765e21</code> and the gateway at commit <code>4a271e8</code>. Methods and limits were checked on <code>api.pixagram.com</code> on 2026-10-08. Nodes move to release 1.31.1 before hardfork 31 (2026-12-21); such a node serves Pixamind in Hivemind's place, with further namespaces (<a href="#from-release-1311">From release 1.31.1</a>). On 2026-12-12 <code>api.pixagram.com</code> still ran 1.30.1.</p>
 </div></div>
 <p>The Pixa chain's API is Hive's JSON-RPC over HTTPS, so Hive's method documentation at <a href="https://developers.hive.io/">developers.hive.io</a> applies with PIXA for HIVE and PXS for HBD. This page records what the public nodes actually serve: the endpoints, the namespaces and methods, how a call is routed, batches, limits, errors, the field renames, and what is not served. <a href="../developers/differences-from-hive.html">Differences from Hive</a> explains the differences for a programmer; <a href="../developers/developer-quickstart.html">Developer Quickstart</a> shows first calls.</p>
 <h2 id="endpoints">Endpoints<a class="anchor" href="#endpoints" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
@@ -382,6 +384,125 @@ curl<span class="w"> </span>-s<span class="w"> </span>https://api.pixagram.com<s
 </tbody>
 </table></div>
 <p>Hivemind also implements <code>database_api.find_comments</code>, <code>find_votes</code> and <code>list_votes</code>, <code>hive.get_info</code>, <code>hive.db_head_state</code> and a <code>search-api.find_text</code>, but the public nodes' gateway does not route any of them to it (<a href="#what-is-not-served">What is not served</a>). Its dispatcher also names <code>condenser_api.get_state</code> and <code>get_account_votes</code>, only to answer that they are not supported.</p>
+<h2 id="from-release-1311">From release 1.31.1<a class="anchor" href="#from-release-1311" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
+<p>A node set up from the <code>pixagram-node</code> repository at release 1.31.1 runs Pixamind 1.0.0 where the tables above say Hivemind. Pixamind serves Hivemind's 66 methods with the same parameters and results, and the gateway routes further calls to it. What follows was read from the gateway's configuration and from Pixamind's code, and the calls marked ✓ were answered through the gateway by the repository's stack check on 2026-12-12. No public node ran it on that day: <code>api.pixagram.com</code> answered <code>Could not find API pixamind_api</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Namespace</th>
+<th>Methods</th>
+<th>What for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pixamind_api</code></td>
+<td><code>get_info</code> ✓, <code>get_metrics</code>, <code>get_events</code></td>
+<td>What the node runs and how far it has indexed; the indexer's health; the event outbox, when the operator has switched it on</td>
+</tr>
+<tr>
+<td><code>pixamind_content</code></td>
+<td><code>get_content_metadata</code>, <code>get_post_history</code></td>
+<td>A post's metadata, with its NFT summary when it is minted; every version of a post or comment</td>
+</tr>
+<tr>
+<td><code>pixamind_graph</code></td>
+<td><code>get_mutual_follows</code>, <code>get_relationships</code></td>
+<td>Follow relations between accounts</td>
+</tr>
+<tr>
+<td><code>pixamind_feed</code></td>
+<td><code>get_promoted_posts</code>, <code>get_promotions</code></td>
+<td>The promoted feed</td>
+</tr>
+<tr>
+<td><code>pixamind_nft</code></td>
+<td><code>get_nfts</code>, <code>list_editions</code>, <code>list_created</code>, <code>list_owned</code>, <code>list_market</code> ✓, <code>get_history</code>, <code>get_license</code></td>
+<td>The NFTs (<a href="#nfts">below</a>)</td>
+</tr>
+<tr>
+<td><code>database_api</code> (three names routed by the gateway)</td>
+<td><code>find_comments</code> ✓, <code>find_votes</code>, <code>list_votes</code></td>
+<td>Comments and votes, which hived's own <code>database_api</code> no longer holds</td>
+</tr>
+</tbody>
+</table></div>
+<p>Three more things change for a client:</p>
+<ul>
+<li><strong>Every post carries two more fields</strong>, <code>nft_minted</code> and <code>promoted</code>.</li>
+<li><strong>The social API follows irreversible blocks.</strong> A post or a vote appears once its block is irreversible, a block or two after it is produced.</li>
+<li><strong><code>bridge.get_ranked_posts</code> accepts <code>sort: &quot;promoted&quot;</code></strong>, and <code>condenser_api.get_discussions_by_promoted</code>, which failed on Hivemind, answers again.</li>
+</ul>
+<h3 id="nfts">NFTs<a class="anchor" href="#nfts" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h3>
+<p>NFTs exist from hardfork 31 (<a href="../marketplace/nfts-and-marketplace.html">NFTs and Marketplace</a>). Two programs answer for them. An NFT is written <code>@author/permlink/0</code>, and its copy <em>N</em> <code>@author/permlink/N</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Served by</th>
+<th>Method</th>
+<th>Returns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>hived, <code>database_api</code></td>
+<td><code>get_nft_params</code></td>
+<td>The limits and the mint fee per copy in force at the head block</td>
+</tr>
+<tr>
+<td>hived, <code>database_api</code></td>
+<td><code>find_nfts</code></td>
+<td>Up to 100 NFTs or copies by id</td>
+</tr>
+<tr>
+<td>hived, <code>database_api</code></td>
+<td><code>list_nfts</code></td>
+<td>The NFTs an account minted</td>
+</tr>
+<tr>
+<td>hived, <code>database_api</code></td>
+<td><code>list_nft_editions</code></td>
+<td>The copies of an NFT in number order, or the copies an account owns</td>
+</tr>
+<tr>
+<td>Pixamind, <code>pixamind_nft</code></td>
+<td><code>get_nfts</code></td>
+<td>An NFT with its terms and market summary, or one copy; at most 100 ids</td>
+</tr>
+<tr>
+<td>Pixamind, <code>pixamind_nft</code></td>
+<td><code>list_editions</code></td>
+<td>The copies of one NFT, by number or cheapest first</td>
+</tr>
+<tr>
+<td>Pixamind, <code>pixamind_nft</code></td>
+<td><code>list_created</code>, <code>list_owned</code></td>
+<td>What an account minted, and what it holds</td>
+</tr>
+<tr>
+<td>Pixamind, <code>pixamind_nft</code></td>
+<td><code>list_market</code></td>
+<td>What can be bought now, most recent or cheapest first</td>
+</tr>
+<tr>
+<td>Pixamind, <code>pixamind_nft</code></td>
+<td><code>get_history</code></td>
+<td>Mint, offers, sales, gifts and burns of an NFT, a copy or an account</td>
+</tr>
+<tr>
+<td>Pixamind, <code>pixamind_nft</code></td>
+<td><code>get_license</code></td>
+<td>The full licence text with its size and SHA-256</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Lists</strong> take at most 100 entries a call (<code>get_history</code> 1,000) and return <code>next_start</code> and <code>has_more</code>; pass <code>next_start</code> back as <code>start</code>.</li>
+<li><strong>Dates.</strong> hived writes an offer with no end date as <code>1969-12-31T23:59:59</code>; Pixamind leaves <code>expiration</code> out of such an offer and gives real dates otherwise.</li>
+<li><strong>What is on sale</strong> is judged against the time of the head block, not the clock of the server.</li>
+</ul>
+<pre class="hl has-copy"><span class="lang">Shell</span><code>curl<span class="w"> </span>-s<span class="w"> </span>https://api.example.com<span class="w"> </span>-H<span class="w"> </span><span class="s1">'Content-Type: application/json'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"jsonrpc":"2.0","method":"pixamind_nft.list_market","params":{"sort":"recent","limit":10},"id":1}'</span></code></pre>
 <h2 id="routing">Routing<a class="anchor" href="#routing" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
 <p>The gateway reads the <code>method</code> of each request (<a href="https://github.com/pixagram-blockchain/pixagram-node/blob/4a271e879818b194ffbef57b8efc5744151017c4/jussi/nginx.conf"><code>nginx.conf:18-51, 160-200</code></a>):</p>
 <ol>
@@ -658,13 +779,24 @@ curl<span class="w"> </span>-s<span class="w"> </span>https://api.pixagram.com<s
 </table></div>
 <h2 id="sources">Sources<a class="anchor" href="#sources" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
 <ul>
-<li><strong>Gateway:</strong> <a href="https://github.com/pixagram-blockchain/pixagram-node/blob/4a271e879818b194ffbef57b8efc5744151017c4/jussi/nginx.conf"><code>jussi/nginx.conf</code></a> at commit <code>4a271e8</code>: Hivemind namespaces and the 23 methods at lines 18-51, request renames 63-85, response renames 87-117, the server block 157-245; <a href="https://github.com/pixagram-blockchain/pixagram-node/blob/4a271e879818b194ffbef57b8efc5744151017c4/ssl-proxy/Caddyfile"><code>ssl-proxy/Caddyfile</code></a>.</li>
-<li><strong>hived</strong> at tag <a href="https://github.com/pixagram-blockchain/pixagram/tree/746118eb3b87dcca768b72fa262ad2aa63e1f177"><code>v1.30.0</code></a>: the plugins an API node loads, <a href="../node-operators/run-an-api-node.html#sources">Run an API Node</a>; the shipped OpenAPI document, <a href="https://github.com/pixagram-blockchain/pixagram/blob/746118eb3b87dcca768b72fa262ad2aa63e1f177/libraries/plugins/apis/documentation/openapi.json"><code>libraries/plugins/apis/documentation/openapi.json</code></a>.</li>
-<li><strong>Hivemind</strong> at commit <a href="https://github.com/pixagram-blockchain/hivemind/tree/5765e2113da3c2c3da3c056d7d795c51e925711a"><code>5765e21</code></a>: the method dispatcher, <a href="https://github.com/pixagram-blockchain/hivemind/blob/5765e2113da3c2c3da3c056d7d795c51e925711a/hive/db/sql_scripts/postgrest/utilities/dispatch.sql"><code>hive/db/sql_scripts/postgrest/utilities/dispatch.sql</code></a> and <a href="https://github.com/pixagram-blockchain/hivemind/blob/5765e2113da3c2c3da3c056d7d795c51e925711a/hive/db/sql_scripts/postgrest/utilities/get_api_method.sql"><code>get_api_method.sql</code></a>; the result limit, <a href="https://github.com/pixagram-blockchain/hivemind/blob/5765e2113da3c2c3da3c056d7d795c51e925711a/hive/db/sql_scripts/postgrest/utilities/api_limits.sql"><code>api_limits.sql</code></a>.</li>
-<li><strong>Live checks</strong>, 2026-10-05 and 2026-10-08, against the six endpoints: <code>jsonrpc.get_methods</code> (139), <code>GET /health</code>, batches in the three shapes, a 1 MiB and a 1.1 MiB body, <code>bridge.get_ranked_posts</code> with <code>limit</code> 20 and 21, <code>OPTIONS</code> preflight, response headers, <code>bridge.get_profile</code> and <code>reputation_api.get_account_reputations</code> for the same accounts.</li>
+<li>
+<p><strong>Release 1.31.1:</strong> the gateway's routes in <a href="https://github.com/pixagram-blockchain/pixagram-node/blob/669f60a117d6c78652d55ca86902c5643b91f23c/jussi/nginx.conf"><code>jussi/nginx.conf</code></a> of <code>pixagram-node</code> at commit <code>669f60a</code>; Pixamind's methods in <a href="https://github.com/pixagram-blockchain/pixamind/blob/42507df/docs/pixamind/API.md"><code>docs/pixamind/API.md</code></a> and <a href="https://github.com/pixagram-blockchain/pixamind/blob/42507df/docs/pixamind/NFT.md"><code>docs/pixamind/NFT.md</code></a> of <code>pixagram-blockchain/pixamind</code> at release 1.0.0; hived's NFT methods in <a href="https://github.com/pixagram-blockchain/pixacore/blob/75e1cf0221289ecafad04ded7d7d94322ac9c780/libraries/plugins/apis/database_api/include/hive/plugins/database_api/database_api.hpp#L119-L138"><code>database_api.hpp:119-138</code></a> of <code>pixacore</code> at tag <code>v1.31.1</code>; the calls marked ✓ in the <a href="https://github.com/pixagram-blockchain/pixagram-node/blob/669f60a117d6c78652d55ca86902c5643b91f23c/.github/scripts/stack-check.sh">stack check</a> of <code>pixagram-node</code>.</p>
+</li>
+<li>
+<p><strong>Gateway:</strong> <a href="https://github.com/pixagram-blockchain/pixagram-node/blob/4a271e879818b194ffbef57b8efc5744151017c4/jussi/nginx.conf"><code>jussi/nginx.conf</code></a> at commit <code>4a271e8</code>: Hivemind namespaces and the 23 methods at lines 18-51, request renames 63-85, response renames 87-117, the server block 157-245; <a href="https://github.com/pixagram-blockchain/pixagram-node/blob/4a271e879818b194ffbef57b8efc5744151017c4/ssl-proxy/Caddyfile"><code>ssl-proxy/Caddyfile</code></a>.</p>
+</li>
+<li>
+<p><strong>hived</strong> at tag <a href="https://github.com/pixagram-blockchain/pixagram/tree/746118eb3b87dcca768b72fa262ad2aa63e1f177"><code>v1.30.0</code></a>: the plugins an API node loads, <a href="../node-operators/run-an-api-node.html#sources">Run an API Node</a>; the shipped OpenAPI document, <a href="https://github.com/pixagram-blockchain/pixagram/blob/746118eb3b87dcca768b72fa262ad2aa63e1f177/libraries/plugins/apis/documentation/openapi.json"><code>libraries/plugins/apis/documentation/openapi.json</code></a>.</p>
+</li>
+<li>
+<p><strong>Hivemind</strong> at commit <a href="https://github.com/pixagram-blockchain/hivemind/tree/5765e2113da3c2c3da3c056d7d795c51e925711a"><code>5765e21</code></a>: the method dispatcher, <a href="https://github.com/pixagram-blockchain/hivemind/blob/5765e2113da3c2c3da3c056d7d795c51e925711a/hive/db/sql_scripts/postgrest/utilities/dispatch.sql"><code>hive/db/sql_scripts/postgrest/utilities/dispatch.sql</code></a> and <a href="https://github.com/pixagram-blockchain/hivemind/blob/5765e2113da3c2c3da3c056d7d795c51e925711a/hive/db/sql_scripts/postgrest/utilities/get_api_method.sql"><code>get_api_method.sql</code></a>; the result limit, <a href="https://github.com/pixagram-blockchain/hivemind/blob/5765e2113da3c2c3da3c056d7d795c51e925711a/hive/db/sql_scripts/postgrest/utilities/api_limits.sql"><code>api_limits.sql</code></a>.</p>
+</li>
+<li>
+<p><strong>Live checks</strong>, 2026-10-05 and 2026-10-08, against the six endpoints: <code>jsonrpc.get_methods</code> (139), <code>GET /health</code>, batches in the three shapes, a 1 MiB and a 1.1 MiB body, <code>bridge.get_ranked_posts</code> with <code>limit</code> 20 and 21, <code>OPTIONS</code> preflight, response headers, <code>bridge.get_profile</code> and <code>reputation_api.get_account_reputations</code> for the same accounts.</p>
+</li>
 </ul>
-</div><footer class="doc-foot"><a class="btn text small" href="https://github.com/pixagram-blockchain/information/edit/main/12-api-reference/json-rpc.md"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a><span>Built from <a href="https://github.com/pixagram-blockchain/information/tree/e4afea2fb0d7e678c94eb2ae5c06ce65647046d3">information@e4afea2</a>, 2026-11-03. Text under the <a href="https://github.com/pixagram-blockchain/information/blob/main/LICENSE">MIT License</a>; the Pixagram name and logo are not covered by it.</span></footer><nav class="pager" aria-label="Previous and next page"><a class="prev" href="index.html"><span class="k">Previous</span><span class="t">API reference</span></a><a class="next" href="../security/index.html"><span class="k">Next</span><span class="t">Security</span></a></nav></main>
-<aside class="otp" aria-label="Page tools"><h2>On this page</h2><nav class="toc" aria-label="On this page"><ul><li><a href="#endpoints">Endpoints</a></li><li><a href="#namespaces-and-methods">Namespaces and methods</a></li><li class="sub"><a href="#served-by-hived-139-methods">Served by hived (139 methods)</a></li><li class="sub"><a href="#served-by-hivemind-66-methods">Served by Hivemind (66 methods)</a></li><li><a href="#routing">Routing</a></li><li><a href="#batches">Batches</a></li><li><a href="#limits">Limits</a></li><li><a href="#headers-compression-and-cors">Headers, compression and CORS</a></li><li><a href="#errors">Errors</a></li><li><a href="#field-renames">Field renames</a></li><li><a href="#what-is-not-served">What is not served</a></li><li><a href="#what-hivemind-reports-differently">What Hivemind reports differently</a></li><li><a href="#compared-with-hive">Compared with Hive</a></li><li><a href="#sources">Sources</a></li></ul></nav><div class="src"><a href="https://github.com/pixagram-blockchain/information/blob/main/12-api-reference/json-rpc.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#code"/></svg>View the Markdown</a><a href="https://github.com/pixagram-blockchain/information/edit/main/12-api-reference/json-rpc.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a></div></aside>
+</div><footer class="doc-foot"><a class="btn text small" href="https://github.com/pixagram-blockchain/information/edit/main/12-api-reference/json-rpc.md"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a><span>Built from <a href="https://github.com/pixagram-blockchain/information/tree/4b624e10ea062886a279b8e95e3e2fc504504830">information@4b624e1</a>, 2026-12-12. Text under the <a href="https://github.com/pixagram-blockchain/information/blob/main/LICENSE">MIT License</a>; the Pixagram name and logo are not covered by it.</span></footer><nav class="pager" aria-label="Previous and next page"><a class="prev" href="index.html"><span class="k">Previous</span><span class="t">API reference</span></a><a class="next" href="../security/index.html"><span class="k">Next</span><span class="t">Security</span></a></nav></main>
+<aside class="otp" aria-label="Page tools"><h2>On this page</h2><nav class="toc" aria-label="On this page"><ul><li><a href="#endpoints">Endpoints</a></li><li><a href="#namespaces-and-methods">Namespaces and methods</a></li><li class="sub"><a href="#served-by-hived-139-methods">Served by hived (139 methods)</a></li><li class="sub"><a href="#served-by-hivemind-66-methods">Served by Hivemind (66 methods)</a></li><li><a href="#from-release-1311">From release 1.31.1</a></li><li class="sub"><a href="#nfts">NFTs</a></li><li><a href="#routing">Routing</a></li><li><a href="#batches">Batches</a></li><li><a href="#limits">Limits</a></li><li><a href="#headers-compression-and-cors">Headers, compression and CORS</a></li><li><a href="#errors">Errors</a></li><li><a href="#field-renames">Field renames</a></li><li><a href="#what-is-not-served">What is not served</a></li><li><a href="#what-hivemind-reports-differently">What Hivemind reports differently</a></li><li><a href="#compared-with-hive">Compared with Hive</a></li><li><a href="#sources">Sources</a></li></ul></nav><div class="src"><a href="https://github.com/pixagram-blockchain/information/blob/main/12-api-reference/json-rpc.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#code"/></svg>View the Markdown</a><a href="https://github.com/pixagram-blockchain/information/edit/main/12-api-reference/json-rpc.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a></div></aside>
 </div>
 <footer class="footer">
   <div class="footer-in">
@@ -681,6 +813,7 @@ curl<span class="w"> </span>-s<span class="w"> </span>https://api.pixagram.com<s
           <li><a href="../../wiki/index.html">Wiki</a></li>
           <li><a href="../../explorer/">Explorer</a></li>
           <li><a href="../../witness.html">Witness setup</a></li>
+          <li><a href="../../bigmac.html">Big Mac prices</a></li>
           <li><a href="../../skill/SKILL.md" download="SKILL.md">SKILL.md</a></li>
         </ul>
       </div>

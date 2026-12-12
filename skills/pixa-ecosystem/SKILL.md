@@ -12,7 +12,7 @@ names and economic rules. Everything is open source under the GitHub organisatio
 
 State of the network when this skill was written (2026-12-11): mainnet since 2026-09-04, hardfork 30 active
 since 2026-10-07 (block 949330), nodes on release 1.30.1. **Hardfork 31 is scheduled for Monday
-2026-12-21 12:00 UTC with release 1.31.0** — see the `pixa-hf31` skill. Re-check versions before you act:
+2026-12-21 12:00 UTC with release 1.31.1** (1.31.0 has no Docker image) — see the `pixa-hf31` skill. Re-check versions before you act:
 they move.
 
 ## The repositories and how they relate
@@ -34,9 +34,9 @@ they move.
 
 | Repository | What it is | Language | Depends on | Upstream |
 |---|---|---|---|---|
-| [`pixacore`](https://github.com/pixagram-blockchain/pixacore) | The node: `hived` (consensus, state, chain APIs) and `cli_wallet`. Every rule of the chain lives here. Image `pixadock/pixagram:<version>`. | C++17, CMake | — | Hive `hived` 1.28.8 |
-| [`haf`](https://github.com/pixagram-blockchain/haf) | Hive Application Framework: a hived with the `sql_serializer` plugin that writes every block into PostgreSQL, plus the `hive_fork_manager` extension that lets apps consume blocks fork-safely. Image `pixadock/pixagram-haf:<version>`. | C++, SQL | `pixacore` as the `hive` submodule (`../pixacore.git`) | Hive HAF 1.28.8 |
-| [`pixamind`](https://github.com/pixagram-blockchain/pixamind) | The social indexer and social API: posts, votes, follows, communities, notifications, promoted posts, NFT market pages, an event outbox. Successor of `pixagram-blockchain/hivemind` and API-compatible with it. | Python + PL/pgSQL, optional Rust API server | a HAF database with `reputation_tracker` | Hivemind 1.28.8 |
+| [`pixacore`](https://github.com/pixagram-blockchain/pixacore) | The node: `hived` (consensus, state, chain APIs) and `cli_wallet`. Every rule of the chain lives here. Image `pixarex/pixacore:<version>` (`pixadock/pixagram` up to 1.30.1). | C++17, CMake | — | Hive `hived` 1.28.8 |
+| [`haf`](https://github.com/pixagram-blockchain/haf) | Hive Application Framework: a hived with the `sql_serializer` plugin that writes every block into PostgreSQL, plus the `hive_fork_manager` extension that lets apps consume blocks fork-safely. Image `pixarex/haf:<version>` (`pixadock/pixagram-haf` up to 1.30.1). | C++, SQL | `pixacore` as the `hive` submodule (`../pixacore.git`) | Hive HAF 1.28.8 |
+| [`pixamind`](https://github.com/pixagram-blockchain/pixamind) | The social indexer and social API: posts, votes, follows, communities, notifications, promoted posts, NFT market pages, an event outbox. Successor of `pixagram-blockchain/hivemind` and API-compatible with it. Image `pixarex/pixamind:<version>`. | Python + PL/pgSQL, optional Rust API server | a HAF database with `reputation_tracker` | Hivemind 1.28.8 |
 | [`pixaclient`](https://github.com/pixagram-blockchain/pixaclient) | The JavaScript/TypeScript client, published on npm as **`@pixagram/dpixa`**: JSON-RPC with failover, signing, keys, memos, NFT and Pixamind helpers. Successor of `pixagram-blockchain/dpixa`. | TypeScript | a public node | dhive |
 | [`bigmac-feed`](https://github.com/pixagram-blockchain/bigmac-feed) | The price feed every witness runs: values 1 PXS at one local Big Mac and publishes `1.000 PXS = N PIXA` every hour. Holds the Big Mac price files `latest.csv` and `delivery.csv`. Image `pixarex/bigmac-feed:<version>`. | Go | a node to broadcast through | — |
 | [`information`](https://github.com/pixagram-blockchain/information) | The documentation: 22 sections of Markdown, from concepts to protocol reference. Rendered as the wiki at [pixa.org/wiki](https://pixa.org/wiki/). | Markdown | — | — |
@@ -59,7 +59,7 @@ links to them. For hardfork 31 code use `pixacore`, `pixaclient` and `pixamind`.
 
 | You need | Read |
 |---|---|
-| Concepts, tokens, governance, guides, protocol and API reference | [pixa.org/wiki](https://pixa.org/wiki/) = the `information` repo. Every protocol number is on `21-reference/chain-parameters.md`. **Written for hardfork 30 / 1.30.1**: check HF31 topics against the sources below. |
+| Concepts, tokens, governance, guides, protocol and API reference | [pixa.org/wiki](https://pixa.org/wiki/) = the `information` repo. Every protocol number is on `21-reference/chain-parameters.md`. Updated for hardfork 31 on 2026-12-12: start at `07-governance/hardfork-31.md`. Pages measured on the 1.30 network say so and keep their measurements. |
 | What hardfork 31 changes, exactly | `pixacore/doc/hf31-nft-and-voting-bar.md`, `pixacore/doc/hf31-reward-curve.md`, `pixacore/libraries/protocol/hardfork.d/1_31.hf` |
 | One operation, field by field | `pixacore/doc/devs/operations/NN_<name>.md` (e.g. `00_vote.md`, `37_nft.md`) |
 | Earlier releases | `pixacore/doc/hf30-security-upgrade.md`, `pixacore/doc/upstream-1.28.8-merge.md` |

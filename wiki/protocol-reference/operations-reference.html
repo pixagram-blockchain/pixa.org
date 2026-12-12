@@ -29,6 +29,7 @@
       <a href="../../wiki/index.html" aria-current="page">Wiki</a>
       <a href="../../explorer/">Explorer</a>
       <a href="../../witness.html">Witness setup</a>
+      <a href="../../bigmac.html">Big Mac prices</a>
     </nav>
     <div class="appbar-actions">
       <button class="search-trigger" type="button" data-search-open aria-label="Search the wiki"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#search"/></svg><span>Search the wiki</span><kbd>/</kbd></button>
@@ -107,6 +108,7 @@
 <li><a class="nav-i" href="../governance/witnesses-and-dpos.html">Witnesses and DPoS</a></li>
 <li><a class="nav-i" href="../governance/decentralized-pixa-fund.html">Decentralized Pixa Fund</a></li>
 <li><a class="nav-i" href="../governance/protocol-upgrades.html">Protocol Upgrades</a></li>
+<li><a class="nav-i" href="../governance/hardfork-31.html">Hardfork 31</a></li>
 <li><a class="nav-i" href="../governance/decentralization-and-safeguards.html">Decentralization and Safeguards</a></li>
 <li><a class="nav-i" href="../governance/constitution.html">Constitution</a></li>
 </ul></details>
@@ -230,7 +232,7 @@
 </ul></details>
 </nav>
 <main class="doc" id="content"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Wiki</a><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#chevron_right"/></svg><a href="index.html">Protocol reference</a></nav><h1>Operations Reference</h1><div class="prose-doc"><div class="status"><span class="chip"><span class="px-live" aria-hidden="true"></span><span class="sr-only">Status: </span>Live</span><div class="status-text">
-<p>hived 1.30.0: 50 operations (ids 0 to 49) and 43 virtual operations (50 to 92), the same list as Hive's. Rules unchanged since 1.29.0 cite commit <code>48f75a2</code>; rules hardfork 30 changed cite tag <code>v1.30.0</code>. Live values were read on 2026-10-08.</p>
+<p>hived 1.30.0: 50 operations (ids 0 to 49) and 43 virtual operations (50 to 92), the same list as Hive's. Rules unchanged since 1.29.0 cite commit <code>48f75a2</code>; rules hardfork 30 changed cite tag <code>v1.30.0</code>. Live values were read on 2026-10-08. Release 1.31.1 turns operation 37 into <code>nft_operation</code> and adds the virtual operations 93 and 94; the chain accepts them from hardfork 31, dated 2026-12-21 12:00 UTC (<a href="#nfts">NFTs</a>). That section cites <code>pixacore</code> at tag <code>v1.31.1</code>.</p>
 </div></div>
 <p>Every change to the Pixa chain is one of 50 operations, signed by an account and carried in a transaction (<a href="transaction-lifecycle.html">Transaction Lifecycle</a>). Where PXS appears below, PXS promises no price: it is a unit the chain converts to PIXA at the witnesses' median feed, and nothing defends its value. This page lists them all: what each does, which key signs it, its fields and limits, what it changes, what it costs in Resource Credits, and where Pixa differs from Hive. It ends with the 43 virtual operations the chain writes itself. Constants are quoted from <a href="../reference/chain-parameters.html">Chain Parameters</a>, which wins if they disagree.</p>
 <h2 id="how-to-read-this-page">How to read this page<a class="anchor" href="#how-to-read-this-page" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
@@ -244,7 +246,7 @@
 <li><code>custom</code>, <code>custom_json</code> and <code>custom_binary</code> payloads may be 65,536 bytes, eight times Hive's 8,192 (<a href="https://github.com/pixagram-blockchain/pixagram/blob/746118eb3b87dcca768b72fa262ad2aa63e1f177/libraries/protocol/include/hive/protocol/config.hpp#L484"><code>config.hpp:484</code></a>).</li>
 </ul>
 </li>
-<li>Hive's names are kept everywhere: in operation and field names (<code>hbd_amount</code> for a PXS amount, <code>reward_hive</code> for PIXA), in error texts and in <code>get_config</code>. The public nodes' gateway renames some fields on the way in and out (<a href="../developers/differences-from-hive.html#field-renames">Differences from Hive</a>).</li>
+<li>Hive's names are kept everywhere on a 1.30 node: in operation and field names (<code>hbd_amount</code> for a PXS amount, <code>reward_hive</code> for PIXA), in error texts and in <code>get_config</code>. From release 1.31 the node writes 16 of those fields under Pixa's names (<code>pxs_amount</code>, <code>reward_pixa</code>) and still reads Hive's (<a href="../developers/differences-from-hive.html#from-release-131">Differences from Hive</a>); this page keeps the names of 1.30. The public nodes' gateway renames some fields on the way in and out (<a href="../developers/differences-from-hive.html#field-renames">Differences from Hive</a>).</li>
 </ul>
 <h2 id="the-50-operations">The 50 operations<a class="anchor" href="#the-50-operations" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
 <div class="table-wrap"><table>
@@ -522,7 +524,7 @@
 <td><code>reset_account</code></td>
 <td>—</td>
 <td>Placeholder; always invalid</td>
-<td>same</td>
+<td>From release 1.31 the number belongs to <strong><code>nft_operation</code></strong> (active), accepted from hardfork 31 (<a href="#nfts">NFTs</a>)</td>
 </tr>
 <tr>
 <td>38</td>
@@ -810,7 +812,7 @@
 <td><code>delegate_vesting_shares</code> (40)</td>
 <td><code>delegator</code>, <code>delegatee</code>, <code>vesting_shares</code></td>
 <td>Not to oneself. At least the account creation fee ÷ 3 in VESTS, about 6.67 Pixa Power at the live fee; a change of at least the fee ÷ 30; only stake not already delegated, not powering down and covered by the delegator's current voting and downvoting mana (<a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator_transfer.cpp#L750-L930"><code>ev_tr:750-930</code></a>). 0 removes the delegation.</td>
-<td>The delegatee's effective stake rises at once; removed or reduced stake returns to the delegator after 5 days with <code>return_vesting_delegation</code> (<a href="../tokens-and-economy/pixa-power.html#delegation">Delegation</a>).</td>
+<td>The delegatee's effective stake rises at once; removed or reduced stake returns to the delegator after 5 days, 7 from hardfork 31, with <code>return_vesting_delegation</code> (<a href="../tokens-and-economy/pixa-power.html#delegation">Delegation</a>).</td>
 <td>H, E, S</td>
 </tr>
 </tbody>
@@ -1034,6 +1036,70 @@
 </tr>
 </tbody>
 </table></div>
+<h2 id="nfts">NFTs<a class="anchor" href="#nfts" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
+<blockquote>
+<p>In release 1.31.1; accepted by the chain from hardfork 31, dated 2026-12-21 12:00 UTC. Before it, the node refuses the operation.</p>
+</blockquote>
+<p>One operation, <code>nft_operation</code> (37), carries every NFT action. It is signed with the <strong>active</strong> key of <code>account</code>, the actor, and holds exactly one action, written <code>{&quot;type&quot;: …, &quot;value&quot;: {…}}</code>. An NFT is a root post minted by its author; it is named <code>author</code> and <code>permlink</code>, and its copies are numbered from 1. Copy 0 stands for the reserve: the copies that never left the author and have no offer of their own (<a href="../marketplace/nfts-and-marketplace.html#from-hardfork-31">NFTs and Marketplace</a>).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Fields</th>
+<th>Rules and limits</th>
+<th>Effects</th>
+<th>Resources</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>nft_mint</code></td>
+<td><code>permlink</code>, <code>editions</code>, <code>royalty</code> (basis points), <code>license</code>, <code>fee</code> in PXS, <code>extensions</code></td>
+<td>The actor is the author of a root post that was not minted before. 1 to 10,000 copies; a royalty of at most 2500; a licence text in UTF-8 of at most 73,728 bytes; a fee of exactly 1.000 PXS per copy, held in liquid PXS.</td>
+<td>Moves the fee to <code>null</code>, where it is burned at the end of the block. Records the NFT with the SHA-256 and the length of the licence. Every copy is the author's. The post can no longer be edited or deleted.</td>
+<td>H, E, S</td>
+</tr>
+<tr>
+<td><code>nft_list</code></td>
+<td><code>author</code>, <code>permlink</code>, <code>edition</code>, <code>price</code> in PXS, <code>expiration</code> (optional), <code>extensions</code></td>
+<td>The actor owns the copy. A positive price in PXS; an expiration in the future, or none. Copy 0: only the author, with at least one copy in the reserve.</td>
+<td>Sets or replaces the offer. The first offer of a copy takes it out of the reserve. Copy 0 offers the whole reserve at one price.</td>
+<td>H, E; S when the copy gets its own record</td>
+</tr>
+<tr>
+<td><code>nft_unlist</code></td>
+<td><code>author</code>, <code>permlink</code>, <code>edition</code>, <code>extensions</code></td>
+<td>The actor owns the copy. Copy 0: only the author, with a reserve offer standing.</td>
+<td>Withdraws the offer. A copy that never left its author returns to the reserve.</td>
+<td>H, E</td>
+</tr>
+<tr>
+<td><code>nft_buy</code></td>
+<td><code>author</code>, <code>permlink</code>, <code>edition</code>, <code>price</code> in PXS, <code>extensions</code></td>
+<td>The copy is offered and the offer has not expired. <code>price</code> equals the asking price. The actor is not the owner and holds the price in liquid PXS.</td>
+<td>Moves the price from the buyer: <code>price × royalty ÷ 10000</code>, rounded down to 0.001 PXS, to the author unless the author is the seller, the rest to the seller. The buyer owns the copy and its offer ends. Copy 0: the buyer receives the lowest-numbered copy of the reserve and the author the whole price. Writes <code>nft_sold</code> and, when a royalty is paid, <code>nft_royalty</code>.</td>
+<td>H, E, M; S for a purchase from the reserve</td>
+</tr>
+<tr>
+<td><code>nft_transfer</code></td>
+<td><code>author</code>, <code>permlink</code>, <code>edition</code>, <code>to</code>, <code>extensions</code></td>
+<td>The actor owns the copy. <code>to</code> exists and is neither the treasury nor a restricted account; it can be <code>null</code>. Copy 0 cannot be given.</td>
+<td>Gives the copy, without payment and without royalty, and ends its offer. A copy given to <code>null</code> is burned: it keeps its number and nobody can sign for it.</td>
+<td>H, E, S</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>An offer with no end date</strong> holds the latest time an operation can carry, 2106-02-07 06:28:15 UTC. The node's JSON writes a time after 2038-01-19 03:14:07 as the time 2³² seconds earlier, so it reads <code>1969-12-31T23:59:59</code>; a time after 2038 that is not &quot;never&quot; is refused.</li>
+<li><strong>The chain holds no funds</strong> for an NFT at any time, and no NFT record is ever removed.</li>
+<li><strong>The limits can be read live</strong> with <code>database_api.get_nft_params</code>. <code>find_nfts</code>, <code>list_nfts</code> and <code>list_nft_editions</code> of the same API read NFTs and copies from the node (<a href="../api-reference/json-rpc.html#nfts">JSON-RPC Surface</a>).</li>
+</ul>
+<pre class="hl has-copy"><span class="lang">JSON</span><code><span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"nft_operation"</span><span class="p">,</span><span class="w"> </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"account"</span><span class="p">:</span><span class="w"> </span><span class="s2">"alice"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"action"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"nft_mint"</span><span class="p">,</span><span class="w"> </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"permlink"</span><span class="p">:</span><span class="w"> </span><span class="s2">"my-artwork"</span><span class="p">,</span><span class="w"> </span><span class="nt">"editions"</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="nt">"royalty"</span><span class="p">:</span><span class="w"> </span><span class="mi">1000</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"license"</span><span class="p">:</span><span class="w"> </span><span class="s2">"All rights reserved."</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"fee"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"amount"</span><span class="p">:</span><span class="w"> </span><span class="s2">"5000"</span><span class="p">,</span><span class="w"> </span><span class="nt">"precision"</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="nt">"nai"</span><span class="p">:</span><span class="w"> </span><span class="s2">"@@000000013"</span><span class="p">},</span><span class="w"> </span><span class="nt">"extensions"</span><span class="p">:</span><span class="w"> </span><span class="p">[]}},</span>
+<span class="w">  </span><span class="nt">"extensions"</span><span class="p">:</span><span class="w"> </span><span class="p">[]}}</span></code></pre>
+<p>Sources: the operation, <a href="https://github.com/pixagram-blockchain/pixacore/blob/75e1cf0221289ecafad04ded7d7d94322ac9c780/libraries/protocol/include/hive/protocol/nft_operations.hpp"><code>nft_operations.hpp</code></a>; its number, <a href="https://github.com/pixagram-blockchain/pixacore/blob/75e1cf0221289ecafad04ded7d7d94322ac9c780/libraries/protocol/include/hive/protocol/operations.hpp#L64"><code>operations.hpp:64</code></a>, and the virtual operations, <a href="https://github.com/pixagram-blockchain/pixacore/blob/75e1cf0221289ecafad04ded7d7d94322ac9c780/libraries/protocol/include/hive/protocol/operations.hpp#L125-L126"><code>operations.hpp:125-126</code></a> and <a href="https://github.com/pixagram-blockchain/pixacore/blob/75e1cf0221289ecafad04ded7d7d94322ac9c780/libraries/protocol/include/hive/protocol/hive_virtual_operations.hpp#L830-L870"><code>hive_virtual_operations.hpp:830-870</code></a>; what the chain accepts, <a href="https://github.com/pixagram-blockchain/pixacore/blob/75e1cf0221289ecafad04ded7d7d94322ac9c780/libraries/chain/database_nft.cpp"><code>database_nft.cpp</code></a>; the limits, <a href="https://github.com/pixagram-blockchain/pixacore/blob/75e1cf0221289ecafad04ded7d7d94322ac9c780/libraries/protocol/include/hive/protocol/config.hpp#L340-L349"><code>config.hpp:340-349</code></a>; the Resource Credit meters, <a href="https://github.com/pixagram-blockchain/pixacore/blob/75e1cf0221289ecafad04ded7d7d94322ac9c780/libraries/chain/rc/resource_count.cpp#L575-L620"><code>resource_count.cpp:575-620</code></a>; the node's own reference, <a href="https://github.com/pixagram-blockchain/pixacore/blob/75e1cf0221289ecafad04ded7d7d94322ac9c780/doc/devs/operations/37_nft.md"><code>doc/devs/operations/37_nft.md</code></a>.</p>
 <h2 id="disabled-or-unusable">Disabled or unusable<a class="anchor" href="#disabled-or-unusable" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
 <div class="table-wrap"><table>
 <thead>
@@ -1061,7 +1127,7 @@
 </tr>
 <tr>
 <td><code>reset_account</code> (37), <code>set_reset_account</code> (38)</td>
-<td>Placeholders whose <code>validate()</code> always fails</td>
+<td>Placeholders whose <code>validate()</code> always fails. No block ever held one; from release 1.31 number 37 is <code>nft_operation</code></td>
 <td><a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/protocol/hive_operations.cpp#L769-L777"><code>ops.cpp:769-777</code></a></td>
 </tr>
 <tr>
@@ -1145,7 +1211,7 @@
 <tr>
 <td>62</td>
 <td><code>return_vesting_delegation</code></td>
-<td>Removed delegated stake returns to the delegator after 5 days</td>
+<td>Removed delegated stake returns to the delegator after 5 days, 7 from hardfork 31</td>
 </tr>
 <tr>
 <td>63</td>
@@ -1297,6 +1363,16 @@
 <td><code>declined_voting_rights</code></td>
 <td>A decline takes effect</td>
 </tr>
+<tr>
+<td>93</td>
+<td><code>nft_sold</code></td>
+<td>From hardfork 31: a copy of an NFT is bought. Fields: <code>seller</code>, <code>buyer</code>, <code>author</code>, <code>permlink</code>, <code>edition</code>, <code>price</code>, <code>royalty</code></td>
+</tr>
+<tr>
+<td>94</td>
+<td><code>nft_royalty</code></td>
+<td>From hardfork 31: a purchase pays a royalty to the author. Fields: <code>creator</code>, <code>seller</code>, <code>buyer</code>, <code>permlink</code>, <code>edition</code>, <code>royalty</code></td>
+</tr>
 </tbody>
 </table></div>
 <h2 id="compared-with-hive">Compared with Hive<a class="anchor" href="#compared-with-hive" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
@@ -1312,7 +1388,7 @@
 <tr>
 <td>Operation list</td>
 <td>50 operations, 43 virtual</td>
-<td>identical</td>
+<td>identical up to 1.30.1; from release 1.31, number 37 is <code>nft_operation</code> and there are 45 virtual operations</td>
 </tr>
 <tr>
 <td>Custom payloads</td>
@@ -1353,8 +1429,8 @@
 <li><strong>Live chain</strong>, 2026-10-08: <code>condenser_api.get_chain_properties</code> (fee 20.000 PIXA), <code>condenser_api.get_dynamic_global_properties</code>, <code>market_history_api.get_recent_trades</code>, and the <code>effective_comment_vote</code> of a 50-VESTS account's vote after HF30 (950,000 rshares).</li>
 <li><a href="https://developers.hive.io/">Hive developer portal</a>: &quot;Broadcast Ops&quot; and &quot;Virtual Ops&quot;.</li>
 </ul>
-</div><footer class="doc-foot"><a class="btn text small" href="https://github.com/pixagram-blockchain/information/edit/main/11-protocol-reference/operations-reference.md"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a><span>Built from <a href="https://github.com/pixagram-blockchain/information/tree/e4afea2fb0d7e678c94eb2ae5c06ce65647046d3">information@e4afea2</a>, 2026-11-03. Text under the <a href="https://github.com/pixagram-blockchain/information/blob/main/LICENSE">MIT License</a>; the Pixagram name and logo are not covered by it.</span></footer><nav class="pager" aria-label="Previous and next page"><a class="prev" href="index.html"><span class="k">Previous</span><span class="t">Protocol reference</span></a><a class="next" href="transaction-lifecycle.html"><span class="k">Next</span><span class="t">Transaction Lifecycle</span></a></nav></main>
-<aside class="otp" aria-label="Page tools"><h2>On this page</h2><nav class="toc" aria-label="On this page"><ul><li><a href="#how-to-read-this-page">How to read this page</a></li><li><a href="#the-50-operations">The 50 operations</a></li><li><a href="#content-and-voting">Content and voting</a></li><li><a href="#custom-data">Custom data</a></li><li><a href="#transfers-savings-and-escrow">Transfers, savings and escrow</a></li><li><a href="#staking">Staking</a></li><li><a href="#pxs-and-the-internal-market">PXS and the internal market</a></li><li><a href="#accounts-and-keys">Accounts and keys</a></li><li><a href="#witnesses-and-feeds">Witnesses and feeds</a></li><li><a href="#the-decentralized-pixa-fund">The Decentralized Pixa Fund</a></li><li><a href="#disabled-or-unusable">Disabled or unusable</a></li><li><a href="#virtual-operations">Virtual operations</a></li><li><a href="#compared-with-hive">Compared with Hive</a></li><li><a href="#sources">Sources</a></li></ul></nav><div class="src"><a href="https://github.com/pixagram-blockchain/information/blob/main/11-protocol-reference/operations-reference.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#code"/></svg>View the Markdown</a><a href="https://github.com/pixagram-blockchain/information/edit/main/11-protocol-reference/operations-reference.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a></div></aside>
+</div><footer class="doc-foot"><a class="btn text small" href="https://github.com/pixagram-blockchain/information/edit/main/11-protocol-reference/operations-reference.md"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a><span>Built from <a href="https://github.com/pixagram-blockchain/information/tree/4b624e10ea062886a279b8e95e3e2fc504504830">information@4b624e1</a>, 2026-12-12. Text under the <a href="https://github.com/pixagram-blockchain/information/blob/main/LICENSE">MIT License</a>; the Pixagram name and logo are not covered by it.</span></footer><nav class="pager" aria-label="Previous and next page"><a class="prev" href="index.html"><span class="k">Previous</span><span class="t">Protocol reference</span></a><a class="next" href="transaction-lifecycle.html"><span class="k">Next</span><span class="t">Transaction Lifecycle</span></a></nav></main>
+<aside class="otp" aria-label="Page tools"><h2>On this page</h2><nav class="toc" aria-label="On this page"><ul><li><a href="#how-to-read-this-page">How to read this page</a></li><li><a href="#the-50-operations">The 50 operations</a></li><li><a href="#content-and-voting">Content and voting</a></li><li><a href="#custom-data">Custom data</a></li><li><a href="#transfers-savings-and-escrow">Transfers, savings and escrow</a></li><li><a href="#staking">Staking</a></li><li><a href="#pxs-and-the-internal-market">PXS and the internal market</a></li><li><a href="#accounts-and-keys">Accounts and keys</a></li><li><a href="#witnesses-and-feeds">Witnesses and feeds</a></li><li><a href="#the-decentralized-pixa-fund">The Decentralized Pixa Fund</a></li><li><a href="#nfts">NFTs</a></li><li><a href="#disabled-or-unusable">Disabled or unusable</a></li><li><a href="#virtual-operations">Virtual operations</a></li><li><a href="#compared-with-hive">Compared with Hive</a></li><li><a href="#sources">Sources</a></li></ul></nav><div class="src"><a href="https://github.com/pixagram-blockchain/information/blob/main/11-protocol-reference/operations-reference.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#code"/></svg>View the Markdown</a><a href="https://github.com/pixagram-blockchain/information/edit/main/11-protocol-reference/operations-reference.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a></div></aside>
 </div>
 <footer class="footer">
   <div class="footer-in">
@@ -1371,6 +1447,7 @@
           <li><a href="../../wiki/index.html">Wiki</a></li>
           <li><a href="../../explorer/">Explorer</a></li>
           <li><a href="../../witness.html">Witness setup</a></li>
+          <li><a href="../../bigmac.html">Big Mac prices</a></li>
           <li><a href="../../skill/SKILL.md" download="SKILL.md">SKILL.md</a></li>
         </ul>
       </div>

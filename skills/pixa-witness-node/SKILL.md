@@ -1,6 +1,6 @@
 ---
 name: pixa-witness-node
-description: Use when setting up, registering, operating, monitoring or upgrading a Pixa witness (block producer) and its bigmac-feed price feed, including the move to release 1.31.0 before hardfork 31 on 2026-12-21 12:00 UTC.
+description: Use when setting up, registering, operating, monitoring or upgrading a Pixa witness (block producer) and its bigmac-feed price feed, including the move to release 1.31.1 before hardfork 31 on 2026-12-21 12:00 UTC.
 ---
 
 # Running a Pixa witness
@@ -33,10 +33,10 @@ Owner key never goes on a server. `chmod 600` both files; never commit them.
 
 ```bash
 # 1. signing key, offline
-docker run --rm -it --entrypoint /home/hived/bin/cli_wallet pixadock/pixagram:<version> -o
+docker run --rm -it --entrypoint /home/hived/bin/cli_wallet pixarex/pixacore:<version> -o
 #    new >>> suggest_brain_key        → keep brain_priv_key, wif_priv_key, pub_key (PIX…)
 
-# 2. the stack: pixagram (hived, 4 plugins) + bigmac-feed
+# 2. the stack: pixacore (hived, 4 plugins) + bigmac-feed; the data directory is still pixagram/
 git clone https://github.com/pixagram-blockchain/witness.git && cd witness
 nano pixagram/config.ini      # uncomment and fill: witness = "your-account" / private-key = 5…
 chmod 600 pixagram/config.ini && git update-index --skip-worktree pixagram/config.ini
@@ -44,7 +44,7 @@ nano .env                     # WITNESS_ACCOUNT=your-account / WITNESS_WIF=<acti
 chmod 600 .env
 
 # 3. node first; wait for "entering live mode", then one "Got … transactions on block …" every 3 s
-docker compose up -d pixagram && docker compose logs -f pixagram
+docker compose up -d pixacore && docker compose logs -f pixacore
 ```
 
 The shipped `config.ini` loads `witness database_api condenser_api network_broadcast_api`, seeds from
@@ -120,7 +120,8 @@ your own node over the compose network; the key never leaves the machine.
 | Feed age | the [witness status page](https://pixagram.com/witness-status/) |
 | Automated | cron: `npx github:pixagram-blockchain/witness-status#<pinned commit> --check` (exit 0 ok, 1 warn, 2 critical, 3 fetch failed), from a machine without keys |
 
-- Restart right after your own block: `docker compose restart pixagram`.
+- Restart right after your own block: `docker compose restart pixacore`. (Up to 1.30.1 the service was
+  `pixagram` and the image `pixadock/pixagram`; a node that has not upgraded still has those names.)
 - Long maintenance: a **standby node with its own signing key**; switch by re-running `witness_update` with
   its public key. Never run two nodes signing with the same key.
 - Back up `config.ini`, `.env` and the brain key. The chain can be re-downloaded; keys cannot.
@@ -132,27 +133,37 @@ so a version change is a pull plus a one-off forced replay:
 
 ```bash
 git pull                                  # new image tag in docker-compose.yml
-docker compose pull pixagram
-docker compose stop pixagram
-HIVED_EXTRA_ARGS="--force-replay --exit-before-sync" docker compose run --rm --no-deps pixagram
-docker compose up -d pixagram
+docker compose pull pixacore              # the old node keeps producing while the image downloads
+docker compose down --remove-orphans      # stops the node (also under an earlier service name) and the feed
+HIVED_EXTRA_ARGS="--force-replay --exit-before-sync" docker compose run --rm --no-deps pixacore
+docker compose up -d                      # the node and the feed
 ```
+
+If the pull fails, stop: the old node is still producing and nothing has changed.
 
 ### Hardfork 31: before 2026-12-21 12:00 UTC
 
-1. Move to **1.31.0** before the deadline. Running it is your vote (`hardfork_version_vote` 1.31.0); the fork
+1. Move to **1.31.1** before the deadline (1.31.0 has no Docker image; 1.31.1 is the same node with the build
+   fixed). Running it is your vote (`hardfork_version_vote` 1.31.0, named by its first two numbers); the fork
    applies at the first block at or after that time once the scheduled witnesses' quorum
-   (`ceil(scheduled × 17/21)`) runs it. After activation, blocks from older versions are rejected: a witness
+   (`ceil(scheduled × 17/21)`, 17 of 21) runs it. After activation, blocks from older versions are rejected: a witness
    left on 1.30.x goes dark.
-2. 1.31.0 changes the state layout (new global property, NFT indexes, the reward-fund vote histogram): the
-   forced replay above is mandatory, or load a snapshot made by 1.31.0.
-3. **As of 2026-12-11 the `witness` repo still pins `pixadock/pixagram:1.30.1` and no `1.31.0` image is on
-   Docker Hub.** Do not invent a tag: wait for the repo commit that pins it, or build from `pixacore`
-   (`git clone --recursive https://github.com/pixagram-blockchain/pixacore && docker build --target=instance -t pixagram:1.31.0 .`)
-   and set the image in your override file.
-4. Verify after the replay: `condenser_api.get_version` → `blockchain_version` 1.31.0; your
-   `running_version` on chain becomes 1.31.0 after your next block.
-5. After the fork: `get_hardfork_properties.current_hardfork_version` = `1.31.0`, log `HARDFORK 31`.
+2. 1.31 changes the state layout (new global property, NFT indexes, the reward-fund vote histogram): the
+   forced replay above is mandatory, or load a snapshot made by 1.31. It takes about a minute on two cores;
+   in the repository's check a 1.30.1 node followed the head again as 1.31.1 34 seconds after the upgrade began.
+3. **Since 2026-12-12 the `witness` repo pins `pixarex/pixacore:1.31.1`** (commit `c709729`), and the service
+   is renamed `pixagram` → `pixacore` (container `witness_pixacore_container`). That is why the upgrade uses
+   `docker compose down --remove-orphans`: after `git pull` the old service is no longer in the file, and
+   without `--remove-orphans` the old container keeps running and holds port 2001. `config.ini`, `.env` and
+   the block log stay in `pixagram/`.
+4. **Check `docker-compose.override.yml` and scripts first.** `git pull` does not touch them. A feed override
+   with `--rpc=http://pixagram:7777` must say `--rpc=http://pixacore:7777`, or the feed stops reaching the
+   node; a section headed `pixagram:` must be headed `pixacore:`, or Compose stops with `service "pixagram"
+   has neither an image nor a build context specified`.
+5. Verify after the replay: `condenser_api.get_version` → `blockchain_version` 1.31.1; after your next block
+   `get_witness_by_account` shows `running_version` 1.31.1, `hardfork_version_vote` 1.31.0,
+   `hardfork_time_vote` 2026-12-21T12:00:00.
+6. After the fork: `get_hardfork_properties.current_hardfork_version` = `1.31.0`, log `HARDFORK 31`.
    Nothing changes for the feed: `feed_publish` and `witness_set_properties` are untouched by HF31.
 
 ## Troubleshooting

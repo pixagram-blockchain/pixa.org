@@ -32,7 +32,7 @@ Read `pixa-ecosystem` first for the repository map. This skill explains the runn
 | **Price feed** | `bigmac-feed` | its output is | Publishes `feed_publish` hourly; the chain's median feed prices PXS↔PIXA conversions and payouts. |
 | **HAF** | `haf` | no | A second hived that pushes each block, transaction and operation into PostgreSQL and rewinds app tables on micro-forks. |
 | **Pixamind** | `pixamind` | no | Reads HAF, builds social tables, answers `bridge.*`, `follow_api.*`, `tags_api.*`, Hivemind's `condenser_api` social methods, and `pixamind_*` namespaces. Runs on irreversible blocks only. |
-| **Gateway (Jussi)** | `pixagram-node` (`jussi/nginx.conf`) | no | Sends `bridge`, `follow_api`, `tags_api` and the social `condenser_api` calls to Hivemind/Pixamind, everything else to hived. Up to 1.30.1 it also renames Hive field names to Pixa's (see below). |
+| **Gateway (Jussi)** | `pixagram-node` (`jussi/nginx.conf`) | no | Sends `bridge`, `follow_api`, `tags_api`, the social `condenser_api` calls and, from 1.31.1, the `pixamind_*` namespaces to the indexer (Pixamind; Hivemind up to 1.30.1), everything else to hived. It renames Hive field names to Pixa's (see below); from 1.31 the node writes Pixa's names itself and the tables stay so that clients see the same names. |
 | **Clients** | `pixaclient`, any HTTP client | no | Build and sign transactions locally; keys never leave the client. |
 
 Everything not marked consensus can be rebuilt from the block log. An app that reads blocks directly needs

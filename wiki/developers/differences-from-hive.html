@@ -29,6 +29,7 @@
       <a href="../../wiki/index.html" aria-current="page">Wiki</a>
       <a href="../../explorer/">Explorer</a>
       <a href="../../witness.html">Witness setup</a>
+      <a href="../../bigmac.html">Big Mac prices</a>
     </nav>
     <div class="appbar-actions">
       <button class="search-trigger" type="button" data-search-open aria-label="Search the wiki"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#search"/></svg><span>Search the wiki</span><kbd>/</kbd></button>
@@ -107,6 +108,7 @@
 <li><a class="nav-i" href="../governance/witnesses-and-dpos.html">Witnesses and DPoS</a></li>
 <li><a class="nav-i" href="../governance/decentralized-pixa-fund.html">Decentralized Pixa Fund</a></li>
 <li><a class="nav-i" href="../governance/protocol-upgrades.html">Protocol Upgrades</a></li>
+<li><a class="nav-i" href="../governance/hardfork-31.html">Hardfork 31</a></li>
 <li><a class="nav-i" href="../governance/decentralization-and-safeguards.html">Decentralization and Safeguards</a></li>
 <li><a class="nav-i" href="../governance/constitution.html">Constitution</a></li>
 </ul></details>
@@ -230,7 +232,7 @@
 </ul></details>
 </nav>
 <main class="doc" id="content"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Wiki</a><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#chevron_right"/></svg><a href="index.html">Developers</a></nav><h1>Differences from Hive</h1><div class="prose-doc"><div class="status"><span class="chip"><span class="px-live" aria-hidden="true"></span><span class="sr-only">Status: </span>Live</span><div class="status-text">
-<p>Compared with hived 1.28.7, the release Pixa forks. Checked against the Pixa code at tag <code>v1.30.0</code>, the gateway at commit <code>4a271e8</code> and the public nodes on 2026-10-05 and 2026-10-08.</p>
+<p>Compared with hived 1.28.7, the release Pixa forks. Checked against the Pixa code at tag <code>v1.30.0</code>, the gateway at commit <code>4a271e8</code> and the public nodes on 2026-10-05 and 2026-10-08. Release 1.31.1, which nodes move to before hardfork 31 (2026-12-21), changes the node's field names and replaces Hivemind with Pixamind; those points were checked against <code>pixacore</code> at tag <code>v1.31.1</code> and the gateway at commit <code>669f60a</code> on 2026-12-12, when the public nodes still ran 1.30.1.</p>
 </div></div>
 <p>Pixa runs Hive's code and speaks Hive's JSON-RPC, so Hive's documentation applies here with PIXA for HIVE and PXS for HBD. This page lists everything else that changes how you write code: the chain's identity, what the public API does to requests and responses, what Hivemind reports, and the protocol rules that differ. Every protocol value is on <a href="../reference/chain-parameters.html">Chain Parameters</a>; this page says what the values mean for a program.</p>
 <h2 id="summary">Summary<a class="anchor" href="#summary" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
@@ -250,13 +252,18 @@
 </tr>
 <tr>
 <td>Public API</td>
-<td>A gateway renames 28 field names in responses and 19 in requests, and routes social calls to Hivemind</td>
+<td>A gateway renames 28 field names in responses and 19 in requests, and routes social calls to the indexer: Hivemind, and Pixamind from release 1.31.1</td>
 <td><a href="#the-public-api">The public API</a></td>
 </tr>
 <tr>
 <td>Your own node</td>
-<td>Hive's field names; Pixa's are ignored without an error</td>
+<td>Up to 1.30.1, Hive's field names, and Pixa's ignored without an error; from 1.31, Pixa's names, and Hive's still read</td>
 <td><a href="#talking-to-hived-directly">Talking to hived directly</a></td>
+</tr>
+<tr>
+<td>Release 1.31 and hardfork 31</td>
+<td>16 operation fields renamed, NFTs, the cost of a vote, the author reward curve</td>
+<td><a href="#from-release-131">From release 1.31</a></td>
 </tr>
 <tr>
 <td>Hivemind</td>
@@ -327,7 +334,7 @@
 <li><strong>Never hard-code Hive's VESTS ratio.</strong> On Pixa one VESTS is worth about one PIXA, against about 1,608 VESTS per HIVE on Hive, and the ratio stays flat because no issuance goes to stakers. Compute it from <code>total_vesting_fund_pixa ÷ total_vesting_shares</code> (<a href="../reference/chain-parameters.html#pixa-power-staking">Pixa Power</a>).</li>
 </ul>
 <h2 id="the-public-api">The public API<a class="anchor" href="#the-public-api" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
-<p>All six public nodes run the same gateway: Caddy, then an OpenResty configuration named Jussi, in front of hived and Hivemind (<a href="chain-architecture.html">Chain Architecture</a>).</p>
+<p>All six public nodes run the same gateway: Caddy, then an OpenResty configuration named Jussi, in front of hived and the indexer (<a href="chain-architecture.html">Chain Architecture</a>). The indexer is Hivemind on a 1.30.1 node and Pixamind from release 1.31.1; where this section says Hivemind, a 1.31.1 node answers from Pixamind with the same methods.</p>
 <h3 id="routing">Routing<a class="anchor" href="#routing" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h3>
 <div class="table-wrap"><table>
 <thead>
@@ -344,6 +351,10 @@
 <tr>
 <td>23 <code>condenser_api</code> calls: <code>get_followers</code>, <code>get_following</code>, <code>get_follow_count</code>, <code>get_content</code>, <code>get_content_replies</code>, <code>get_discussions_by_trending</code>, <code>…_by_hot</code>, <code>…_by_created</code>, <code>…_by_promoted</code>, <code>…_by_blog</code>, <code>…_by_feed</code>, <code>…_by_comments</code>, <code>…_by_author_before_date</code>, <code>get_replies_by_last_update</code>, <code>get_blog</code>, <code>get_blog_entries</code>, <code>get_active_votes</code>, <code>get_reblogged_by</code>, <code>get_account_votes</code>, <code>get_trending_tags</code>, <code>get_post_discussions_by_payout</code>, <code>get_comment_discussions_by_payout</code>, <code>get_account_reputations</code></td>
 <td>Hivemind; of these, <code>get_discussions_by_promoted</code> and <code>get_account_votes</code> fail, because Hivemind has no promoted sort and no longer supports account votes (<a href="../api-reference/json-rpc.html#what-is-not-served">JSON-RPC Surface</a>)</td>
+</tr>
+<tr>
+<td>From release 1.31.1: <code>pixamind_api.*</code>, <code>pixamind_content.*</code>, <code>pixamind_graph.*</code>, <code>pixamind_feed.*</code>, <code>pixamind_nft.*</code>, and <code>database_api.find_comments</code>, <code>find_votes</code> and <code>list_votes</code></td>
+<td>Pixamind. A 1.30.1 node answers the first five with <code>Could not find API</code></td>
 </tr>
 <tr>
 <td>Everything else: 139 methods in <code>account_by_key_api</code>, <code>account_history_api</code>, <code>block_api</code>, <code>condenser_api</code>, <code>database_api</code>, <code>jsonrpc</code>, <code>market_history_api</code>, <code>network_broadcast_api</code>, <code>rc_api</code> and <code>reputation_api</code></td>
@@ -435,7 +446,7 @@
 </tr>
 </tbody>
 </table></div>
-<p><strong>Every other name stays Hive's.</strong> For example, <code>author_reward</code> operations keep <code>hbd_payout</code> and <code>hive_payout</code>, <code>collateralized_convert_immediate_conversion</code> keeps <code>hbd_out</code>, the treasury's funding operation is still called <code>dhf_funding</code>, and <code>database_api.get_config</code> still prints <code>HIVE_</code> constants. Operation and API names are all Hive's.</p>
+<p><strong>Every other name stays Hive's on a 1.30.1 node.</strong> For example, <code>author_reward</code> operations keep <code>hbd_payout</code> and <code>hive_payout</code>, and <code>collateralized_convert_immediate_conversion</code> keeps <code>hbd_out</code>. From release 1.31 the node itself writes those under Pixa's names (<a href="#from-release-131">below</a>), so a program has to read both. On every release the treasury's funding operation is called <code>dhf_funding</code>, <code>database_api.get_config</code> prints <code>HIVE_</code> constants, and operation and API names are Hive's.</p>
 <p><strong>Amounts inside responses.</strong> hived itself writes PIXA and PXS. The gateway also rewrites any amount followed by <code>TESTS</code>, <code>TBD</code> or <code>HBD</code>, such as <code>&quot;1.000 HBD&quot;</code>, to PIXA or PXS wherever it appears in a response, text included.</p>
 <h3 id="batches-ids-and-limits">Batches, ids and limits<a class="anchor" href="#batches-ids-and-limits" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h3>
 <div class="table-wrap"><table>
@@ -483,9 +494,15 @@
 <li><strong>Reading.</strong> Text in responses that contains a Hive name from the table, or an amount followed by <code>TESTS</code>, <code>TBD</code> or <code>HBD</code>, is shown renamed. A program that re-serializes a transaction from a response to check its signature can fail for the same reason.</li>
 </ul>
 <h3 id="talking-to-hived-directly">Talking to hived directly<a class="anchor" href="#talking-to-hived-directly" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h3>
-<p>Your own node, including a witness node, has no gateway. hived reads and writes Hive's field names only, and it ignores a name it does not know <strong>without an error</strong>. Sent to hived directly, <code>&quot;percent_pxs&quot;: 5000</code> in a <code>comment_options</code> operation was read as the default 10000.</p>
-<p>dpixa writes Pixa's names in five operations: <code>claim_reward_balance</code>, <code>comment_options</code>, <code>escrow_transfer</code>, <code>escrow_release</code> and <code>witness_update</code>. Sent to hived directly, those fields fall back to their defaults. That is harmless when a field holds its default anyway, such as <code>pxs_interest_rate: 0</code> or <code>percent_pxs: 10000</code>; otherwise hived reconstructs a different transaction and rejects its signature. Broadcast these operations through a public node. Every other operation works either way.</p>
+<p>Your own node, including a witness node, has no gateway. <strong>From release 1.31</strong> the node writes Pixa's field names and reads both spellings, so the trap below is gone: <code>&quot;percent_pxs&quot;: 5000</code> is read as 5000. One field sent under both spellings with different values is refused. <strong>Up to 1.30.1</strong> hived reads and writes Hive's field names only, and it ignores a name it does not know <strong>without an error</strong>. Sent to hived directly, <code>&quot;percent_pxs&quot;: 5000</code> in a <code>comment_options</code> operation was read as the default 10000.</p>
+<p>dpixa writes Pixa's names in five operations: <code>claim_reward_balance</code>, <code>comment_options</code>, <code>escrow_transfer</code>, <code>escrow_release</code> and <code>witness_update</code>. Sent directly to a 1.30.1 hived, those fields fall back to their defaults. That is harmless when a field holds its default anyway, such as <code>pxs_interest_rate: 0</code> or <code>percent_pxs: 10000</code>; otherwise hived reconstructs a different transaction and rejects its signature. Broadcast these operations through a public node. Every other operation works either way.</p>
 <h2 id="hivemind">Hivemind<a class="anchor" href="#hivemind" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
+<p>From release 1.31.1 API nodes run <strong>Pixamind</strong> in Hivemind's place. It answers the same calls with the same shapes: on 2026-12-11, 60 posts paid out long before read the same from both, except for two fields Pixamind adds to every post, <code>nft_minted</code> and <code>promoted</code>. It adds namespaces of its own, the NFTs among them (<a href="../api-reference/json-rpc.html#nfts">JSON-RPC Surface</a>), and differs in two ways a program can see:</p>
+<ul>
+<li><strong>It indexes irreversible blocks only.</strong> A post or a vote appears in the social API once its block is irreversible, which on Pixa is a block or two after it is produced.</li>
+<li><strong>The million-fold rshares of old votes are gone</strong> once a node has synced anew with Pixamind, which the upgrade to 1.31.1 does. The first point below then no longer applies.</li>
+</ul>
+<p>The other points below were measured on Hivemind and were not measured again on Pixamind.</p>
 <ul>
 <li><strong>rshares are scaled for old votes.</strong> Hivemind multiplies the chain's <code>rshares</code> by one million for votes in blocks before 905,693, an inherited rule from Steem's early chain, and keeps the chain's value for later votes. One vote on 2026-10-05: 16,180,769,231,000,000 in <code>bridge.get_ranked_posts</code> and <code>condenser_api.get_active_votes</code>, 16,180,769,231 in the chain's <code>effective_comment_vote</code> operation. The chain crossed block 905,693 on 2026-10-05 23:36 UTC, so until the posts voted before then pay out, Hivemind's Trending and Hot weigh those votes a million times the newer ones (<a href="../product/feed-and-discovery.html#how-hot-and-trending-are-ranked">Feed and Discovery</a>). Do reward arithmetic with hived's values.</li>
 <li><strong>Reputation is not computed.</strong> Hivemind's reputation tracker does not run on the public nodes, so the <code>condenser_api.get_account_reputations</code> that the gateway routes to Hivemind returns 0 for every account, and <code>bridge.get_profile</code> and the post lists return 25, the bottom of Hivemind's display scale, for everyone. hived's <code>reputation_api.get_account_reputations</code> has the real figures.</li>
@@ -493,6 +510,116 @@
 <li><strong>Community names</strong> are <code>portal-</code> followed by digits, where Hive uses <code>hive-</code> (<a href="../social-layer/communities.html">Communities</a>).</li>
 <li><strong>Social methods are Hive's.</strong> Feeds, posts, communities and notifications use the same calls and shapes, with the renamed fields above.</li>
 </ul>
+<h2 id="from-release-131">From release 1.31<a class="anchor" href="#from-release-131" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
+<p>Release 1.31.1 is the node for hardfork 31, dated 2026-12-21 12:00 UTC (<a href="../governance/hardfork-31.html">Hardfork 31</a>). Two of its changes act as soon as a node runs it, and the others only from the hardfork block.</p>
+<p><strong>As soon as a node runs 1.31</strong></p>
+<ul>
+<li>
+<p><strong>16 operation fields are written under Pixa's names.</strong> The node still reads Hive's names in requests.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Hive's name</th>
+<th>Written by a 1.31 node</th>
+<th>In</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>percent_hbd</code></td>
+<td><code>percent_pxs</code></td>
+<td><code>comment_options</code></td>
+</tr>
+<tr>
+<td><code>reward_hive</code>, <code>reward_hbd</code></td>
+<td><code>reward_pixa</code>, <code>reward_pxs</code></td>
+<td><code>claim_reward_balance</code></td>
+</tr>
+<tr>
+<td><code>hbd_amount</code>, <code>hive_amount</code></td>
+<td><code>pxs_amount</code>, <code>pixa_amount</code></td>
+<td>the escrow operations</td>
+</tr>
+<tr>
+<td><code>hbd_interest_rate</code></td>
+<td><code>pxs_interest_rate</code></td>
+<td><code>witness_update</code>, <code>pow</code></td>
+</tr>
+<tr>
+<td><code>hbd_payout</code>, <code>hive_payout</code></td>
+<td><code>pxs_payout</code>, <code>pixa_payout</code></td>
+<td><code>author_reward</code>, <code>comment_benefactor_reward</code></td>
+</tr>
+<tr>
+<td><code>hbd_out</code></td>
+<td><code>pxs_out</code></td>
+<td><code>collateralized_convert_immediate_conversion</code></td>
+</tr>
+<tr>
+<td><code>hive_vested</code></td>
+<td><code>pixa_vested</code></td>
+<td><code>transfer_to_vesting_completed</code></td>
+</tr>
+<tr>
+<td><code>hive_amount_in</code>, <code>hbd_amount_out</code></td>
+<td><code>pixa_amount_in</code>, <code>pxs_amount_out</code></td>
+<td><code>dhf_conversion</code></td>
+</tr>
+<tr>
+<td><code>hbd_transferred</code>, <code>hive_transferred</code>, <code>total_hive_from_vests</code></td>
+<td><code>pxs_transferred</code>, <code>pixa_transferred</code>, <code>total_pixa_from_vests</code></td>
+<td><code>hardfork_hive</code>, <code>hardfork_hive_restore</code></td>
+</tr>
+<tr>
+<td><code>is_saved_into_hbd_balance</code></td>
+<td><code>is_saved_into_pxs_balance</code></td>
+<td><code>interest</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The keys <code>hbd_interest_rate</code> and <code>hbd_exchange_rate</code> inside <code>witness_set_properties</code> are data that was signed, and keep their names. <strong>Read both spellings:</strong> a HAF database kept through the upgrade holds whichever name the node wrote when it synced the block.</p>
+</li>
+<li>
+<p><strong>Operation 37 is <code>nft_operation</code>.</strong> It took the number of <code>reset_account</code>, a placeholder no block ever contained. The node refuses it until hardfork 31.</p>
+</li>
+</ul>
+<p><strong>From the hardfork block</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>From hardfork 31</th>
+<th>What it means for code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vote cost and recharge</td>
+<td>3% of the full bar; 576,000 seconds from empty</td>
+<td>Read <code>vote_power_reserve_rate</code> and <code>voting_mana_regeneration_seconds</code> from <code>get_dynamic_global_properties</code>; do not hard-code 2% and 5 days.</td>
+</tr>
+<tr>
+<td>Author reward curve</td>
+<td><code>capped_quadratic</code>, with the ceiling <code>author_reward_ceiling</code> in <code>get_reward_fund</code></td>
+<td>An estimate of a pending payout has to apply the curve (<a href="../governance/hardfork-31.html#what-to-do">formula</a>); <code>rshares × reward_balance ÷ recent_claims</code> is up to 3.3 times too high for a small post.</td>
+</tr>
+<tr>
+<td>Delegation return</td>
+<td>7 days</td>
+<td>Read <code>delegation_return_period</code>.</td>
+</tr>
+<tr>
+<td>NFTs</td>
+<td><code>nft_operation</code> and the virtual operations 93 and 94</td>
+<td>An account-history reader meets three new operation types (<a href="../protocol-reference/operations-reference.html#nfts">Operations Reference</a>). A minted post can no longer be edited or deleted.</td>
+</tr>
+<tr>
+<td>Offer end dates</td>
+<td>&quot;never&quot; reads <code>1969-12-31T23:59:59</code> in the node's JSON</td>
+<td>Treat a time before 1970 as that time plus 4,294,967,296 seconds.</td>
+</tr>
+</tbody>
+</table></div>
 <h2 id="protocol-rules-that-change-code">Protocol rules that change code<a class="anchor" href="#protocol-rules-that-change-code" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
 <div class="table-wrap"><table>
 <thead>
@@ -583,6 +710,12 @@
 <td>yes, through a public node</td>
 </tr>
 <tr>
+<td><code>@pixagram/dpixa</code> 1.7.0</td>
+<td>yes, with the NFTs and Pixamind's methods</td>
+<td>yes, with <code>nft_operation</code></td>
+<td>yes; it writes both spellings of the renamed fields, for 1.30 and 1.31 nodes alike</td>
+</tr>
+<tr>
 <td><code>@hiveio/dhive</code> 1.3.2, with <code>chainId</code> and <code>addressPrefix: &quot;PIX&quot;</code></td>
 <td>yes; helpers that parse amounts fail with <code>Invalid asset symbol: PXS</code></td>
 <td>yes</td>
@@ -592,21 +725,34 @@
 <td><code>cli_wallet</code> in the node image</td>
 <td>yes</td>
 <td>yes</td>
-<td>yes; it uses Hive's field names, such as <code>convert_hbd</code></td>
+<td>yes; Hive's names such as <code>convert_hbd</code> up to 1.30.1, Pixa's such as <code>convert_pxs</code> from 1.31.1, with Hive's command names kept as aliases</td>
 </tr>
 </tbody>
 </table></div>
 <p><a href="sdks-and-libraries.html">SDKs and Libraries</a> has the details and the tests.</p>
 <h2 id="sources">Sources<a class="anchor" href="#sources" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
 <ul>
-<li><strong>Gateway:</strong> <a href="https://github.com/pixagram-blockchain/pixagram-node/blob/4a271e879818b194ffbef57b8efc5744151017c4/jussi/nginx.conf"><code>jussi/nginx.conf</code></a> at commit <code>4a271e8</code> (unchanged since <code>7e57cca</code>): routing at lines 18-51, request renames at 63-85, response renames at 87-117, amount rewriting at 119-154, whole-body application at 189-193 and 219-233. Compression: <a href="https://github.com/pixagram-blockchain/pixagram-node/blob/4a271e879818b194ffbef57b8efc5744151017c4/ssl-proxy/Caddyfile"><code>ssl-proxy/Caddyfile</code></a>.</li>
-<li><strong>Tests on 2026-10-05:</strong> <code>jsonrpc.get_methods</code>, batch requests, request sizes, response headers and <code>condenser_api.get_transaction_hex</code> with a body containing <code>pxs_balance</code>, against all six public nodes; <code>percent_pxs</code> sent to a local hived 1.29.0; rshares compared between <code>bridge.get_ranked_posts</code> and the voter's <code>effective_comment_vote</code> in <code>condenser_api.get_account_history</code>. <strong>On 2026-10-08:</strong> <code>bridge.get_profile</code> against <code>reputation_api.get_account_reputations</code>; <code>bridge.get_ranked_posts</code> with <code>limit</code> 20 and 21; <code>get_transaction</code> on a reversible block; the rshares of votes before and after block 905,693.</li>
-<li><strong>Code</strong> at tag <a href="https://github.com/pixagram-blockchain/pixagram/tree/746118eb3b87dcca768b72fa262ad2aa63e1f177"><code>v1.30.0</code></a> for the hardfork-30 rules, through <a href="../reference/chain-parameters.html">Chain Parameters</a>; at commit <a href="https://github.com/pixagram-blockchain/pixagram/tree/48f75a28840c24e5a5b42ccb4f94dc8668ecb443"><code>48f75a2</code></a>: asset symbols in <a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/protocol/include/hive/protocol/asset_symbol.hpp#L41-L56"><code>asset_symbol.hpp:41-56</code></a>; the witness property names the chain reads in <a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator.cpp#L160-L188"><code>hive_evaluator.cpp:160-188</code></a>; everything else through <a href="../reference/chain-parameters.html">Chain Parameters</a>.</li>
-<li><strong>dpixa</strong> at commit <a href="https://github.com/pixagram-blockchain/dpixa/tree/fddb47d677bf6b2364c1a7bcaba704208432071c"><code>fddb47d</code></a>: Pixa field names in <a href="https://github.com/pixagram-blockchain/dpixa/blob/fddb47d677bf6b2364c1a7bcaba704208432071c/src/chain/serializer.ts#L228-L232"><code>src/chain/serializer.ts</code></a>.</li>
-<li><strong>Hive:</strong> <a href="https://developers.hive.io/">developers.hive.io</a>; Hive whitepaper (2020), §II.1 &quot;Assets&quot;.</li>
+<li>
+<p><strong>Release 1.31.1</strong>, <code>pixagram-blockchain/pixacore</code> at tag <code>v1.31.1</code>: the renamed fields, <a href="https://github.com/pixagram-blockchain/pixacore/blob/75e1cf0221289ecafad04ded7d7d94322ac9c780/libraries/protocol/legacy_field_names.cpp#L17-L34"><code>legacy_field_names.cpp:17-34</code></a>; the release notes, <a href="https://github.com/pixagram-blockchain/pixacore/blob/75e1cf0221289ecafad04ded7d7d94322ac9c780/doc/hf31-nft-and-voting-bar.md"><code>doc/hf31-nft-and-voting-bar.md</code></a> and <a href="https://github.com/pixagram-blockchain/pixacore/blob/75e1cf0221289ecafad04ded7d7d94322ac9c780/doc/hf31-reward-curve.md"><code>doc/hf31-reward-curve.md</code></a>. The gateway's routes and tables: <a href="https://github.com/pixagram-blockchain/pixagram-node/blob/669f60a117d6c78652d55ca86902c5643b91f23c/jussi/nginx.conf"><code>jussi/nginx.conf</code></a> of <code>pixagram-node</code> at commit <code>669f60a</code>. Pixamind against Hivemind: <a href="https://github.com/pixagram-blockchain/pixamind/blob/42507df/docs/pixamind/MIGRATION.md"><code>docs/pixamind/MIGRATION.md</code></a> of <code>pixagram-blockchain/pixamind</code>, and a comparison of <code>bridge.get_post</code> for 60 settled posts between a node synced with Pixamind and <code>api.pixagram.com</code> on 2026-12-11.</p>
+</li>
+<li>
+<p><strong>Gateway:</strong> <a href="https://github.com/pixagram-blockchain/pixagram-node/blob/4a271e879818b194ffbef57b8efc5744151017c4/jussi/nginx.conf"><code>jussi/nginx.conf</code></a> at commit <code>4a271e8</code> (unchanged since <code>7e57cca</code>): routing at lines 18-51, request renames at 63-85, response renames at 87-117, amount rewriting at 119-154, whole-body application at 189-193 and 219-233. Compression: <a href="https://github.com/pixagram-blockchain/pixagram-node/blob/4a271e879818b194ffbef57b8efc5744151017c4/ssl-proxy/Caddyfile"><code>ssl-proxy/Caddyfile</code></a>.</p>
+</li>
+<li>
+<p><strong>Tests on 2026-10-05:</strong> <code>jsonrpc.get_methods</code>, batch requests, request sizes, response headers and <code>condenser_api.get_transaction_hex</code> with a body containing <code>pxs_balance</code>, against all six public nodes; <code>percent_pxs</code> sent to a local hived 1.29.0; rshares compared between <code>bridge.get_ranked_posts</code> and the voter's <code>effective_comment_vote</code> in <code>condenser_api.get_account_history</code>. <strong>On 2026-10-08:</strong> <code>bridge.get_profile</code> against <code>reputation_api.get_account_reputations</code>; <code>bridge.get_ranked_posts</code> with <code>limit</code> 20 and 21; <code>get_transaction</code> on a reversible block; the rshares of votes before and after block 905,693.</p>
+</li>
+<li>
+<p><strong>Code</strong> at tag <a href="https://github.com/pixagram-blockchain/pixagram/tree/746118eb3b87dcca768b72fa262ad2aa63e1f177"><code>v1.30.0</code></a> for the hardfork-30 rules, through <a href="../reference/chain-parameters.html">Chain Parameters</a>; at commit <a href="https://github.com/pixagram-blockchain/pixagram/tree/48f75a28840c24e5a5b42ccb4f94dc8668ecb443"><code>48f75a2</code></a>: asset symbols in <a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/protocol/include/hive/protocol/asset_symbol.hpp#L41-L56"><code>asset_symbol.hpp:41-56</code></a>; the witness property names the chain reads in <a href="https://github.com/pixagram-blockchain/pixagram/blob/48f75a28840c24e5a5b42ccb4f94dc8668ecb443/libraries/chain/hive_evaluator.cpp#L160-L188"><code>hive_evaluator.cpp:160-188</code></a>; everything else through <a href="../reference/chain-parameters.html">Chain Parameters</a>.</p>
+</li>
+<li>
+<p><strong>dpixa</strong> at commit <a href="https://github.com/pixagram-blockchain/dpixa/tree/fddb47d677bf6b2364c1a7bcaba704208432071c"><code>fddb47d</code></a>: Pixa field names in <a href="https://github.com/pixagram-blockchain/dpixa/blob/fddb47d677bf6b2364c1a7bcaba704208432071c/src/chain/serializer.ts#L228-L232"><code>src/chain/serializer.ts</code></a>.</p>
+</li>
+<li>
+<p><strong>Hive:</strong> <a href="https://developers.hive.io/">developers.hive.io</a>; Hive whitepaper (2020), §II.1 &quot;Assets&quot;.</p>
+</li>
 </ul>
-</div><footer class="doc-foot"><a class="btn text small" href="https://github.com/pixagram-blockchain/information/edit/main/09-developers/differences-from-hive.md"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a><span>Built from <a href="https://github.com/pixagram-blockchain/information/tree/e4afea2fb0d7e678c94eb2ae5c06ce65647046d3">information@e4afea2</a>, 2026-11-03. Text under the <a href="https://github.com/pixagram-blockchain/information/blob/main/LICENSE">MIT License</a>; the Pixagram name and logo are not covered by it.</span></footer><nav class="pager" aria-label="Previous and next page"><a class="prev" href="developer-quickstart.html"><span class="k">Previous</span><span class="t">Developer Quickstart</span></a><a class="next" href="artwork-encoding-spec.html"><span class="k">Next</span><span class="t">Artwork Encoding Spec</span></a></nav></main>
-<aside class="otp" aria-label="Page tools"><h2>On this page</h2><nav class="toc" aria-label="On this page"><ul><li><a href="#summary">Summary</a></li><li><a href="#identity-and-assets">Identity and assets</a></li><li><a href="#the-public-api">The public API</a></li><li class="sub"><a href="#routing">Routing</a></li><li class="sub"><a href="#field-renames">Field renames</a></li><li class="sub"><a href="#batches-ids-and-limits">Batches, ids and limits</a></li><li class="sub"><a href="#known-issue-renames-inside-text">Known issue: renames inside text</a></li><li class="sub"><a href="#talking-to-hived-directly">Talking to hived directly</a></li><li><a href="#hivemind">Hivemind</a></li><li><a href="#protocol-rules-that-change-code">Protocol rules that change code</a></li><li><a href="#libraries">Libraries</a></li><li><a href="#sources">Sources</a></li></ul></nav><div class="src"><a href="https://github.com/pixagram-blockchain/information/blob/main/09-developers/differences-from-hive.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#code"/></svg>View the Markdown</a><a href="https://github.com/pixagram-blockchain/information/edit/main/09-developers/differences-from-hive.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a></div></aside>
+</div><footer class="doc-foot"><a class="btn text small" href="https://github.com/pixagram-blockchain/information/edit/main/09-developers/differences-from-hive.md"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a><span>Built from <a href="https://github.com/pixagram-blockchain/information/tree/4b624e10ea062886a279b8e95e3e2fc504504830">information@4b624e1</a>, 2026-12-12. Text under the <a href="https://github.com/pixagram-blockchain/information/blob/main/LICENSE">MIT License</a>; the Pixagram name and logo are not covered by it.</span></footer><nav class="pager" aria-label="Previous and next page"><a class="prev" href="developer-quickstart.html"><span class="k">Previous</span><span class="t">Developer Quickstart</span></a><a class="next" href="artwork-encoding-spec.html"><span class="k">Next</span><span class="t">Artwork Encoding Spec</span></a></nav></main>
+<aside class="otp" aria-label="Page tools"><h2>On this page</h2><nav class="toc" aria-label="On this page"><ul><li><a href="#summary">Summary</a></li><li><a href="#identity-and-assets">Identity and assets</a></li><li><a href="#the-public-api">The public API</a></li><li class="sub"><a href="#routing">Routing</a></li><li class="sub"><a href="#field-renames">Field renames</a></li><li class="sub"><a href="#batches-ids-and-limits">Batches, ids and limits</a></li><li class="sub"><a href="#known-issue-renames-inside-text">Known issue: renames inside text</a></li><li class="sub"><a href="#talking-to-hived-directly">Talking to hived directly</a></li><li><a href="#hivemind">Hivemind</a></li><li><a href="#from-release-131">From release 1.31</a></li><li><a href="#protocol-rules-that-change-code">Protocol rules that change code</a></li><li><a href="#libraries">Libraries</a></li><li><a href="#sources">Sources</a></li></ul></nav><div class="src"><a href="https://github.com/pixagram-blockchain/information/blob/main/09-developers/differences-from-hive.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#code"/></svg>View the Markdown</a><a href="https://github.com/pixagram-blockchain/information/edit/main/09-developers/differences-from-hive.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a></div></aside>
 </div>
 <footer class="footer">
   <div class="footer-in">
@@ -623,6 +769,7 @@
           <li><a href="../../wiki/index.html">Wiki</a></li>
           <li><a href="../../explorer/">Explorer</a></li>
           <li><a href="../../witness.html">Witness setup</a></li>
+          <li><a href="../../bigmac.html">Big Mac prices</a></li>
           <li><a href="../../skill/SKILL.md" download="SKILL.md">SKILL.md</a></li>
         </ul>
       </div>

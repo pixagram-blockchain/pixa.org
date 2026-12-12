@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NFTs and Marketplace — Pixagram wiki</title>
-<meta name="description" content="Pixagram already records each artwork on chain, with its author and its licence. What it does not have is a way to own, transfer or sell an artwork as a dist…">
+<meta name="description" content="Pixagram already records each artwork on chain, with its author and its licence. From hardfork 31 the chain can also record who owns numbered copies of an ar…">
 <link rel="canonical" href="https://pixa.org/wiki/marketplace/nfts-and-marketplace.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Pixa">
 <meta property="og:title" content="NFTs and Marketplace — Pixagram wiki">
-<meta property="og:description" content="Pixagram already records each artwork on chain, with its author and its licence. What it does not have is a way to own, transfer or sell an artwork as a dist…">
+<meta property="og:description" content="Pixagram already records each artwork on chain, with its author and its licence. From hardfork 31 the chain can also record who owns numbered copies of an ar…">
 <meta property="og:url" content="https://pixa.org/wiki/marketplace/nfts-and-marketplace.html">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="../../assets/logo.svg" type="image/svg+xml">
@@ -29,6 +29,7 @@
       <a href="../../wiki/index.html" aria-current="page">Wiki</a>
       <a href="../../explorer/">Explorer</a>
       <a href="../../witness.html">Witness setup</a>
+      <a href="../../bigmac.html">Big Mac prices</a>
     </nav>
     <div class="appbar-actions">
       <button class="search-trigger" type="button" data-search-open aria-label="Search the wiki"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#search"/></svg><span>Search the wiki</span><kbd>/</kbd></button>
@@ -107,6 +108,7 @@
 <li><a class="nav-i" href="../governance/witnesses-and-dpos.html">Witnesses and DPoS</a></li>
 <li><a class="nav-i" href="../governance/decentralized-pixa-fund.html">Decentralized Pixa Fund</a></li>
 <li><a class="nav-i" href="../governance/protocol-upgrades.html">Protocol Upgrades</a></li>
+<li><a class="nav-i" href="../governance/hardfork-31.html">Hardfork 31</a></li>
 <li><a class="nav-i" href="../governance/decentralization-and-safeguards.html">Decentralization and Safeguards</a></li>
 <li><a class="nav-i" href="../governance/constitution.html">Constitution</a></li>
 </ul></details>
@@ -229,10 +231,10 @@
 <li><a class="nav-i" href="../about/contributing.html">Contributing</a></li>
 </ul></details>
 </nav>
-<main class="doc" id="content"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Wiki</a><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#chevron_right"/></svg><a href="index.html">Marketplace</a></nav><h1>NFTs and Marketplace</h1><div class="prose-doc"><div class="status"><span class="chip dashed"><span class="sr-only">Status: </span>Planned (2027)</span><div class="status-text">
-<p>Buying and selling artworks on chain is on the roadmap for 2027. Nothing on this page runs yet, except what is marked as live. Last updated 2026-10-08.</p>
+<main class="doc" id="content"><nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Wiki</a><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#chevron_right"/></svg><a href="index.html">Marketplace</a></nav><h1>NFTs and Marketplace</h1><div class="prose-doc"><div class="status"><span class="chip dashed"><span class="sr-only">Status: </span>Planned (2026-12-21)</span><div class="status-text">
+<p>Minting, offering, buying and giving artworks as NFTs is part of hardfork 31, dated 2026-12-21 12:00 UTC (<a href="../governance/hardfork-31.html">Hardfork 31</a>). Nothing on this page runs before that hardfork applies, except what is marked as live. On 2026-12-12 the Pixagram app had no screen that mints or buys; its NFT tab was a preview. Last updated 2026-12-12.</p>
 </div></div>
-<p>Pixagram already records each artwork on chain, with its author and its licence. What it does not have is a way to own, transfer or sell an artwork as a distinct asset. This page says what exists today, what is planned, and which design questions are still open.</p>
+<p>Pixagram already records each artwork on chain, with its author and its licence. From hardfork 31 the chain can also record who owns numbered copies of an artwork, and move a copy from one account to another against payment. This page says what exists today, what the chain does from hardfork 31, and what it deliberately leaves out.</p>
 <h2 id="what-exists-today">What exists today<a class="anchor" href="#what-exists-today" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
 <div class="table-wrap"><table>
 <thead>
@@ -247,24 +249,28 @@
 <td><strong>Live</strong> (<a href="../art-on-chain/permanence-and-provenance.html">Permanence and Provenance</a>)</td>
 </tr>
 <tr>
-<td>A licence record with rights and a royalty percentage</td>
-<td><strong>Live</strong> as metadata; not enforced</td>
+<td>A licence record with rights and a royalty percentage, in the post's metadata</td>
+<td><strong>Live</strong> as metadata; not enforced, and not what an NFT's royalty is read from</td>
 </tr>
 <tr>
 <td>Escrow transfers with a third-party agent, inherited from Steem</td>
-<td><strong>Live</strong> on chain; not offered in the app</td>
+<td><strong>Live</strong> on chain; not offered in the app, and not used by NFT sales</td>
 </tr>
 <tr>
-<td>An ownership token for an artwork, transfers of ownership, sales</td>
-<td><strong>Not built</strong></td>
+<td>Minting a post as an NFT, offers, purchases, gifts</td>
+<td><strong>Planned (2026-12-21)</strong>: in the node since release 1.31, in force from hardfork 31</td>
+</tr>
+<tr>
+<td>An index of NFTs for applications: market summary, history, lists</td>
+<td><strong>Planned (2026-12-21)</strong>: in Pixamind 1.0.0, which API nodes run from release 1.31.1</td>
 </tr>
 <tr>
 <td>The app's NFT tab on a post</td>
-<td>A preview, marked &quot;on its way&quot;</td>
+<td>A preview; on 2026-12-12 the app sends no NFT operation</td>
 </tr>
 </tbody>
 </table></div>
-<p>Owning the account that posted an artwork is not the same as owning the artwork as an asset. Today the post belongs to its author's account and cannot be passed to anyone else.</p>
+<p>Owning the account that posted an artwork is not the same as owning the artwork as an asset. Until hardfork 31 the post belongs to its author's account and nothing about it can be passed to anyone else.</p>
 <h2 id="what-a-post-is-and-is-not">What a post is and is not<a class="anchor" href="#what-a-post-is-and-is-not" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
 <p>The word &quot;NFT&quot; appears in the app and in the project's writing, so it is worth stating what the chain holds. A published artwork is a <strong>post</strong>: a <code>comment</code> operation signed by its author, carrying the image in its body and the author's metadata, including a licence record if the author chose one (<a href="../protocol-reference/operations-reference.html#content-and-voting">Operations Reference</a>, <a href="../developers/artwork-encoding-spec.html">Artwork Encoding Spec</a>).</p>
 <div class="table-wrap"><table>
@@ -297,44 +303,148 @@
 </tr>
 </tbody>
 </table></div>
-<p>The data model says the same from the other side: the chain knows posts; &quot;artwork&quot;, &quot;NFT&quot;, &quot;licence&quot; and &quot;deleted&quot; are readings of the metadata that the app and this documentation define (<a href="../protocol-reference/data-model.html#application-only-what-the-pixagram-app-defines">Data Model</a>). The app's NFT tab is a preview of what the 2027 marketplace may show, not a view of anything on chain.</p>
-<h2 id="what-is-planned">What is planned<a class="anchor" href="#what-is-planned" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
-<p><strong>For 2027: buying and selling artworks on chain.</strong> The project's stated design direction is a marketplace built into the protocol itself, with no sidechain or separate smart-contract layer. NFT functionality would then share the chain's security and last as long as the chain does.</p>
-<p>No specification or code for it has been published yet, so these pages describe no ownership model as decided.</p>
-<h2 id="proposed-not-decided">Proposed, not decided<a class="anchor" href="#proposed-not-decided" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
-<p>A December 2025 article by the project set out these terms. They are proposals, recorded here so that readers can follow how they change:</p>
+<p>The data model says the same from the other side: the chain knows posts; &quot;artwork&quot;, &quot;NFT&quot;, &quot;licence&quot; and &quot;deleted&quot; are readings of the metadata that the app and this documentation define (<a href="../protocol-reference/data-model.html#application-only-what-the-pixagram-app-defines">Data Model</a>). The table above describes a post that has not been minted, which is every post until hardfork 31. Minting adds the ownership record the right-hand column says is missing; it changes nothing else about the post, except that the post can no longer be edited or deleted.</p>
+<h2 id="from-hardfork-31">From hardfork 31<a class="anchor" href="#from-hardfork-31" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
+<p>An NFT is a root post that its author has minted. It is named by the post, <code>@author/permlink</code>, and exists in 1 to 10,000 numbered copies, called editions. Each copy has exactly one owner. One operation, <code>nft_operation</code>, carries every action, signed with the active key (<a href="../protocol-reference/operations-reference.html#nfts">Operations Reference</a>). Prices, royalties and the mint fee are counted in PXS. PXS promises no price: a price of 50 PXS is 50 units of PXS, whatever they convert to (<a href="../pixa-supra/pxs-at-a-glance.html">PXS at a Glance</a>).</p>
+<h3 id="minting">Minting<a class="anchor" href="#minting" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h3>
+<p>Only the author can mint a post, only a root post, and only once.</p>
+<ul>
+<li><strong>Copies.</strong> The author chooses 1 to 10,000 copies. All of them belong to the author at first.</li>
+<li><strong>Fee.</strong> Minting costs 1.000 PXS per copy, paid from the author's liquid PXS and burned.</li>
+<li><strong>Royalty.</strong> The author sets a share of 0 to 25% of every later sale price.</li>
+<li><strong>Licence.</strong> The author supplies the full text of the licence terms, up to 72 KiB. The chain keeps the text in the block that holds the mint, and its SHA-256 in its state.</li>
+<li><strong>Final.</strong> Royalty and licence cannot be changed afterwards, the number of copies cannot be raised or lowered, and the chain refuses every later edit or deletion of the post. An NFT cannot be un-minted. <strong>You cannot undo this.</strong></li>
+</ul>
+<h3 id="offers-and-purchases">Offers and purchases<a class="anchor" href="#offers-and-purchases" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h3>
+<ul>
+<li><strong>An offer</strong> is a fixed price in PXS on one copy, made by its owner, with an end date or none. The owner can replace it or withdraw it.</li>
+<li><strong>A purchase</strong> takes the offer as it stands: the buyer names the asking price and pays it from liquid PXS. The copy changes owner in the same operation.</li>
+<li><strong>What a sale pays.</strong> The author receives price × royalty, rounded down to 0.001 PXS, unless the author is the seller. The seller receives the rest. On a copy offered at 50.000 PXS with a royalty of 10%, the author receives 5.000 PXS and the seller 45.000 PXS. The chain takes nothing.</li>
+</ul>
+<p>The chain never holds the buyer's money or the seller's copy. There is no escrow step, and a sale cannot be reversed.</p>
+<h3 id="the-reserve">The reserve<a class="anchor" href="#the-reserve" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h3>
+<p>The copies that never left the author and have no offer of their own form the <strong>reserve</strong>. Copy number 0 stands for it:</p>
+<ul>
+<li>the author offers copy 0 to put the whole reserve on sale at one price;</li>
+<li>each buyer of copy 0 receives the lowest-numbered copy still in the reserve, and the whole price goes to the author;</li>
+<li>the offer ends by itself when the last copy of the reserve is sold.</li>
+</ul>
+<p>A mint of 10,000 copies therefore needs one offer, not 10,000. A copy the author offers on its own leaves the reserve, and returns to it if that offer is withdrawn.</p>
+<h3 id="gifts-and-burning">Gifts and burning<a class="anchor" href="#gifts-and-burning" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h3>
+<p>The owner can give a copy to another account. Nothing is paid, so no royalty is due, and any offer on the copy ends. A copy given to <code>null</code> is burned: it keeps its number, still counts among the copies of its NFT, and nobody can sign for it again.</p>
+<h2 id="what-the-chain-does-not-do">What the chain does not do<a class="anchor" href="#what-the-chain-does-not-do" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Proposal</th>
-<th>Detail</th>
+<th>Not in the protocol</th>
+<th>What follows</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>First-sale fee</td>
-<td>10% of the price</td>
+<td>Auctions, bids, offers from buyers</td>
+<td>Every sale is at the owner's asking price.</td>
 </tr>
 <tr>
-<td>Resale fee</td>
-<td>2.5% of the price</td>
+<td>Prices in PIXA</td>
+<td>Offers are in PXS only.</td>
 </tr>
 <tr>
-<td>What happens to fees</td>
-<td>Paid in PIXA and burned</td>
+<td>A fee on sales</td>
+<td>The buyer's payment goes to the seller and the author. Only minting costs a fee.</td>
+</tr>
+<tr>
+<td>Escrow, disputes, reversals</td>
+<td>A purchase is final in the block that holds it.</td>
+</tr>
+<tr>
+<td>A check that the minter made the work</td>
+<td>Anyone can mint their own post, including a post that copies someone else's image. Nothing in the chain marks a copy (<a href="../search-and-indexing/paph.html">PAPH</a> is a tool of the app and the indexer).</td>
+</tr>
+<tr>
+<td>Enforcement of the licence</td>
+<td>The chain stores the licence text and proves it was not changed. What it grants, and whether it is honoured, is a matter between the parties and the law that applies to them.</td>
+</tr>
+<tr>
+<td>A royalty on gifts</td>
+<td>A copy that is given pays no royalty, so a sale settled outside the chain escapes it.</td>
 </tr>
 </tbody>
 </table></div>
-<h2 id="open-questions">Open questions<a class="anchor" href="#open-questions" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
-<p>These need public answers before the marketplace ships, and this page will record them as they are settled:</p>
-<ol>
-<li><strong>What is owned?</strong> The post itself, or a token that points to it? Can a deleted or edited post still be sold?</li>
-<li><strong>How does a sale settle?</strong> In PIXA, in PXS, or both? With an escrow step?</li>
-<li><strong>How do royalties work?</strong> Does the royalty in each artwork's licence record become an enforced payment to the creator on resale, and at what rate?</li>
-<li><strong>What does an owner receive?</strong> The licence rights recorded with the work, or rights defined at sale?</li>
-<li><strong>How are copies handled?</strong> Without an originality check, someone could sell another person's work (<a href="../art-on-chain/permanence-and-provenance.html#provenance">Permanence and Provenance</a>).</li>
-<li><strong>What does it cost to use?</strong> Do the new operations draw on Resource Credits, like posting, or carry fees?</li>
-</ol>
+<h2 id="reading-nfts">Reading NFTs<a class="anchor" href="#reading-nfts" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
+<p><strong>From the node</strong> (<code>database_api</code>, on a 1.31 node): <code>get_nft_params</code> returns the limits and the fee per copy; <code>find_nfts</code> looks up NFTs or copies by id; <code>list_nfts</code> lists what an account minted; <code>list_nft_editions</code> lists the copies of an NFT or the copies an account owns. An NFT is written <code>@author/permlink/0</code> and its copy <em>N</em> <code>@author/permlink/N</code>.</p>
+<p><strong>From the indexer</strong> (<code>pixamind_nft</code>, on an API node that runs Pixamind): what a marketplace page needs in one call.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Returns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>get_nfts</code></td>
+<td>an NFT with its terms and market summary (copies, copies on sale, lowest price, the reserve and its offer, sales and volume), or one copy</td>
+</tr>
+<tr>
+<td><code>list_editions</code></td>
+<td>the copies of one NFT, in number order or cheapest first</td>
+</tr>
+<tr>
+<td><code>list_created</code> · <code>list_owned</code></td>
+<td>what an account minted, and what it holds</td>
+</tr>
+<tr>
+<td><code>list_market</code></td>
+<td>what can be bought now, most recent or cheapest first</td>
+</tr>
+<tr>
+<td><code>get_history</code></td>
+<td>mint, offers, sales, gifts and burns of an NFT, a copy or an account</td>
+</tr>
+<tr>
+<td><code>get_license</code></td>
+<td>the full licence text with its size and SHA-256</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every post the social API returns also carries <code>nft_minted</code>, true or false. The <a href="../api-reference/json-rpc.html#nfts">JSON-RPC Surface</a> page says which node answers what.</p>
+<h2 id="the-earlier-proposals">The earlier proposals<a class="anchor" href="#the-earlier-proposals" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
+<p>A December 2025 article by the project proposed a fee of 10% on first sales and 2.5% on resales, paid in PIXA and burned. Hardfork 31 adopts none of it: sales are priced in PXS, carry no fee, and the only burn is the mint fee. The questions this page listed as open until 2026-12 are answered by the release:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Answer in hardfork 31</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What is owned?</td>
+<td>A numbered copy of a minted post. A minted post can no longer be edited or deleted, so what was minted is what is owned.</td>
+</tr>
+<tr>
+<td>How does a sale settle?</td>
+<td>In PXS, in one operation, with no escrow.</td>
+</tr>
+<tr>
+<td>How do royalties work?</td>
+<td>The author fixes 0 to 25% at minting, and the chain pays it on every sale the author does not make. The royalty percentage in a post's metadata is not read.</td>
+</tr>
+<tr>
+<td>What does an owner receive?</td>
+<td>The copy, recorded on chain. The licence text minted with the NFT states the author's terms; the chain does not enforce them.</td>
+</tr>
+<tr>
+<td>How are copies of someone else's work handled?</td>
+<td>They are not: the chain has no originality check.</td>
+</tr>
+<tr>
+<td>What does it cost to use?</td>
+<td>1.000 PXS per copy to mint, burned. Every action draws on Resource Credits, like any operation.</td>
+</tr>
+</tbody>
+</table></div>
 <h2 id="where-the-idea-comes-from">Where the idea comes from<a class="anchor" href="#where-the-idea-comes-from" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
 <p>The idea goes back to Steem's first year:</p>
 <ul>
@@ -356,30 +466,37 @@
 <tr>
 <td>Marketplace</td>
 <td>Proposed in 2016; on Hive, built by second-layer apps</td>
-<td>Planned in the protocol for 2027</td>
+<td>In the protocol from hardfork 31: one operation, fixed prices in PXS</td>
 </tr>
 <tr>
-<td>What a sale could transfer</td>
+<td>What a sale transfers</td>
 <td>A token that refers to off-chain data</td>
-<td>An artwork whose bytes are on chain</td>
+<td>A numbered copy of an artwork whose bytes are on chain</td>
+</tr>
+<tr>
+<td>Royalties</td>
+<td>Set and enforced, if at all, by each application</td>
+<td>Fixed at minting, at most 25%, paid by the chain</td>
 </tr>
 <tr>
 <td>Escrow operations</td>
 <td>Available</td>
-<td>Available</td>
+<td>Available; not used by NFT sales</td>
 </tr>
 </tbody>
 </table></div>
 <h2 id="sources">Sources<a class="anchor" href="#sources" aria-label="Link to this section"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#link"/></svg></a></h2>
 <ul>
+<li><strong>Code</strong>, at tag <code>v1.31.1</code> of <code>pixagram-blockchain/pixacore</code>: the operation, <a href="https://github.com/pixagram-blockchain/pixacore/blob/75e1cf0221289ecafad04ded7d7d94322ac9c780/libraries/protocol/include/hive/protocol/nft_operations.hpp">nft_operations.hpp</a>; the limits and the fee, <a href="https://github.com/pixagram-blockchain/pixacore/blob/75e1cf0221289ecafad04ded7d7d94322ac9c780/libraries/protocol/include/hive/protocol/config.hpp#L340-L349">config.hpp:340-349</a>; what the chain accepts, <a href="https://github.com/pixagram-blockchain/pixacore/blob/75e1cf0221289ecafad04ded7d7d94322ac9c780/libraries/chain/database_nft.cpp">database_nft.cpp</a>; the refusal to edit or delete a minted post, <a href="https://github.com/pixagram-blockchain/pixacore/blob/75e1cf0221289ecafad04ded7d7d94322ac9c780/libraries/chain/hive_evaluator_social.cpp#L61-L64">hive_evaluator_social.cpp:61-64</a> and <a href="https://github.com/pixagram-blockchain/pixacore/blob/75e1cf0221289ecafad04ded7d7d94322ac9c780/libraries/chain/hive_evaluator_social.cpp#L291-L294">291-294</a>; the reference of the operation, <a href="https://github.com/pixagram-blockchain/pixacore/blob/75e1cf0221289ecafad04ded7d7d94322ac9c780/doc/devs/operations/37_nft.md"><code>doc/devs/operations/37_nft.md</code></a>.</li>
+<li><strong>Indexer</strong>: <a href="https://github.com/pixagram-blockchain/pixamind/blob/42507df/docs/pixamind/NFT.md"><code>docs/pixamind/NFT.md</code></a> of <code>pixagram-blockchain/pixamind</code> at release 1.0.0.</li>
 <li>Roadmap: <a href="../start-here/roadmap.html">Roadmap</a>.</li>
 <li>Proposed fees and design direction: &quot;How Pixagram Completes the Vision for Blockchain World Domination&quot;, LinkedIn, 2025-12-20.</li>
 <li><a href="https://steemit.com/steem/@dan/steemit-s-evil-plan-for-cryptocurrency-world-domination">Steemit's Evil Plan for Cryptocurrency World Domination</a>, 2016-07-06.</li>
 <li><a href="https://steem.com/steem-whitepaper.pdf">Steem whitepaper</a>, July 2025 edition: &quot;Social Commerce with Escrow Payments&quot;; <a href="https://steem.com/steem-bluepaper.pdf">Steem Bluepaper</a> (2017): &quot;Payments Through Escrow&quot;.</li>
-<li><strong>App</strong>: NFT preview in <a href="https://github.com/pixagram-blockchain/pixagram-ui-dev/blob/ca1d15762b52ec08f33c69ca9afa34bb78c0df52/src/js/components/PostDialog.js"><code>PostDialog.js</code></a>.</li>
+<li><strong>App</strong>: NFT preview in <a href="https://github.com/pixagram-blockchain/pixagram-ui-dev/blob/ca1d15762b52ec08f33c69ca9afa34bb78c0df52/src/js/components/PostDialog.js"><code>PostDialog.js</code></a>; on 2026-12-12 the app's source, <code>pixagram-blockchain/pixagram-blockchain.github.io</code> at commit <code>674991c</code>, sends no <code>nft_operation</code>.</li>
 </ul>
-</div><footer class="doc-foot"><a class="btn text small" href="https://github.com/pixagram-blockchain/information/edit/main/17-marketplace/nfts-and-marketplace.md"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a><span>Built from <a href="https://github.com/pixagram-blockchain/information/tree/e4afea2fb0d7e678c94eb2ae5c06ce65647046d3">information@e4afea2</a>, 2026-11-03. Text under the <a href="https://github.com/pixagram-blockchain/information/blob/main/LICENSE">MIT License</a>; the Pixagram name and logo are not covered by it.</span></footer><nav class="pager" aria-label="Previous and next page"><a class="prev" href="index.html"><span class="k">Previous</span><span class="t">Marketplace</span></a><a class="next" href="../infrastructure/index.html"><span class="k">Next</span><span class="t">Infrastructure</span></a></nav></main>
-<aside class="otp" aria-label="Page tools"><h2>On this page</h2><nav class="toc" aria-label="On this page"><ul><li><a href="#what-exists-today">What exists today</a></li><li><a href="#what-a-post-is-and-is-not">What a post is and is not</a></li><li><a href="#what-is-planned">What is planned</a></li><li><a href="#proposed-not-decided">Proposed, not decided</a></li><li><a href="#open-questions">Open questions</a></li><li><a href="#where-the-idea-comes-from">Where the idea comes from</a></li><li><a href="#inherited--changed">Inherited → changed</a></li><li><a href="#sources">Sources</a></li></ul></nav><div class="src"><a href="https://github.com/pixagram-blockchain/information/blob/main/17-marketplace/nfts-and-marketplace.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#code"/></svg>View the Markdown</a><a href="https://github.com/pixagram-blockchain/information/edit/main/17-marketplace/nfts-and-marketplace.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a></div></aside>
+</div><footer class="doc-foot"><a class="btn text small" href="https://github.com/pixagram-blockchain/information/edit/main/17-marketplace/nfts-and-marketplace.md"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a><span>Built from <a href="https://github.com/pixagram-blockchain/information/tree/4b624e10ea062886a279b8e95e3e2fc504504830">information@4b624e1</a>, 2026-12-12. Text under the <a href="https://github.com/pixagram-blockchain/information/blob/main/LICENSE">MIT License</a>; the Pixagram name and logo are not covered by it.</span></footer><nav class="pager" aria-label="Previous and next page"><a class="prev" href="index.html"><span class="k">Previous</span><span class="t">Marketplace</span></a><a class="next" href="../infrastructure/index.html"><span class="k">Next</span><span class="t">Infrastructure</span></a></nav></main>
+<aside class="otp" aria-label="Page tools"><h2>On this page</h2><nav class="toc" aria-label="On this page"><ul><li><a href="#what-exists-today">What exists today</a></li><li><a href="#what-a-post-is-and-is-not">What a post is and is not</a></li><li><a href="#from-hardfork-31">From hardfork 31</a></li><li class="sub"><a href="#minting">Minting</a></li><li class="sub"><a href="#offers-and-purchases">Offers and purchases</a></li><li class="sub"><a href="#the-reserve">The reserve</a></li><li class="sub"><a href="#gifts-and-burning">Gifts and burning</a></li><li><a href="#what-the-chain-does-not-do">What the chain does not do</a></li><li><a href="#reading-nfts">Reading NFTs</a></li><li><a href="#the-earlier-proposals">The earlier proposals</a></li><li><a href="#where-the-idea-comes-from">Where the idea comes from</a></li><li><a href="#inherited--changed">Inherited → changed</a></li><li><a href="#sources">Sources</a></li></ul></nav><div class="src"><a href="https://github.com/pixagram-blockchain/information/blob/main/17-marketplace/nfts-and-marketplace.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#code"/></svg>View the Markdown</a><a href="https://github.com/pixagram-blockchain/information/edit/main/17-marketplace/nfts-and-marketplace.md"><svg class="icon sm" aria-hidden="true"><use href="../../assets/icons.svg#edit"/></svg>Suggest a change</a></div></aside>
 </div>
 <footer class="footer">
   <div class="footer-in">
@@ -396,6 +513,7 @@
           <li><a href="../../wiki/index.html">Wiki</a></li>
           <li><a href="../../explorer/">Explorer</a></li>
           <li><a href="../../witness.html">Witness setup</a></li>
+          <li><a href="../../bigmac.html">Big Mac prices</a></li>
           <li><a href="../../skill/SKILL.md" download="SKILL.md">SKILL.md</a></li>
         </ul>
       </div>
