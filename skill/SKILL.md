@@ -23,8 +23,9 @@ independent full nodes on the same chain and answer identically — each runs th
 full stack, so `bridge.*` and `network_broadcast_api` work on all of them.
 
 There is no testnet endpoint. `pixagram.dev` appears in older documentation and
-in the built-in `--rpc` default of `bigmac-feed`; it no longer serves an API and
-now resolves to GitHub Pages, so always pass the RPC endpoint explicitly.
+was the built-in `--rpc` default of `bigmac-feed` before v1.1.0 (from v1.1.0 it is
+`https://api.pixagram.com`); it no longer serves an API and now resolves to GitHub
+Pages. Pass the RPC endpoint explicitly anyway.
 
 All of these serve full Hive-compatible JSON-RPC. `bridge.*`, `follow_api.*`, `tags_api.*` and select `condenser_api.*` social methods are routed to the social indexer behind the same endpoint: **Pixamind** 1.0.0 on a node at 1.31.1, Hivemind 1.28.8 on a node still at 1.30.1. Pixamind answers Hivemind's methods with the same parameters and results and adds the `pixamind_*` namespaces ([Hardfork 31](#hardfork-31--native-nfts-the-voting-bar-the-author-reward-curve)).
 

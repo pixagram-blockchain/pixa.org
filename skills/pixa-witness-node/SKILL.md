@@ -104,7 +104,7 @@ Keep local settings in `docker-compose.override.yml` (repeat the repo's three `c
 services:
   bigmac-feed:
     image: pixarex/bigmac-feed:v1.4.0
-    command: [--witness=${WITNESS_ACCOUNT}, --rpc=http://pixagram:7777, --interval=1h, --country=CH]
+    command: [--witness=${WITNESS_ACCOUNT}, --rpc=http://pixacore:7777, --interval=1h, --country=CH]
 ```
 
 Then `docker compose up -d bigmac-feed` (not `restart`, which keeps the old command). The feed publishes through
