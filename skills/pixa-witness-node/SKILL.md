@@ -84,8 +84,10 @@ Each witness states how many PIXA one **local Big Mac (pick-up price)** costs; t
 the scheduled witnesses hourly, conversions use the median of the last 84 samples.
 
 - **Version**: the latest release is **v1.6.0** (`pixarex/bigmac-feed:v1.6.0`, 2026-12-15; `:latest` follows
-  it). The `pixa-node-witness` repo pins **v1.5.0** (as of 2026-12-16, commit `1ef85bc`). The two differ only for
-  a country without a price row and in how the server's country is detected. Dry-run before switching.
+  it). The `pixa-node-witness` repo pins it since its pull request 9 (December 2026); it pinned v1.5.0 from
+  2026-12-14 (commit `1ef85bc`) and v1.3.0 before. v1.6.0 differs from v1.5.0 only for a country without a
+  price row and in how the server's country is detected. A stack that has not pulled since still runs the
+  older feed: `git pull && docker compose up -d bigmac-feed` moves it, and the node keeps running.
 - PIXA is valued on **two markets** by default (`--pair`, since v1.5.0), never at the last trade:
   - `coinstore:PIXAUSDT`, at the **order-book fair value**: impact mid of a `--impact-size` 1000 PIXA order,
     held inside the spread; spread ≤ `--max-spread` 25%;
@@ -117,13 +119,12 @@ docker run --rm pixarex/bigmac-feed:v1.6.0 --dry-run --once --witness=your-accou
 # Dry run: would publish 1.000 PXS = … PIXA for your-account
 ```
 
-Keep local settings in `docker-compose.override.yml` (repeat the repo's three `command` lines, then yours);
-`image:` there runs v1.6.0 before the repo pins it:
+Keep local settings in `docker-compose.override.yml` (repeat the repo's three `command` lines, then yours).
+An `image:` line there overrides the repo's pin: take it out unless you mean to hold a version.
 
 ```yaml
 services:
   bigmac-feed:
-    image: pixarex/bigmac-feed:v1.6.0
     command: [--witness=${WITNESS_ACCOUNT}, --rpc=http://pixacore:7777, --interval=1h, --country=CH]
 ```
 
@@ -196,7 +197,7 @@ If the pull fails, stop: the old node is still producing and nothing has changed
 | `Headblock and statefile are inconsistent` | replay (`HIVED_EXTRA_ARGS=--replay-blockchain`) |
 | Registered but never scheduled | approval below 1% of all VESTS (HF30 floor) |
 | Feed: `no row for XX in the price file, so XX (estimate: …) = … is an estimate` | v1.6.0, not an error: the feed publishes with its region's median. Report the price you pay, or set `--bigmac-price` |
-| Feed: `no pick-up price for XX in the price file yet` | v1.4.0, v1.5.0 or `--estimate=false`: nothing is published. Set `--bigmac-price` or move to v1.6.0, and report your price |
+| Feed: `no pick-up price for XX in the price file yet` | v1.4.0, v1.5.0 or `--estimate=false`: nothing is published. Set `--bigmac-price`, or move to v1.6.0 with `git pull && docker compose up -d bigmac-feed`, and report your price |
 | Feed: `cannot tell which country this server is in` | set `--country` or `--bigmac-price` |
 | Feed: `WARNING: no fair value: coinstore PIXAUSDT: spread … is wider than --max-spread` (or `pixa.markets …`) | that market is left out this hour; from v1.5.0 the feed publishes from the other one |
 | Feed: `no PIXA fair value from any of the … market(s)` | no market has a fair value this hour; nothing to do, the previous feed stands |
