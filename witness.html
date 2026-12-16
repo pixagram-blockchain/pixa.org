@@ -399,20 +399,29 @@ client.broadcast.sendOperations(ops, PrivateKey.fromString(ACTIVE_WIF))
 <section id="s7" class="step">
   <h2><span class="n">7</span><span>Price feed</span></h2>
   <p>PXS, Pixa Supra, promises no price: it is a Big Mac referenced supracoin. Whenever the chain converts between PXS and PIXA — treasury payouts, the printed value of rewards — it uses the median of the prices the witnesses publish. A witness that publishes none, or one older than seven days, is flagged on the status page.</p>
-  <p>Each feed says how many PIXA buy one Big Mac where the witness runs, and no currency is privileged. The <code>bigmac-feed</code> container in your stack, <code>pixarex/bigmac-feed:v1.3.0</code>, works it out every hour:</p>
+  <p>Each feed says how many PIXA buy one Big Mac where the witness runs, and no currency is privileged. The <code>bigmac-feed</code> container in your stack works it out every hour. Its latest release is v1.6.0, of 15 December 2026, published as <code>pixarex/bigmac-feed:v1.6.0</code>:</p>
   <ol>
-    <li>the local price of a Big Mac, in the local currency, for the country your server is in, from The Economist's index;</li>
-    <li>the fair value of PIXA on the PIXA/USDT order book: the average price of selling and of buying 1,000 PIXA, held inside the spread. Never the last trade, which a single 1-PIXA order can move;</li>
+    <li>the pick-up price of a Big Mac in the country your server is in, in that country's own currency, from <a href="bigmac.html">Pixa's own price file</a>. A country or territory nobody has reported yet gets an estimate: the median of the prices of its region, converted into its own currency;</li>
+    <li>the fair value of PIXA on two markets, never the last trade, which a single 1-PIXA order can move. On Coinstore's PIXA/USDT order book: the average price of selling and of buying 1,000 PIXA, held inside the spread. On the WPIXA / SWAP.HIVE pool of <a href="https://pixa.markets">Pixa Markets</a>: the day's average price when at least 1,000 PIXA traded, otherwise the pool's own price. With both, their average; with one, that one;</li>
     <li>that value converted into the Big Mac's currency at the day's rate, then Big Mac ÷ PIXA, published through your own node.</li>
   </ol>
   <p>Try it first. A dry run needs no key and broadcasts nothing:</p>
-<pre class="has-copy"><code>docker run --rm pixarex/bigmac-feed:v1.3.0 --dry-run --once --witness=<span class="v">your-account</span>
-<span class="c"># Big Mac in United States = 6.22 USD (as of 2026-07-01) | PIXA = 0.138513 USDT [coinstore PIXAUSDT: …] → 1 PXS = 44.906 PIXA</span></code></pre>
-  <p>The detected country is your server's, which may not be yours. To set it, add <code>--country=CH</code> (any ISO code), or the price you pay, <code>--bigmac-price="7.30 CHF"</code>, in a <code>docker-compose.override.yml</code> that repeats the service's three <code>command</code> lines. Pixa also keeps its own file of pick-up prices, which the feed reads from version 1.4.0: see <a href="bigmac.html">Big Mac prices</a>. Then reload only that container:</p>
+<pre class="has-copy"><code>docker run --rm pixarex/bigmac-feed:v1.6.0 --dry-run --once --witness=<span class="v">your-account</span>
+<span class="c"># one line of the log, wrapped here:</span>
+<span class="c"># Big Mac in US = 6.22 USD (pick-up price as of 2026-09-30)</span>
+<span class="c">#   | PIXA = … USDT [coinstore PIXAUSDT: …]</span>
+<span class="c">#   | PIXA = … USD [pixa.markets WPIXA:SWAP.HIVE: …]</span>
+<span class="c">#   | median PIXA = … USD → 1 PXS = … PIXA</span>
+<span class="c"># Dry run: would publish 1.000 PXS = … PIXA for your-account</span></code></pre>
+  <p>The detected country is your server's, which may not be yours. To set it, add <code>--country=CH</code> (any ISO code), or the price you pay, <code>--bigmac-price="7.30 CHF"</code>, in a <code>docker-compose.override.yml</code> that repeats the service's three <code>command</code> lines. If the dry run calls your country's price an estimate, <a href="https://github.com/pixagram-blockchain/bigmac-feed#reporting-a-price">report the price you pay</a>: once its row is published, it replaces the estimate for every witness there. All the prices the feed reads are on <a href="bigmac.html">Big Mac prices</a>. Then reload only that container:</p>
 <pre class="has-copy"><code>docker compose up -d bigmac-feed
 docker compose logs -f bigmac-feed     <span class="c"># Feed published by your-account: 1.000 PXS = … PIXA</span></code></pre>
-  <p>There is no reference price to keep in line any more: witnesses in different countries publish different feeds by design, and the chain takes their median. When the book is too thin to read — one side empty, or a spread above 25% — the feed publishes nothing that hour and the chain keeps your last one. Coming from v1.0.x? <code>git pull</code> brings the new image and drops <code>--token-price</code>; delete any override that still pins an older feed. Every step with its expected output is in <a href="wiki/node-operators/become-a-witness.html#5-publish-the-price-feed">Become a Witness</a>, and how the median is made in <a href="wiki/pixa-supra/oracle-and-price-feed.html">Oracle and Price Feed</a>.</p>
-  <p>The signed transaction never passes through a third party: the feed talks to hived over the internal Compose network, which is why the witness config loads <code>database_api</code>, <code>condenser_api</code> and <code>network_broadcast_api</code> alongside the <code>witness</code> plugin. Its only outside requests are reads: the index, the order book, exchange rates and, once at start-up, your server's country. If you publish your feed by other means, remove the service.</p>
+  <aside class="note"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#info"/></svg><div>
+    <strong class="h">Which version your stack runs</strong>
+    <p>The witness repository pins <code>pixarex/bigmac-feed:v1.5.0</code>, as of 16 December 2026. It differs from v1.6.0 in two ways. In a country without a price it publishes nothing until you set <code>--bigmac-price</code>, where v1.6.0 publishes with an estimate; and it asks one service for your server's country, where v1.6.0 asks three in turn. To run v1.6.0 before the repository moves to it, add <code>image: pixarex/bigmac-feed:v1.6.0</code> to the same override file, and take the line out again once <code>git pull</code> brings a newer one.</p>
+  </div></aside>
+  <p>There is no reference price to keep in line any more: witnesses in different countries publish different feeds by design, and the chain takes their median. When a market is too thin to read — an order book with one side empty or a spread above 25%, a pool whose bridge is closed — the feed leaves it out and publishes from the other one. When neither can be read, it publishes nothing that hour and the chain keeps your last one. Coming from v1.0.x? <code>git pull</code> brings the new image and drops <code>--token-price</code>; delete any override that still pins an older feed. Every step with its expected output is in <a href="wiki/node-operators/become-a-witness.html#5-publish-the-price-feed">Become a Witness</a>, written for v1.3.0, and how the median is made in <a href="wiki/pixa-supra/oracle-and-price-feed.html">Oracle and Price Feed</a>.</p>
+  <p>The signed transaction never passes through a third party: the feed talks to hived over the internal Compose network, which is why the witness config loads <code>database_api</code>, <code>condenser_api</code> and <code>network_broadcast_api</code> alongside the <code>witness</code> plugin. Its only outside requests are reads: the price file, the two markets, Hive's median price, exchange rates and your server's country. If you publish your feed by other means, remove the service.</p>
 </section>
 
 <!-- ============================================================================ -->
@@ -501,7 +510,10 @@ crontab -e
       <tr><td><code>https://</code> fails, Caddy logs ACME errors</td><td>DNS not pointing here yet, or 80/443 closed</td><td>Fix DNS or firewall; Caddy retries by itself</td></tr>
       <tr><td>Jussi restarts for a minute after boot</td><td>It resolves Pixamind's address while Pixamind is still starting</td><td>Nothing — wait</td></tr>
       <tr><td>Feed container logs an error every hour</td><td>Account not yet registered as witness, or wrong key in <code>.env</code></td><td>Finish step 6; check that <code>.env</code> holds the <b>active</b> key</td></tr>
-      <tr><td>Feed logs <code>no fair value</code> and publishes nothing</td><td>The PIXA order book is one-sided or its spread is above 25% this hour</td><td>Nothing — the chain keeps your last feed for up to seven days</td></tr>
+      <tr><td>Feed logs <code>WARNING: no fair value</code> for one market, then publishes</td><td>That market cannot be read this hour: an order book with one side empty or a spread above 25%, or a pool whose bridge is closed or whose reading is stale</td><td>Nothing — the feed publishes from the other market</td></tr>
+      <tr><td>Feed logs <code>no PIXA fair value from any of the 2 market(s)</code> and publishes nothing</td><td>Neither market can be read this hour</td><td>Nothing — the chain keeps your last feed for up to seven days</td></tr>
+      <tr><td>Feed logs that your Big Mac price <code>is an estimate</code></td><td>Your country has no row in the price file yet; from v1.6.0 the feed publishes with the median of its region</td><td><a href="https://github.com/pixagram-blockchain/bigmac-feed#reporting-a-price">Report the price you pay</a>, or set <code>--bigmac-price</code></td></tr>
+      <tr><td>Feed logs <code>no pick-up price for … in the price file yet</code> and publishes nothing</td><td>The same, on v1.4.0 or v1.5.0</td><td>Set <code>--bigmac-price</code>, or run v1.6.0 (step 7); report the price you pay</td></tr>
       <tr><td>Disk almost full</td><td>The chain grew, or logs did</td><td>Resize the volume; the block log must never be deleted</td></tr>
     </tbody>
   </table></div>
@@ -512,7 +524,7 @@ crontab -e
   <h2>Before you announce</h2>
   <ul class="check">
     <li><input class="cb" type="checkbox" id="c1"><label for="c1">The node logs <code>Generated block</code> and the status page shows you producing with a flat missed count.</label></li>
-    <li><input class="cb" type="checkbox" id="c2"><label for="c2">Your price feed is published, less than an hour old, and its log line names the Big Mac and the market you expect.</label></li>
+    <li><input class="cb" type="checkbox" id="c2"><label for="c2">Your price feed is published, less than an hour old, and its log line names the Big Mac and the markets you expect.</label></li>
     <li><input class="cb" type="checkbox" id="c3"><label for="c3"><code>config.ini</code> and <code>.env</code> are <code>chmod 600</code>, backed up in a password manager, and not in any git commit.</label></li>
     <li><input class="cb" type="checkbox" id="c4"><label for="c4">Password login and root login over SSH are off; the provider firewall allows only the ports in step 1.</label></li>
     <li><input class="cb" type="checkbox" id="c5"><label for="c5"><code>timedatectl</code> says the clock is synchronised.</label></li>
@@ -551,7 +563,8 @@ crontab -e
       <tr><td>Power-down</td><td>13 weekly instalments</td></tr>
       <tr><td>Chain ID</td><td><code>706978616772616d000000000000000000000000000000000000000000000000</code> (ASCII "pixagram", padded)</td></tr>
       <tr><td>Key prefix</td><td><code>PIX</code></td></tr>
-      <tr><td>Node software</td><td>Release 1.31.1, for hardfork 31 (21 December 2026, 12:00 UTC); hardfork 30 active since block 949330. Images <code>pixarex/pixacore:1.31.1</code>, <code>pixarex/haf:1.31.1</code>, <code>pixarex/pixamind:1.0.0</code>, <code>pixarex/bigmac-feed:v1.3.0</code>. Up to 1.30.1 they were <code>pixadock/pixagram</code>, <code>pixadock/pixagram-haf</code> and <code>pixadock/hivemind</code>.</td></tr>
+      <tr><td>Node software</td><td>Release 1.31.1, for hardfork 31 (21 December 2026, 12:00 UTC); hardfork 30 active since block 949330. Images <code>pixarex/pixacore:1.31.1</code>, <code>pixarex/haf:1.31.1</code>, <code>pixarex/pixamind:1.0.0</code>. Up to 1.30.1 they were <code>pixadock/pixagram</code>, <code>pixadock/pixagram-haf</code> and <code>pixadock/hivemind</code>.</td></tr>
+      <tr><td>Price feed</td><td><code>bigmac-feed</code> v1.6.0, of 15 December 2026: image <code>pixarex/bigmac-feed:v1.6.0</code>. The witness repository pins v1.5.0, as of 16 December 2026 (step 7).</td></tr>
     </tbody>
   </table></div>
 
@@ -559,7 +572,7 @@ crontab -e
   <ul>
     <li><a href="https://github.com/pixagram-blockchain/pixa-node-witness">pixagram-blockchain/pixa-node-witness</a> — the two-container witness stack used in steps 5–7</li>
     <li><a href="https://github.com/pixagram-blockchain/pixa-node-api">pixagram-blockchain/pixa-node-api</a> — the full API node stack used in step 8</li>
-    <li><a href="https://github.com/pixagram-blockchain/bigmac-feed">pixagram-blockchain/bigmac-feed</a> — the price feed publisher and its flags</li>
+    <li><a href="https://github.com/pixagram-blockchain/bigmac-feed">pixagram-blockchain/bigmac-feed</a> — the price feed publisher, its flags and releases, and the Big Mac price file</li>
     <li><a href="https://pixagram.com/witness-status/">pixagram.com/witness-status</a> — live schedule, missed blocks, feeds, versions; <a href="https://github.com/pixagram-blockchain/witness-status">source and CLI</a></li>
     <li><a href="https://github.com/pixagram-blockchain/pixaclient">pixagram-blockchain/pixaclient</a> — dpixa, the client library used by the registration script</li>
     <li><a href="https://developers.hive.io/">developers.hive.io</a> — everything not covered here works exactly as on Hive, with PIXA for HIVE and PXS for HBD</li>

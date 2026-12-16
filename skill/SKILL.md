@@ -38,7 +38,16 @@ Use the published images when a local Pixagram node, HAF node, social indexer, o
 | `pixarex/pixacore:1.31.1` | Main blockchain node (`hived`) and CLI wallet — the release for hardfork 31 |
 | `pixarex/haf:1.31.1` | HAF node (`hived` + PostgreSQL 17 indexer) |
 | `pixarex/pixamind:1.0.0` | Pixamind setup, sync, and social and NFT API server; takes Hivemind's place (needs HAF 1.31.1) |
-| `pixarex/bigmac-feed:v1.3.0` | Witness price feed publisher |
+| `pixarex/bigmac-feed:v1.6.0` | Witness price feed publisher — the latest release, 2026-12-15 |
+
+`bigmac-feed` has its own version numbers and its own releases: [`pixagram-blockchain/bigmac-feed`](https://github.com/pixagram-blockchain/bigmac-feed), whose README holds the flags and the rules. What a feed does depends on its version, and witnesses do not all run the same one: check the image tag of a stack before describing its feed (`pixa-node-witness` pinned v1.5.0 on 2026-12-16).
+
+| Since | The feed |
+|---|---|
+| v1.3.0 (2026-10-30) | values PIXA at the order book's fair value, never the last trade, and prices the Big Mac in its own currency: no currency is privileged |
+| v1.4.0 (2026-11-20) | reads the Big Mac's pick-up price per country from Pixa's own file, `latest.csv` in its repository ([pixa.org/bigmac.html](https://pixa.org/bigmac.html)), not from The Economist's index |
+| v1.5.0 (2026-12-14) | values PIXA on two markets, Coinstore's PIXA/USDT order book and the WPIXA / SWAP.HIVE pool on [Pixa Markets](https://pixa.markets): their average, or the one that answers when the other gives no fair value |
+| v1.6.0 (2026-12-15) | runs in any country or territory: one with no row in `latest.csv` gets an estimate in its own currency, the median of the rows of its region, where v1.4.0 and v1.5.0 published nothing |
 
 Up to 1.30.1 the images were `pixadock/pixagram:1.30.1`, `pixadock/pixagram-haf:1.30.1` and `pixadock/hivemind:1.28.8`. A node that has not been upgraded still runs them; they stop at hardfork 31.
 
@@ -337,7 +346,7 @@ The guard runs at two levels: per-evaluator, and a blanket check in `apply_opera
 | Total VESTS | **100,000,000** (75M `pixa.rex` + 25M `pixa.team`) |
 | Liquid PXS | **245,098.039** (in `pixa.omnibus`) |
 | **VESTS : PIXA at genesis** | **1 : 1** in display units (= 1,000,000 raw microVESTS per display PIXA). Macro: `HIVE_INITIAL_VESTING_PRICE = VEST_price(1000, 1)`. Diverges from Hive/Steem's historical `1 STEEM ≈ 0.0018 VESTS` genesis ratio. |
-| **Genesis median feed** | `1 PXS = 102 PIXA` seeded in source so conversions work before witnesses publish. Witnesses now publish their own readings: `bigmac-feed` v1.3.0 prices a local Big Mac against PIXA's order book instead of a fixed reference price. On 2026-11-03 the 21 feeds ranged from 31.731 to 70.792 PIXA per PXS, seven still held the old placeholder, and the median was 51.000. Read it from `get_current_median_history_price`. The median in force lags: it is the median of up to 84 hourly samples, so it tracks a change over hours rather than immediately. |
+| **Genesis median feed** | `1 PXS = 102 PIXA` seeded in source so conversions work before witnesses publish. Witnesses now publish their own readings with `bigmac-feed` (latest release v1.6.0, see [Docker images](#docker-images)): the pick-up price of a Big Mac in the witness's country, in that country's currency, divided by PIXA's fair value on the markets, instead of a fixed reference price. The feeds differ by design and the value moves, so never assume one. On 2026-11-03 the 21 feeds ranged from 31.731 to 70.792 PIXA per PXS, seven still held the old placeholder, and the median was 51.000; on 2026-12-16 they ranged from 51.000 to 2,221.474 and `get_current_median_history_price` returned 1,121.857. Read it from that method. The median in force lags: it is the median of up to 84 hourly samples, so it tracks a change over hours rather than immediately. |
 
 Unlike upstream Hive, the VESTS:PIXA ratio stays ~flat over time: Pixagram sets `vesting_reward_percent = 0`, so no inflation is added to `total_vesting_fund_pixa` without also issuing VESTS. All vesting-fund growth comes from power-ups and reward payouts that mint VESTS at the prevailing ratio (ratio-preserving). There is no passive staking yield — see [Monetary policy](#monetary-policy--zero-passive-yield-by-design) above.
 

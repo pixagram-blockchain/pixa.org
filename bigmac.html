@@ -100,19 +100,20 @@
     <li><strong>The burger on its own</strong>, never the menu or meal.</li>
     <li><strong>The price a customer pays</strong>, in the country's own currency. No currency and no country is privileged.</li>
     <li><strong>A source someone else can check</strong>: McDonald's own price list or announcement, a count of restaurant prices that says how it was made, a press report of a restaurant price, a price a witness read in the McDonald's app or at the counter, with the place and the day, or, for a country nobody has read yet, The Economist's latest Big Mac index.</li>
-    <li><strong>No row without a source.</strong> A country that is not listed has no pick-up price anyone could check yet, and no other country's price stands in for it.</li>
+    <li><strong>No row without a source.</strong> A country that is not listed has no pick-up price anyone could check yet, and no other country's price is written in for it. The feed estimates its price when it runs instead: see <a href="#missing">a country without a row</a>.</li>
   </ul>
   <aside class="note"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#info"/></svg><div>
     <strong class="h">Your country is missing, or its price is old</strong>
-    <p>Read the price of a Big Mac on its own at your restaurant: in the McDonald's app, start an order to collect there. Then <a href="https://github.com/pixagram-blockchain/bigmac-feed#reporting-a-price">add it to the file</a>. Several restaurants make a better row than one.</p>
+    <p>Read the price of a Big Mac on its own at your restaurant: in the McDonald's app, start an order to collect there. Then <a href="https://github.com/pixagram-blockchain/bigmac-feed#reporting-a-price">add it to the file</a>. Several restaurants make a better row than one. Until your country has a row, the feed prices it with an estimate from its region.</p>
   </div></aside>
 </section>
 
 <!-- ============================================================================ -->
 <section id="feed">
   <h2>How the feed uses it</h2>
-  <p>Each witness publishes how many PIXA the chain should count for one PXS, and the chain uses the median of those feeds. Starting with version 1.4.0, <a href="https://github.com/pixagram-blockchain/bigmac-feed"><code>bigmac-feed</code></a> takes the <code>median</code> of the witness's own country from <code>latest.csv</code>, divides it by PIXA's fair value in the same currency, and publishes the result. A witness on an earlier version still reads The Economist's index.</p>
-  <p>A witness whose country has no row states the price it pays with <code>--bigmac-price</code>. The feed never borrows another country's price.</p>
+  <p>Each witness publishes how many PIXA the chain should count for one PXS, and the chain uses the median of those feeds. <a href="https://github.com/pixagram-blockchain/bigmac-feed"><code>bigmac-feed</code></a>, at version 1.6.0 since 15 December 2026, takes the <code>median</code> of the witness's own country from <code>latest.csv</code>, divides it by PIXA's fair value in the same currency, and publishes the result. It has read this file since version 1.4.0; a witness on an earlier version still reads The Economist's index.</p>
+  <p id="missing"><strong>A country or territory without a row</strong> still gets a price from version 1.6.0, so the feed runs wherever the witness is. That price is an estimate: the median of the rows of its region, each converted into the territory's own currency at the day's rate. The region is its United Nations sub-region, such as Southern Europe or Western Africa; when fewer than three countries there have a row, the next wider one, up to the world. Montenegro has no row, for example: on 16 December 2026 the feed priced a Big Mac there at 5.225 EUR, the median of Spain, Greece, Croatia, Italy, Portugal and Slovenia.</p>
+  <p>An estimate is worked out once a day, logged as an estimate, and never written to the file: a reported price replaces it as soon as its row is published. A witness can also state the price it pays with <code>--bigmac-price</code>, or turn the estimate off with <code>--estimate=false</code>. Versions 1.4.0 and 1.5.0 publish nothing for such a country until the witness states a price.</p>
   <p class="muted">Exchange rates on this page come from <a href="https://frankfurter.dev">Frankfurter</a>, which blends the reference rates central banks publish. They only convert the display; the files hold local prices and nothing else. Rows sourced to The Economist use its <a href="https://github.com/TheEconomist/big-mac-data">Big Mac index data</a>, © The Economist, under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
 </section>
 
