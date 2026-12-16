@@ -83,27 +83,47 @@ await client.broadcast.sendOperations([["witness_update", {
 Each witness states how many PIXA one **local Big Mac (pick-up price)** costs; the chain takes the median of
 the scheduled witnesses hourly, conversions use the median of the last 84 samples.
 
-- PIXA is valued at the **order-book fair value** (impact mid of a `--impact-size` 1000 PIXA order, held inside
-  the spread; spread ≤ `--max-spread` 25%) on `coinstore:PIXAUSDT` by default, never the last trade.
-- The Big Mac comes from `--bigmac-price "7.30 CHF"` > `--country DE` (or `EUZ`) > the server's IP country,
-  read from `latest.csv` in the `bigmac-feed` repo (falls back to the last fetched copy, then the copy built
-  into the binary). A country without a row **fails the round**; it never falls back to the US.
-- No fair value or no FX rate → nothing is published that hour; the chain keeps your previous feed (7 days).
-- **Version**: current release is **v1.4.0** (`pixarex/bigmac-feed:v1.4.0`, 2026-11-20: own price file,
-  per-country euro rows, no US fallback). The `pixa-node-witness` repo still pins v1.3.0 (as of 2026-12-11). Dry-run
-  before switching; if your country has no row, set `--bigmac-price` and report a price (issue form in the
-  `bigmac-feed` repo).
+- **Version**: the latest release is **v1.6.0** (`pixarex/bigmac-feed:v1.6.0`, 2026-12-15; `:latest` follows
+  it). The `pixa-node-witness` repo pins **v1.5.0** (as of 2026-12-16, commit `1ef85bc`). The two differ only for
+  a country without a price row and in how the server's country is detected. Dry-run before switching.
+- PIXA is valued on **two markets** by default (`--pair`, since v1.5.0), never at the last trade:
+  - `coinstore:PIXAUSDT`, at the **order-book fair value**: impact mid of a `--impact-size` 1000 PIXA order,
+    held inside the spread; spread ≤ `--max-spread` 25%;
+  - `pixamarkets:WPIXA:SWAP.HIVE`, the pool on Hive Engine as [pixa.markets](https://pixa.markets) reports it:
+    the day's VWAP when at least `--impact-size` PIXA traded in 24 h, else the pool's spot price. It counts
+    only while the WPIXA bridge is open and covered and the reading is under 15 minutes old; SWAP.HIVE is
+    valued at Hive's median HIVE price.
+
+  Both answer → their average. One fails → the other alone, and the log says why (`WARNING: no fair value: …`).
+  `--pair=coinstore:PIXAUSDT` keeps to the order book, as up to v1.4.0.
+- The Big Mac comes from `--bigmac-price "7.30 CHF"` > `--country DE` (or `EUZ`) > the server's IP country
+  (ipinfo.io, then ipwho.is, then country.is), read from `latest.csv` in the `bigmac-feed` repo (falls back to
+  the last fetched copy, then the copy built into the binary).
+- A country or territory **without a row** gets an **estimate** since v1.6.0: the median of the rows of its
+  UN M49 sub-region (at least three, else the wider region, the continent, the world), each converted into
+  its own currency at the day's rate. It is computed once a day, logged as an estimate, and never written to
+  the file: report the price you pay to replace it (issue form in the `bigmac-feed` repo). `--estimate=false`
+  fails the round instead, as v1.4.0 and v1.5.0 do. It never falls back to the US.
+- No market with a fair value, no FX rate, or a server whose country cannot be told → nothing is published
+  that hour; the chain keeps your previous feed (7 days).
 
 ```bash
-docker run --rm pixarex/bigmac-feed:v1.4.0 --dry-run --once --witness=your-account   # no key needed
+docker run --rm pixarex/bigmac-feed:v1.6.0 --dry-run --once --witness=your-account   # no key needed
+# one line of the log, wrapped here:
+# Big Mac in US = 6.22 USD (pick-up price as of 2026-09-30)
+#   | PIXA = … USDT [coinstore PIXAUSDT: …]
+#   | PIXA = … USD [pixa.markets WPIXA:SWAP.HIVE: …]
+#   | median PIXA = … USD → 1 PXS = … PIXA
+# Dry run: would publish 1.000 PXS = … PIXA for your-account
 ```
 
-Keep local settings in `docker-compose.override.yml` (repeat the repo's three `command` lines, then yours):
+Keep local settings in `docker-compose.override.yml` (repeat the repo's three `command` lines, then yours);
+`image:` there runs v1.6.0 before the repo pins it:
 
 ```yaml
 services:
   bigmac-feed:
-    image: pixarex/bigmac-feed:v1.4.0
+    image: pixarex/bigmac-feed:v1.6.0
     command: [--witness=${WITNESS_ACCOUNT}, --rpc=http://pixacore:7777, --interval=1h, --country=CH]
 ```
 
@@ -175,6 +195,9 @@ If the pull fails, stop: the old node is still producing and nothing has changed
 | `Blockchain config from shared memory file mismatch` | image version changed: forced replay |
 | `Headblock and statefile are inconsistent` | replay (`HIVED_EXTRA_ARGS=--replay-blockchain`) |
 | Registered but never scheduled | approval below 1% of all VESTS (HF30 floor) |
-| Feed: `no pick-up price for XX in the price file yet` or `cannot tell which country this server is in` | set `--country` or `--bigmac-price`, and report your price |
-| Feed: `no PIXA fair value from any of the … market(s)` | thin book; nothing to do, the previous feed stands |
+| Feed: `no row for XX in the price file, so XX (estimate: …) = … is an estimate` | v1.6.0, not an error: the feed publishes with its region's median. Report the price you pay, or set `--bigmac-price` |
+| Feed: `no pick-up price for XX in the price file yet` | v1.4.0, v1.5.0 or `--estimate=false`: nothing is published. Set `--bigmac-price` or move to v1.6.0, and report your price |
+| Feed: `cannot tell which country this server is in` | set `--country` or `--bigmac-price` |
+| Feed: `WARNING: no fair value: coinstore PIXAUSDT: spread … is wider than --max-spread` (or `pixa.markets …`) | that market is left out this hour; from v1.5.0 the feed publishes from the other one |
+| Feed: `no PIXA fair value from any of the … market(s)` | no market has a fair value this hour; nothing to do, the previous feed stands |
 | Your neighbours miss blocks after your slot | your clock is slow: fix NTP |

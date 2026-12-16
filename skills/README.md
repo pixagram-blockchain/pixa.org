@@ -4,7 +4,8 @@ Six skill files that give Claude Code, Codex and similar agents working knowledg
 ecosystem: how the repositories fit together, where the documentation lives, how to build applications, and
 how to run witness and API nodes. They are written against the code of `pixacore`, `haf`, `pixamind`,
 `pixaclient`, `bigmac-feed`, `pixa-node-witness` and `pixa-node-api` at their `main` branches of 2026-12-10/11, brought up to the releases of 2026-12-12, and cover
-hardfork 31 (release 1.31.1, mainnet 2026-12-21 12:00 UTC).
+hardfork 31 (release 1.31.1, mainnet 2026-12-21 12:00 UTC). The price feed is described as of `bigmac-feed`
+v1.6.0, released on 2026-12-15.
 
 | Skill | Load it when |
 |---|---|
@@ -43,4 +44,6 @@ The agent should load `pixa-ecosystem` and answer `pixacore`, Monday 2026-12-21 
 
 The skills quote versions and dates. When a release, an image tag or an npm version changes, update the
 "as of" lines (search for `2026-12-11`), above all in `pixa-hf31` ("Release state to verify") and the image
-tables of `pixa-witness-node` and `pixa-api-node`. Trust the code over these files when they disagree.
+tables of `pixa-witness-node` and `pixa-api-node`. The price feed has its own releases: when `bigmac-feed`
+moves, search for its version (`v1.6.0`) in `pixa-witness-node` and `pixa-ecosystem`, and in `../skill/SKILL.md`
+through its own repository. Trust the code over these files when they disagree.
