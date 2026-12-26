@@ -2,17 +2,18 @@
 
 Six skill files that give Claude Code, Codex and similar agents working knowledge of the Pixa blockchain
 ecosystem: how the repositories fit together, where the documentation lives, how to build applications, and
-how to run witness and API nodes. They are written against the code of `pixacore`, `haf`, `pixamind`,
+how to run witness and API nodes. They are written against the code of `pixacore`, `paf`, `pixamind`,
 `pixaclient`, `bigmac-feed`, `pixa-node-witness` and `pixa-node-api` at their `main` branches of 2026-12-10/11, brought up to the releases of 2026-12-12, and cover
 hardfork 31 (release 1.31.1, mainnet 2026-12-21 12:00 UTC). The price feed is described as of `bigmac-feed`
-v1.6.0, released on 2026-12-15.
+v1.6.0, released on 2026-12-15. PAF and PAFAH are the names Pixagram's forks of HAF and HAfAH took on 2026-12-26;
+the repository `paf` was `haf` until then.
 
 | Skill | Load it when |
 |---|---|
 | [`pixa-ecosystem`](pixa-ecosystem/SKILL.md) | Always first: the repository map, where each document lives, deltas from Hive, which skill next |
-| [`pixa-architecture`](pixa-architecture/SKILL.md) | How hived, witnesses, HAF, Pixamind, the gateway and clients fit; where data lives; economic design |
+| [`pixa-architecture`](pixa-architecture/SKILL.md) | How hived, witnesses, PAF, Pixamind, the gateway and clients fit; where data lives; economic design |
 | [`pixa-hf31`](pixa-hf31/SKILL.md) | NFTs, the 3% voting bar, the capped_quadratic reward curve, Pixa field names, upgrade checklists |
-| [`pixa-app-development`](pixa-app-development/SKILL.md) | Reading and writing with `@pixagram/dpixa` or JSON-RPC, artworks, NFTs, payouts, HAF and Pixamind indexers |
+| [`pixa-app-development`](pixa-app-development/SKILL.md) | Reading and writing with `@pixagram/dpixa` or JSON-RPC, artworks, NFTs, payouts, PAF and Pixamind indexers |
 | [`pixa-witness-node`](pixa-witness-node/SKILL.md) | Setting up, registering, feeding, monitoring and upgrading a block producer |
 | [`pixa-api-node`](pixa-api-node/SKILL.md) | Deploying and upgrading a public API node, and moving from Hivemind to Pixamind |
 
