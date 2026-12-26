@@ -1,6 +1,6 @@
 ---
 name: pixa-app-development
-description: Use when building software on the Pixa blockchain - reading chain or social data, signing and broadcasting transactions with @pixagram/dpixa or another library, publishing artworks, minting and trading NFTs, computing votes and payouts, streaming blocks, or writing a HAF or Pixamind-based indexer.
+description: Use when building software on the Pixa blockchain - reading chain or social data, signing and broadcasting transactions with @pixagram/dpixa or another library, publishing artworks, minting and trading NFTs, computing votes and payouts, streaming blocks, or writing an indexer on PAF (Pixagram's HAF) or on Pixamind.
 ---
 
 # Building on Pixa
@@ -27,7 +27,7 @@ so Hive knowledge transfers; this skill is the list of things that do not.
 | Any language, read only | plain JSON-RPC over HTTPS |
 | Another language, signing | a Hive library where you can set chain ID and prefix, **after** the digest test below |
 | Offline keys | `cli_wallet -o` in `pixarex/pixacore:<version>` (`pixadock/pixagram:<version>` up to 1.30.1) |
-| SQL over the whole chain | a HAF database (see `pixa-api-node`) |
+| SQL over the whole chain | a PAF database (see `pixa-api-node`) |
 
 Do not use `@hiveio/dhive` to sign transfers: it writes Hive's legacy symbol bytes and refuses `PIXA`.
 
@@ -125,12 +125,12 @@ Rules: root post of the minter, never minted before; prices in PXS; royalty ≤ 
 72 KiB fixed at mint; `nft_buy` price must equal the ask; never-expiring offers read `1969-12-31T23:59:59`
 (use `nftTime()`). Operation spec: `pixacore/doc/devs/operations/37_nft.md`; indexer: `pixamind/docs/pixamind/NFT.md`.
 
-## Indexers and HAF apps
+## Indexers and apps on PAF
 
-- **HAF**: apps create a context (`hive.app_create_context`), consume block ranges with
-  `hive.app_next_iteration` (or `hive.app_next_block`), and keep state in their own schema; HAF rewinds it on micro-forks. Data in `hafd.*`;
+- **PAF** (Pixagram's HAF; its SQL interface is HAF's, unchanged): apps create a context (`hive.app_create_context`), consume block ranges with
+  `hive.app_next_iteration` (or `hive.app_next_block`), and keep state in their own schema; PAF rewinds it on micro-forks. Data in `hafd.*`;
   read through `hive.operations_view`, `hive.blocks_view`. Typed ops: `body::hafd.operation::hive.<op>`.
-  Docs: `haf/README.md`, `haf/src/hive_fork_manager/Readme.md`, `haf/doc/pixa_node_1.31.0.md`.
+  Docs: `paf/README.md`, `paf/src/hive_fork_manager/Readme.md`, `paf/doc/pixa_node_1.31.0.md`.
 - JSON in `body_value` keeps whatever names the node wrote at sync time; `coalesce` both spellings.
 - **Pixamind event outbox** (`pixamind_api.get_events`, cursor-paged, fork-safe, enable with
   `--pixamind-events`) is the simplest feed of social and NFT events for a service; event types in

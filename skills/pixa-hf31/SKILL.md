@@ -109,8 +109,8 @@ keys `hbd_interest_rate` / `hbd_exchange_rate` keep Hive's names (signed data). 
 - [ ] Accept both `hbd_*` and `pxs_*` field spellings when reading history.
 - [ ] Show minted posts as non-editable (`nft_minted: true` on every Pixamind post object).
 
-**Indexers and HAF apps**
-- [ ] Rebuild HAF on the 1.31 node (image `pixarex/haf:1.31.1`); on an existing database run the extension update
+**Indexers and apps on PAF** (Pixagram's HAF)
+- [ ] Rebuild PAF on the 1.31 node (image `pixarex/haf:1.31.1`); on an existing database run the extension update
       (`operation_types_update.sql`) so op types 37, 93, 94 exist.
 - [ ] `coalesce` both JSON spellings; typed columns (`hive.*_operation`) keep their names.
 - [ ] Handle never-expiring NFT offers (`1969-12-31T23:59:59`).
@@ -123,14 +123,14 @@ keys `hbd_interest_rate` / `hbd_exchange_rate` keep Hive's names (signed data). 
       `docker compose down --remove-orphans`, and fix override files and scripts that name it.
 
 **API node operators** (see `pixa-api-node`)
-- [ ] Move hived, HAF and the indexer together to `pixarex/pixacore:1.31.1`, `pixarex/haf:1.31.1`,
-      `pixarex/pixamind:1.0.0`; HAF and Pixamind sync again (about a quarter of an hour).
-- [ ] Services are renamed after their repositories: `pixacore`, `haf`, `pixamind_setup`, `pixamind_sync`,
-      `pixamind`.
+- [ ] Move hived, PAF and the indexer together to `pixarex/pixacore:1.31.1`, `pixarex/haf:1.31.1`,
+      `pixarex/pixamind:1.0.0`; PAF and Pixamind sync again (about a quarter of an hour).
+- [ ] Services are renamed after their repositories: `pixacore`, `paf`, `pixamind_setup`, `pixamind_sync`,
+      `pixamind`. The second was `haf` at 1.31.1 and became `paf` after its repository, renamed on 2026-12-26.
 
 ## Release state to verify (as of 2026-12-12)
 
-Released on 2026-12-12: pixacore `v1.31.1`, haf `v1.31.1`, pixamind `v1.0.0`; the images
+Released on 2026-12-12: pixacore `v1.31.1`, paf `v1.31.1` (the repository was `haf` then), pixamind `v1.0.0`; the images
 `pixarex/pixacore:1.31.1`, `pixarex/haf:1.31.1`, `pixarex/pixamind:1.0.0` on Docker Hub (the images are named
 after their repositories; up to 1.30.1 they were `pixadock/pixagram`, `pixadock/pixagram-haf`,
 `pixadock/hivemind`); `@pixagram/dpixa` 1.7.0 on npm (2026-12-11); the `pixa-node-witness` and `pixa-node-api`

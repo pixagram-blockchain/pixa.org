@@ -1,6 +1,6 @@
 ---
 name: pixa-architecture
-description: Use to explain or reason about how the Pixa blockchain is put together - hived, witnesses, HAF, Pixamind, the gateway and clients; what is consensus and what is an index; where each kind of data lives; how reads and writes travel; and Pixa's economic design compared with Hive.
+description: Use to explain or reason about how the Pixa blockchain is put together - hived, witnesses, PAF (Pixagram's HAF), Pixamind, the gateway and clients; what is consensus and what is an index; where each kind of data lives; how reads and writes travel; and Pixa's economic design compared with Hive.
 ---
 
 # Pixa architecture
@@ -14,7 +14,7 @@ Read `pixa-ecosystem` first for the repository map. This skill explains the runn
  ┌───────────────────────────┐   P2P :2001   ┌──────────────────────────────────┐
  │ witness node              │◄────────────► │ API node                         │
  │  hived + witness plugin   │               │  hived (chain API, 11 plugins)   │
- │  signing key in config.ini│               │  HAF = hived + sql_serializer ─► PostgreSQL (hafd.*, hive.*)
+ │  signing key in config.ini│               │  PAF = hived + sql_serializer ─► PostgreSQL (hafd.*, hive.*)
  │  bigmac-feed ─feed_publish┘               │                                  │      │
  └───────────────────────────┘               │  Pixamind sync ◄─────────────────┘      │ hivemind_app.*, pixamind.*
                                              │  Pixamind API (PostgREST or Rust) ◄─────┘
@@ -30,8 +30,8 @@ Read `pixa-ecosystem` first for the repository map. This skill explains the runn
 | **hived** | `pixacore` | yes | Validates blocks, keeps state in `shared_memory.bin`, answers `database_api`, `condenser_api`, `block_api`, `account_history_api`, `rc_api`, `network_broadcast_api`, … |
 | **Witness** | `pixacore` + `witness` | yes | A hived with the `witness` plugin and a block-signing key. Produces a block every 3 s when scheduled. |
 | **Price feed** | `bigmac-feed` | its output is | Publishes `feed_publish` hourly; the chain's median feed prices PXS↔PIXA conversions and payouts. |
-| **HAF** | `haf` | no | A second hived that pushes each block, transaction and operation into PostgreSQL and rewinds app tables on micro-forks. |
-| **Pixamind** | `pixamind` | no | Reads HAF, builds social tables, answers `bridge.*`, `follow_api.*`, `tags_api.*`, Hivemind's `condenser_api` social methods, and `pixamind_*` namespaces. Runs on irreversible blocks only. |
+| **PAF** | `paf` | no | Pixagram's fork of HAF (the repository was `haf` until 2026-12-26). A second hived that pushes each block, transaction and operation into PostgreSQL and rewinds app tables on micro-forks. |
+| **Pixamind** | `pixamind` | no | Reads PAF, builds social tables, answers `bridge.*`, `follow_api.*`, `tags_api.*`, Hivemind's `condenser_api` social methods, and `pixamind_*` namespaces. Runs on irreversible blocks only. |
 | **Gateway (Jussi)** | `pixa-node-api` (`jussi/nginx.conf`) | no | Sends `bridge`, `follow_api`, `tags_api`, the social `condenser_api` calls and, from 1.31.1, the `pixamind_*` namespaces to the indexer (Pixamind; Hivemind up to 1.30.1), everything else to hived. It renames Hive field names to Pixa's (see below); from 1.31 the node writes Pixa's names itself and the tables stay so that clients see the same names. |
 | **Clients** | `pixaclient`, any HTTP client | no | Build and sign transactions locally; keys never leave the client. |
 
@@ -80,7 +80,7 @@ made by the new version).
 2. `condenser_api.broadcast_transaction` (or `network_broadcast_api`). hived checks signatures, authorities and
    RC, then relays to peers.
 3. The next scheduled witness includes it, usually within 3 s.
-4. HAF writes the block to PostgreSQL; Pixamind indexes it once it is irreversible. Then it appears in
+4. PAF writes the block to PostgreSQL; Pixamind indexes it once it is irreversible. Then it appears in
    `bridge.*` results.
 
 ## Where each kind of data lives
@@ -107,7 +107,7 @@ The code is Hive's, so the node inherited `hbd_balance`, `reward_hive`, `percent
   `witness_set_properties` keys `hbd_interest_rate`, `hbd_exchange_rate`.
 - Symbols on the wire never changed: `PIXA`, `PXS`, `VESTS` (NAIs `@@000000021`, `@@000000013`, `@@000000037`).
   Binary formats are unchanged, so a transaction signs to the same digest either way.
-- HAF stores the JSON the node wrote at sync time: a database kept across the upgrade holds **both**
+- PAF stores the JSON the node wrote at sync time: a database kept across the upgrade holds **both**
   spellings. Read with `coalesce(body_value->'pxs_payout', body_value->'hbd_payout')`.
 
 ## Economic design (what differs from Hive)

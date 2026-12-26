@@ -1,6 +1,6 @@
 ---
 name: pixagram
-description: Use when interacting with the Pixagram blockchain — a Hive fork. Triggers on tasks that mention Pixagram, PIXA / PXS / VESTS tokens, the api.pixagram.com endpoint, the node (pixacore), HAF or the Pixamind indexer on this fork, hardfork 31 and its native NFTs, or any account/post/witness operation on this chain. Tells the agent which endpoint to hit, which token names to use, which fields/accounts are renamed, the genesis allocations, voting and reward rules that differ from upstream Hive, and that the standard Hive API surface applies for everything else.
+description: Use when interacting with the Pixagram blockchain — a Hive fork. Triggers on tasks that mention Pixagram, PIXA / PXS / VESTS tokens, the api.pixagram.com endpoint, the node (pixacore), PAF (this fork's HAF) or the Pixamind indexer, hardfork 31 and its native NFTs, or any account/post/witness operation on this chain. Tells the agent which endpoint to hit, which token names to use, which fields/accounts are renamed, the genesis allocations, voting and reward rules that differ from upstream Hive, and that the standard Hive API surface applies for everything else.
 ---
 
 # Pixagram
@@ -31,13 +31,13 @@ All of these serve full Hive-compatible JSON-RPC. `bridge.*`, `follow_api.*`, `t
 
 ## Docker images
 
-Use the published images when a local Pixagram node, HAF node, social indexer, or witness feed is needed. From release 1.31.1 they are on Docker Hub under `pixarex`, each named after its repository:
+Use the published images when a local Pixagram node, PAF node, social indexer, or witness feed is needed. From release 1.31.1 they are on Docker Hub under `pixarex`, each named after its repository:
 
 | Image | Use |
 |---|---|
 | `pixarex/pixacore:1.31.1` | Main blockchain node (`hived`) and CLI wallet — the release for hardfork 31 |
-| `pixarex/haf:1.31.1` | HAF node (`hived` + PostgreSQL 17 indexer) |
-| `pixarex/pixamind:1.0.0` | Pixamind setup, sync, and social and NFT API server; takes Hivemind's place (needs HAF 1.31.1) |
+| `pixarex/haf:1.31.1` | PAF node (`hived` + PostgreSQL 17 indexer). PAF is Pixagram's fork of HAF; its repository was `haf` until 2026-12-26 and is `paf` since, and its images after 1.31.1 are `pixarex/paf`. Inside, the names are HAF's (`haf_block_log`, `haf_admin`) |
+| `pixarex/pixamind:1.0.0` | Pixamind setup, sync, and social and NFT API server; takes Hivemind's place (needs PAF 1.31.1) |
 | `pixarex/bigmac-feed:v1.6.0` | Witness price feed publisher — the latest release, 2026-12-15 |
 
 `bigmac-feed` has its own version numbers and its own releases: [`pixagram-blockchain/bigmac-feed`](https://github.com/pixagram-blockchain/bigmac-feed), whose README holds the flags and the rules. What a feed does depends on its version, and witnesses do not all run the same one: check the image tag of a stack before describing its feed (`pixa-node-witness` pins v1.6.0 since December 2026; a stack that has not pulled since still runs v1.5.0 or v1.3.0).
@@ -58,13 +58,14 @@ you intend to produce blocks:
 
 | Repo | What it runs | Use it for |
 |---|---|---|
-| [`pixagram-blockchain/pixa-node-api`](https://github.com/pixagram-blockchain/pixa-node-api) | `pixacore`, `haf`, Pixamind setup/sync/server, Jussi, Caddy TLS | A public API node. No witness, no feed. |
-| [`pixagram-blockchain/pixa-node-witness`](https://github.com/pixagram-blockchain/pixa-node-witness) | `pixacore` plus `bigmac-feed`, two containers | Block production only. No HAF, no PostgreSQL, no public API. |
+| [`pixagram-blockchain/pixa-node-api`](https://github.com/pixagram-blockchain/pixa-node-api) | `pixacore`, `paf`, Pixamind setup/sync/server, Jussi, Caddy TLS | A public API node. No witness, no feed. |
+| [`pixagram-blockchain/pixa-node-witness`](https://github.com/pixagram-blockchain/pixa-node-witness) | `pixacore` plus `bigmac-feed`, two containers | Block production only. No PAF, no PostgreSQL, no public API. |
 
 The two repositories were named `pixagram-node` and `witness` until December 2026, and
 GitHub redirects those names. Up to 1.30.1 their services were `pixagram`,
 `pixagram_haf` and `hivemind_setup` / `hivemind_sync` / `hivemind`; from 1.31.1 they are
-`pixacore`, `haf` and `pixamind_setup` / `pixamind_sync` / `pixamind`. The data
+`pixacore`, `haf` and `pixamind_setup` / `pixamind_sync` / `pixamind`, and `haf` has since
+become `paf`, after its repository, with its container, `paf_container`. The data
 directories keep their names, `pixagram/` and `pixagram-haf/`. An operator keeps the
 directory of an existing clone under the name it has: Compose names the network after
 it, and on an API node the volumes that hold the TLS certificate.
@@ -73,7 +74,7 @@ it, and on an API node the volumes that hold the TLS certificate.
 out of, and still pins the 1.30.1 images; use one of the two above for a new deployment.
 
 An API node wants roughly 4 vCPU / 16 GB. Below about 24 GB of RAM you **must**
-lower PostgreSQL's `shared_buffers` — HAF ships it at 16 GiB, tuned for full
+lower PostgreSQL's `shared_buffers` — PAF ships it at 16 GiB, tuned for full
 Hive, and Postgres refuses to start if it cannot reserve that. Drop a file into
 `pixagram-haf/haf_postgresql_conf.d/` (it is bind-mounted and read last):
 
@@ -216,7 +217,7 @@ docker compose up -d
 sudo rm -rf pixagram-haf/haf_db_store pixagram-haf/blockchain pixagram-haf/logs pixagram-haf/p2p
 ```
 
-The witness is away for about two minutes; an API node serves the social API again after about a quarter of an hour, HAF and Pixamind having synced from scratch. A `docker-compose.override.yml`, script or monitor that names the service `pixagram` has to say `pixacore`.
+The witness is away for about two minutes; an API node serves the social API again after about a quarter of an hour, PAF and Pixamind having synced from scratch. A `docker-compose.override.yml`, script or monitor that names the service `pixagram` has to say `pixacore`.
 
 ### 1.30.1 "Bastion Anchor" — upstream 1.28.8, no hardfork
 

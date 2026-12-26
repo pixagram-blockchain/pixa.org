@@ -22,7 +22,7 @@ they move.
                        │  consensus: every node runs it                                       │
                        ▼                                                                      ▼
    witness node:  hived + witness plugin  ◄── bigmac-feed (hourly PXS price feed)    API node: hived
-                                                                                     + haf (hived + PostgreSQL)
+                                                                                     + paf (hived + PostgreSQL)
                                                                                            │
                                                                                            ▼
                                                                                      pixamind (social indexer + JSON-RPC)
@@ -35,8 +35,9 @@ they move.
 | Repository | What it is | Language | Depends on | Upstream |
 |---|---|---|---|---|
 | [`pixacore`](https://github.com/pixagram-blockchain/pixacore) | The node: `hived` (consensus, state, chain APIs) and `cli_wallet`. Every rule of the chain lives here. Image `pixarex/pixacore:<version>` (`pixadock/pixagram` up to 1.30.1). | C++17, CMake | — | Hive `hived` 1.28.8 |
-| [`haf`](https://github.com/pixagram-blockchain/haf) | Hive Application Framework: a hived with the `sql_serializer` plugin that writes every block into PostgreSQL, plus the `hive_fork_manager` extension that lets apps consume blocks fork-safely. Image `pixarex/haf:<version>` (`pixadock/pixagram-haf` up to 1.30.1). | C++, SQL | `pixacore` as the `hive` submodule (`../pixacore.git`) | Hive HAF 1.28.8 |
-| [`pixamind`](https://github.com/pixagram-blockchain/pixamind) | The social indexer and social API: posts, votes, follows, communities, notifications, promoted posts, NFT market pages, an event outbox. Successor of `pixagram-blockchain/hivemind` and API-compatible with it. Image `pixarex/pixamind:<version>`. | Python + PL/pgSQL, optional Rust API server | a HAF database with `reputation_tracker` | Hivemind 1.28.8 |
+| [`paf`](https://github.com/pixagram-blockchain/paf) | PAF, the Pixa Application Framework: Pixagram's fork of HAF, the Hive Application Framework. A hived with the `sql_serializer` plugin that writes every block into PostgreSQL, plus the `hive_fork_manager` extension that lets apps consume blocks fork-safely. The repository was `haf` until 2026-12-26; nothing inside is renamed (database `haf_block_log`, role `haf_admin`, schemas `hive` and `hafd`), so an app written for HAF runs unchanged. Image `pixarex/haf:1.31.1` for that release, `pixarex/paf:<version>` after it (`pixadock/pixagram-haf` up to 1.30.1). | C++, SQL | `pixacore` as the `hive` submodule (`../pixacore.git`) | Hive HAF 1.28.8 |
+| [`pafah`](https://github.com/pixagram-blockchain/pafah) | PAFAH, PAF Account History: Pixagram's fork of HAfAH, the account history application for HAF, with no change to its SQL. Pixamind's `setup --with-apps` installs it in PAF's database, and Pixamind calls `hafah_backend.*`; the public nodes do not serve its own API. Its schemas and roles keep HAfAH's names (`hafah_backend`, `hafah_endpoints`, `hafah_owner`, `hafah_user`). | PL/pgSQL | a PAF database | Hive HAfAH 1.28.8 |
+| [`pixamind`](https://github.com/pixagram-blockchain/pixamind) | The social indexer and social API: posts, votes, follows, communities, notifications, promoted posts, NFT market pages, an event outbox. Successor of `pixagram-blockchain/hivemind` and API-compatible with it. Image `pixarex/pixamind:<version>`. | Python + PL/pgSQL, optional Rust API server | a PAF database with `reputation_tracker` | Hivemind 1.28.8 |
 | [`pixaclient`](https://github.com/pixagram-blockchain/pixaclient) | The JavaScript/TypeScript client, published on npm as **`@pixagram/dpixa`**: JSON-RPC with failover, signing, keys, memos, NFT and Pixamind helpers. Successor of `pixagram-blockchain/dpixa`. | TypeScript | a public node | dhive |
 | [`bigmac-feed`](https://github.com/pixagram-blockchain/bigmac-feed) | The price feed every witness runs: values 1 PXS at one local Big Mac and publishes `1.000 PXS = N PIXA` every hour, with PIXA valued on Coinstore's order book and the Pixa Markets pool. Holds the Big Mac price files `latest.csv` and `delivery.csv`. Image `pixarex/bigmac-feed:<version>`, with its own versions: v1.6.0 since 2026-12-15. | Go | a node to broadcast through | — |
 | [`information`](https://github.com/pixagram-blockchain/information) | The documentation: 22 sections of Markdown, from concepts to protocol reference. Rendered as the wiki at [pixa.org/wiki](https://pixa.org/wiki/). | Markdown | — | — |
@@ -46,7 +47,7 @@ Repositories outside that list that you will need:
 | Repository | Use it for |
 |---|---|
 | [`pixa-node-witness`](https://github.com/pixagram-blockchain/pixa-node-witness) | The two-container deployment for a block producer: `pixacore` (hived) + `bigmac-feed`. Named `witness` until December 2026. |
-| [`pixa-node-api`](https://github.com/pixagram-blockchain/pixa-node-api) | The full public API node: hived, HAF, Pixamind, the Jussi gateway (OpenResty), Caddy TLS. Named `pixagram-node` until December 2026. |
+| [`pixa-node-api`](https://github.com/pixagram-blockchain/pixa-node-api) | The full public API node: hived, PAF, Pixamind, the Jussi gateway (OpenResty), Caddy TLS. Named `pixagram-node` until December 2026. |
 | [`pixa.org`](https://github.com/pixagram-blockchain/pixa.org) | The developer site: home, block explorer, node operator guide (`witness.html`), Big Mac page, the wiki build, and these skills. |
 | [`pixagram-skill`](https://github.com/pixagram-blockchain/pixagram-skill) | The original single-file agent skill (deltas from Hive), with a summary of hardfork 31 since 2026-12-12; the `pixa-*` skills go deeper, topic by topic. |
 | [`witness-status`](https://github.com/pixagram-blockchain/witness-status) | The witness status page and a CLI health check (`npx github:pixagram-blockchain/witness-status#<commit> --check`). |
@@ -66,7 +67,7 @@ and the wiki cites every commit in the new repositories.
 | Earlier releases | `pixacore/doc/hf30-security-upgrade.md`, `pixacore/doc/upstream-1.28.8-merge.md` |
 | Building hived | `pixacore/doc/building.md`, `pixacore/CLAUDE.md` (build, tests, hardfork rules, Pixa's currency names) |
 | Witness parameters | `pixacore/doc/witness_parameters.md` |
-| What a HAF app sees from 1.31.0 | `haf/doc/pixa_node_1.31.0.md`; HAF in general: `haf/README.md`, `haf/src/hive_fork_manager/Readme.md` |
+| What an app on PAF sees from 1.31.0 | `paf/doc/pixa_node_1.31.0.md`; PAF in general: `paf/README.md`, `paf/src/hive_fork_manager/Readme.md` (upstream's text, which says HAF) |
 | The social API | `pixamind/docs/pixamind/API.md`, `NFT.md`, `EVENTS.md`, `PROMOTED_POSTS.md`, `ARCHITECTURE.md`, `OPERATIONS.md`, `MIGRATION.md` |
 | The JS client | `pixaclient/README.md` (full guide), `pixaclient/CHANGELOG.md`, generated reference in `pixaclient/documentation/` (Markdown) and `docs/` (HTML) |
 | The price feed | `bigmac-feed/README.md` (flags, fair-value rules, price-file rules) |
@@ -101,9 +102,9 @@ Details: wiki `09-developers/differences-from-hive.md` and the `pixa-architectur
 |---|---|
 | Understand how the parts fit, where data lives, how a read and a write travel | `pixa-architecture` |
 | Anything touching votes, rewards, NFTs, field names or node versions around 21 December 2026 | `pixa-hf31` |
-| Build an app, a bot, an indexer or a HAF app | `pixa-app-development` |
+| Build an app, a bot, an indexer or an app on PAF | `pixa-app-development` |
 | Run a block producer and its price feed | `pixa-witness-node` |
-| Run a public API node (HAF + Pixamind + gateway) | `pixa-api-node` |
+| Run a public API node (PAF + Pixamind + gateway) | `pixa-api-node` |
 
 ## Public endpoints
 

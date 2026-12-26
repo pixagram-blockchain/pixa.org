@@ -1,6 +1,6 @@
 ---
 name: pixa-api-node
-description: Use when deploying, sizing, verifying, upgrading or troubleshooting a public Pixa API node - hived with API plugins, HAF on PostgreSQL, Hivemind or Pixamind, the Jussi gateway and Caddy - from the pixa-node-api repository, including the move to 1.31.0 and from Hivemind to Pixamind.
+description: Use when deploying, sizing, verifying, upgrading or troubleshooting a public Pixa API node - hived with API plugins, PAF (Pixagram's HAF) on PostgreSQL, Hivemind or Pixamind, the Jussi gateway and Caddy - from the pixa-node-api repository, including the move to 1.31.0 and from Hivemind to Pixamind.
 ---
 
 # Running a Pixa API node
@@ -8,19 +8,19 @@ description: Use when deploying, sizing, verifying, upgrading or troubleshooting
 An API node serves the public JSON-RPC (chain and social) and **produces no blocks**. For block production use
 `pixa-witness-node`; never add a witness to a public API box. Sources: `pixa-node-api/README.md`, wiki
 `10-node-operators/run-an-api-node.md`, `pixamind/README.md`, `pixamind/docs/pixamind/MIGRATION.md`,
-`pixamind/docs/pixamind/OPERATIONS.md`, `haf/README.md`.
+`pixamind/docs/pixamind/OPERATIONS.md`, `paf/README.md`.
 
 ## The stack (`pixa-node-api`)
 
 | Service | Image (repo pins as of 2026-12-12, commit `669f60a`) | Role |
 |---|---|---|
 | `pixacore` | `pixarex/pixacore:1.31.1` | consensus hived with 11 API plugins: `metadata account_history_rocksdb account_history_api database_api account_by_key_api network_broadcast_api reputation_api market_history_api condenser_api block_api rc_api` |
-| `haf` | `pixarex/haf:1.31.1` | a second hived + PostgreSQL 17 (`sql_serializer`) |
+| `paf` | `pixarex/haf:1.31.1` | PAF: a second hived + PostgreSQL 17 (`sql_serializer`) |
 | `pixamind_setup` / `pixamind_sync` / `pixamind` | `pixarex/pixamind:1.0.0` | one-shot schema setup, block processor, PostgREST social API |
 | `jussi` | `openresty/openresty:alpine` | routes social and `pixamind_*` methods to Pixamind, the rest to hived; keeps the field names clients see the same before and after 1.31 |
 | `ssl-proxy` | `caddy:alpine` | TLS, certificates for `SITE_ADDRESS` |
 
-Order of dependencies: hived → HAF → (reputation_tracker) → Pixamind → Jussi → Caddy.
+Order of dependencies: hived → PAF → (reputation_tracker, PAFAH) → Pixamind → Jussi → Caddy.
 
 **Names.** From 1.31.1 images and services are named after their repositories. Up to 1.30.1 the services were
 `pixagram`, `pixagram_haf`, `hivemind_setup`, `hivemind_sync`, `hivemind` (containers `pixagram_container`,
@@ -30,11 +30,16 @@ directories `pixagram/` and `pixagram-haf/`, and inside PostgreSQL the role `hiv
 `hivemind_app`, `hivemind_endpoints`. A node that still runs 1.30.1 has the old service names until it upgrades:
 check with `docker compose config --services`.
 
+**`haf` is now `paf`.** Pixagram's HAF was named PAF and its repository `paf` on 2026-12-26; in `pixa-node-api` the
+service `haf` then became `paf` and its container `paf_container`. The image is still `pixarex/haf:1.31.1` (images after
+1.31.1 are `pixarex/paf`), and nothing inside the database is renamed (`haf_block_log`, `haf_admin`, `hive`, `hafd`).
+A node set up before that has the service `haf` until its operator pulls.
+
 ## Size and setup
 
 - **4 vCPU / 16 GB / 100 GB SSD.** Measured at 1.75 M blocks: 5.4 GB RAM resident (PSS), 0.21 vCPU steady,
   ~15 GB disk. Chain data grows with artworks (posts carry images).
-- HAF ships `shared_buffers = 16GiB`. **Below ~24 GB RAM, Postgres will not start** until you drop an override in
+- PAF ships `shared_buffers = 16GiB`. **Below ~24 GB RAM, Postgres will not start** until you drop an override in
   `pixagram-haf/haf_postgresql_conf.d/local.conf` (e.g. `shared_buffers = 2GB`, `effective_cache_size = 4GB`,
   `maintenance_work_mem = 512MB`).
 - NTP-synchronised clock (Debian cloud images often ship none: install `chrony`).
@@ -42,10 +47,10 @@ check with `docker compose config --services`.
 ```bash
 git clone https://github.com/pixagram-blockchain/pixa-node-api.git && cd pixa-node-api
 echo 'SITE_ADDRESS=api.example.com' > .env && chmod 600 .env     # default :80 = plain HTTP, no ACME
-docker compose up -d && docker compose logs -f haf
+docker compose up -d && docker compose logs -f paf
 ```
 
-Ports: 80/443 public (API), 2001 public (hived P2P), 2002 public (HAF P2P); 7777 hived, 7778 Pixamind, 7779 HAF
+Ports: 80/443 public (API), 2001 public (hived P2P), 2002 public (PAF P2P); 7777 hived, 7778 Pixamind, 7779 PAF
 HTTP stay local. `pixamind_setup` must exit 0 before sync and API start. Keep `metadata` in the plugin list
 (otherwise every profile reads empty). `Permission denied` → `sudo chown -R 1000:1000 ./pixagram ./pixagram-haf`.
 
@@ -65,7 +70,7 @@ Compare `head_block_number` with `https://api.pixagram.com`. Indexer progress (H
 ## Upgrades
 
 Never delete `block_log*`. Everything else is derived. A hived version change needs
-`--force-replay --exit-before-sync`, and HAF and the indexer are wiped and synced again together. Pull the new
+`--force-replay --exit-before-sync`, and PAF and the indexer are wiped and synced again together. Pull the new
 images first, while the old stack still serves, and stop it only afterwards:
 
 ```bash
@@ -97,13 +102,13 @@ These are the commands above; `pixa-node-api` pins the 1.31.1 images since 2026-
 - **Verify.** `database_api.get_version` → 1.31.1; `pixamind_api.get_info` → `name` `pixamind`;
   `pixamind_nft.list_market` and `database_api.find_comments` answer through the gateway. `Could not find API
   pixamind_api` means the gateway config is older than 1.31.1.
-- **Before the fork**, both hived and the HAF hived must run 1.31, or they stop following the chain at the
+- **Before the fork**, both hived and PAF's hived must run 1.31, or they stop following the chain at the
   fork block. State layout changes: replay (or a 1.31 snapshot). A node already on the 1.31.0 binaries takes
   1.31.1 without a replay.
-- HAF built on pixacore 1.31 knows op 37 `nft_operation`, 93 `nft_sold_operation`, 94 `nft_royalty_operation`.
+- PAF built on pixacore 1.31 knows op 37 `nft_operation`, 93 `nft_sold_operation`, 94 `nft_royalty_operation`.
   A fresh database gets them from the node; a kept database gets them through the extension update
   (`operation_types_update.sql`). `body_value` JSON then mixes Hive names (blocks synced before) and Pixa names
-  (after): apps must read both (`haf/doc/pixa_node_1.31.0.md`).
+  (after): apps must read both (`paf/doc/pixa_node_1.31.0.md`).
 - The 1.31 node writes Pixa field names itself and reads both. The gateway keeps its rename tables, so a
   client sees the same names before and after; its request table sends the node names it accepts. It routes
   `pixamind_api`, `pixamind_content`, `pixamind_graph`, `pixamind_feed`, `pixamind_nft` and
@@ -112,15 +117,30 @@ These are the commands above; `pixa-node-api` pins the 1.31.1 images since 2026-
   are on Docker Hub and `pixa-node-api` pins them. `api.pixagram.com` and `api.pixtopia.net` still answered
   1.30.1 that day: re-check a node's version before assuming which names and methods it has.
 
+### `haf` → `paf` on a node that runs
+
+No replay and no resync: the image and the data are the same, only the service's and the container's names change.
+
+```bash
+git pull
+# a docker-compose.override.yml with a section `haf:` has to say `paf:` now, or Compose refuses every command
+docker compose down --remove-orphans   # without --remove-orphans haf_container keeps the ports
+docker compose up -d
+```
+
+Run on a synced stack on 2026-12-26: both nodes at the head 61 s after the stop, the social API serving posts after
+106 s, the same PostgreSQL cluster, Pixamind's setup run again without a migration, Jussi not restarted. Then fix
+what calls `docker compose ... haf` or `haf_container`.
+
 ### Hivemind → Pixamind
 
 Pixamind is a drop-in replacement: same schemas (`hivemind_app`, `hivemind_endpoints`), roles, entrypoint
 commands (`setup`, `install_app`, `uninstall_app`, `sync`, `server`) and JSON-RPC answers, plus `pixamind_*`
 namespaces, promoted posts, NFT indexing, the event outbox, post history and a shared feeds cache.
 
-- Its HAF context is **non-forking** (irreversible blocks only, like upstream); Pixa's Hivemind used forking
+- Its context in PAF is **non-forking** (irreversible blocks only, like upstream); Pixa's Hivemind used forking
   mode. A **resync is recommended** (MIGRATION.md).
-- Order: HAF → `reputation_tracker` → Pixamind `setup` (HAF admin role) → `sync` → `server` (PostgREST + nginx
+- Order: PAF → `reputation_tracker` → PAFAH → Pixamind `setup` (PAF's admin role, `haf_admin`; `--with-apps` installs the two before it) → `sync` → `server` (PostgREST + nginx
   rewriter) or the Rust `pixamind-api` in place of both.
 - Settings: `PIXAMIND_CHAIN=pixa` (default), `--pixamind-events` (off by default; needed for
   `pixamind_api.get_events`), `--pixamind-feed-cache`, `--pixamind-post-history`, `--community-start-block 1`.
@@ -137,5 +157,5 @@ namespaces, promoted posts, NFT indexing, the event outbox, post history and a s
 | Profiles empty | `metadata` plugin missing |
 | `Inconsistency occurs. A new index is created` | plugin added with the old state file: delete `shared_memory.bin`, replay |
 | `Blockchain config from shared memory file mismatch` | image version changed: forced replay |
-| hived not running after reboot while HAF/Caddy look healthy | restart policy missing (the repo sets `unless-stopped`) |
+| hived not running after reboot while PAF/Caddy look healthy | restart policy missing (the repo sets `unless-stopped`) |
 | 413 on large posts | request body over nginx's 1 MiB; raise `client_max_body_size` only if you mean to accept bigger posts |
