@@ -30,10 +30,10 @@ directories `pixagram/` and `pixagram-haf/`, and inside PostgreSQL the role `hiv
 `hivemind_app`, `hivemind_endpoints`. A node that still runs 1.30.1 has the old service names until it upgrades:
 check with `docker compose config --services`.
 
-**`haf` is now `paf`.** On 2026-12-26 Pixagram's HAF was named PAF and its repository `paf`; in `pixa-node-api` the
-service `haf` became `paf` and its container `paf_container`. The image is still `pixarex/haf:1.31.1` (images after
+**`haf` is now `paf`.** Pixagram's HAF was named PAF and its repository `paf` on 2026-12-26; in `pixa-node-api` the
+service `haf` then became `paf` and its container `paf_container`. The image is still `pixarex/haf:1.31.1` (images after
 1.31.1 are `pixarex/paf`), and nothing inside the database is renamed (`haf_block_log`, `haf_admin`, `hive`, `hafd`).
-A node set up before that date has the service `haf` until its operator pulls.
+A node set up before that has the service `haf` until its operator pulls.
 
 ## Size and setup
 

@@ -64,8 +64,8 @@ you intend to produce blocks:
 The two repositories were named `pixagram-node` and `witness` until December 2026, and
 GitHub redirects those names. Up to 1.30.1 their services were `pixagram`,
 `pixagram_haf` and `hivemind_setup` / `hivemind_sync` / `hivemind`; from 1.31.1 they are
-`pixacore`, `haf` and `pixamind_setup` / `pixamind_sync` / `pixamind`, and `haf` became
-`paf` on 2026-12-26, with its container, `paf_container`. The data
+`pixacore`, `haf` and `pixamind_setup` / `pixamind_sync` / `pixamind`, and `haf` has since
+become `paf`, after its repository, with its container, `paf_container`. The data
 directories keep their names, `pixagram/` and `pixagram-haf/`. An operator keeps the
 directory of an existing clone under the name it has: Compose names the network after
 it, and on an API node the volumes that hold the TLS certificate.

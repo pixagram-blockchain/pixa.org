@@ -126,7 +126,7 @@ keys `hbd_interest_rate` / `hbd_exchange_rate` keep Hive's names (signed data). 
 - [ ] Move hived, PAF and the indexer together to `pixarex/pixacore:1.31.1`, `pixarex/haf:1.31.1`,
       `pixarex/pixamind:1.0.0`; PAF and Pixamind sync again (about a quarter of an hour).
 - [ ] Services are renamed after their repositories: `pixacore`, `paf`, `pixamind_setup`, `pixamind_sync`,
-      `pixamind`. The second was `haf` at 1.31.1 and became `paf` with its repository on 2026-12-26.
+      `pixamind`. The second was `haf` at 1.31.1 and became `paf` after its repository, renamed on 2026-12-26.
 
 ## Release state to verify (as of 2026-12-12)
 
