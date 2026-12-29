@@ -28,7 +28,7 @@ Read `pixa-ecosystem` first for the repository map. This skill explains the runn
 | Part | Repo | Consensus? | Role |
 |---|---|---|---|
 | **hived** | `pixacore` | yes | Validates blocks, keeps state in `shared_memory.bin`, answers `database_api`, `condenser_api`, `block_api`, `account_history_api`, `rc_api`, `network_broadcast_api`, … |
-| **Witness** | `pixacore` + `witness` | yes | A hived with the `witness` plugin and a block-signing key. Produces a block every 3 s when scheduled. |
+| **Witness** | `pixacore` + `pixa-node-witness` | yes | A hived with the `witness` plugin and a block-signing key. Produces a block every 3 s when scheduled. |
 | **Price feed** | `bigmac-feed` | its output is | Publishes `feed_publish` hourly; the chain's median feed prices PXS↔PIXA conversions and payouts. |
 | **PAF** | `paf` | no | Pixagram's fork of HAF (the repository was `haf` until 2026-12-26). A second hived that pushes each block, transaction and operation into PostgreSQL and rewinds app tables on micro-forks. |
 | **Pixamind** | `pixamind` | no | Reads PAF, builds social tables, answers `bridge.*`, `follow_api.*`, `tags_api.*`, Hivemind's `condenser_api` social methods, and `pixamind_*` namespaces. Runs on irreversible blocks only. |
@@ -45,7 +45,8 @@ none of it.
 - **Transactions** carry one or more operations, reference a recent block (`ref_block_num`,
   `ref_block_prefix`), an expiration, and signatures over `sha256(chain_id || serialized_tx)`.
 - **Operations** are numbered (`vote` 0, `comment` 1, `transfer` 2, … `custom_json` 18, … `nft` 37 from HF31).
-  **Virtual operations** (`author_reward`, `producer_reward`, `nft_sold` 93, `nft_royalty` 94, …) are written
+  **Virtual operations** (`author_reward`, `producer_reward`, `nft_sold` 93, `nft_royalty` 94; from HF32 `convert_request_returned` 95 and
+  `account_restriction_changed` 96) are written
   by the chain, never signed.
 - **Authorities**: owner, active, posting, memo. Posting signs social actions; active signs money and
   governance (including witness registration, feeds and every NFT action).
@@ -120,6 +121,9 @@ The code is Hive's, so the node inherited `hbd_balance`, `reward_hive`, `percent
 | Curation | 40% of a post's payout, `convergent_square_root` |
 | Author curve | `convergent_linear` until HF31; `capped_quadratic` with a moving ceiling from HF31 |
 | PXS | valued at one Big Mac: each witness publishes how many PIXA one local Big Mac costs; conversions use the median of 84 hourly samples |
+| Debt limits | until HF32 new PXS stop at a debt ratio of 20% and proposals are paid in full; from HF32 the PXS part of author rewards and proposal pay fall from 10% and end at 15%, and PIXA -> PXS conversions are refused from 15%. Haircut above 30% |
+| Conversion limits | none until HF32; from it 5% of an account's PXP a week out of PXS, 10% into it |
+| Restricting an account | not possible until HF32; from it 17 of the 21 counting witnesses can stop an account's transfers or votes, through public lists |
 | Witness scheduling | since HF30 a witness needs approval from ≥ 1% of all VESTS; hardfork quorum is `ceil(scheduled × 17/21)` |
 | Account creation | fee voted by witnesses (20.000 PIXA in Oct 2026) or claimed accounts paid with RC |
 | Promoted posts | burn PXS to `null` with memo `@author/permlink` (Pixamind feature) |

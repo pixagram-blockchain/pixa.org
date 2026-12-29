@@ -1,12 +1,12 @@
 ---
 name: pixa-witness-node
-description: Use when setting up, registering, operating, monitoring or upgrading a Pixa witness (block producer) and its bigmac-feed price feed, including the move to release 1.31.1 before hardfork 31 on 2026-12-21 12:00 UTC.
+description: Use when setting up, registering, operating, monitoring or upgrading a Pixa witness (block producer) and its bigmac-feed price feed, including the move to release 1.32.1, which hardfork 32 (set for 2026-12-31 12:00 UTC) requires, and the two lists of accounts a witness can publish from it.
 ---
 
 # Running a Pixa witness
 
 A witness runs a hived that produces a block in its slot every round, publishes a price feed every hour, and
-keeps up with releases. Load `pixa-hf31` for the hardfork in December 2026. Sources: `witness/README.md`,
+keeps up with releases. Load `pixa-hf32` for the hardfork of 2026-12-31. Sources: `pixa-node-witness/README.md`,
 wiki `10-node-operators/become-a-witness.md` and `run-a-node.md`, [pixa.org/witness.html](https://pixa.org/witness.html),
 `bigmac-feed/README.md`.
 
@@ -24,7 +24,7 @@ wiki `10-node-operators/become-a-witness.md` and `run-a-node.md`, [pixa.org/witn
 
 | Key | Signs | Lives in |
 |---|---|---|
-| **Block-signing key** (new, generated offline) | blocks; `witness_set_properties` | `pixagram/config.ini` → `private-key` |
+| **Block-signing key** (new, generated offline) | blocks; `witness_set_properties`, from HF32 with the two lists | `pixagram/config.ini` → `private-key` |
 | **Active key** of the account | `witness_update` (registration), `feed_publish` | `.env` → `WITNESS_WIF` for the feed |
 
 Owner key never goes on a server. `chmod 600` both files; never commit them.
@@ -52,7 +52,8 @@ The shipped `config.ini` loads `witness database_api condenser_api network_broad
 or `required-participation = 0` (genesis-node settings that disable split protection). A bare
 `private-key =` crash-loops with `unable to parse private key`.
 
-Without a `config.ini` in the datadir hived starts isolated (no seed, no witness): always use the repo's file.
+Without a `config.ini` in the datadir hived still follows the chain (the compose file names seeds, and the program has
+`api.pixagram.com:2001` built in), but it has no witness and lacks the plugins the feed needs: always use the repo's file.
 
 ## Register (`witness_update`, active key)
 
@@ -87,7 +88,9 @@ the scheduled witnesses hourly, conversions use the median of the last 84 sample
   it). The `pixa-node-witness` repo pins it since its pull request 9 (December 2026); it pinned v1.5.0 from
   2026-12-14 (commit `1ef85bc`) and v1.3.0 before. v1.6.0 differs from v1.5.0 only for a country without a
   price row and in how the server's country is detected. A stack that has not pulled since still runs the
-  older feed: `git pull && docker compose up -d bigmac-feed` moves it, and the node keeps running.
+  older feed: `git pull && docker compose up -d --no-deps bigmac-feed` moves it, and the node keeps running. Keep
+  `--no-deps`: without it Compose also recreates the node when the pull brought a new version, and that node refuses the
+  old state file until it has been replayed.
 - PIXA is valued on **two markets** by default (`--pair`, since v1.5.0), never at the last trade:
   - `coinstore:PIXAUSDT`, at the **order-book fair value**: impact mid of a `--impact-size` 1000 PIXA order,
     held inside the spread; spread ≤ `--max-spread` 25%;
@@ -128,7 +131,7 @@ services:
     command: [--witness=${WITNESS_ACCOUNT}, --rpc=http://pixacore:7777, --interval=1h, --country=CH]
 ```
 
-Then `docker compose up -d bigmac-feed` (not `restart`, which keeps the old command). The feed publishes through
+Then `docker compose up -d --no-deps bigmac-feed` (not `restart`, which keeps the old command). The feed publishes through
 your own node over the compose network; the key never leaves the machine.
 
 ## Operate
@@ -149,11 +152,13 @@ your own node over the compose network; the key never leaves the machine.
 
 ## Upgrade (every release needs a replay)
 
-hived refuses a state file written by another version (`Blockchain config from shared memory file mismatch`),
+hived refuses a state file written by another version (`Inconsistency occurs. A new index is created` or
+`Blockchain config from shared memory file mismatch`),
 so a version change is a pull plus a one-off forced replay:
 
 ```bash
 git pull                                  # new image tag in docker-compose.yml
+grep image: docker-compose.yml            # must show the new version. If it does not, stop here
 docker compose pull pixacore              # the old node keeps producing while the image downloads
 docker compose down --remove-orphans      # stops the node (also under an earlier service name) and the feed
 HIVED_EXTRA_ARGS="--force-replay --exit-before-sync" docker compose run --rm --no-deps pixacore
@@ -162,18 +167,39 @@ docker compose up -d                      # the node and the feed
 
 If the pull fails, stop: the old node is still producing and nothing has changed.
 
-### Hardfork 31: before 2026-12-21 12:00 UTC
+### Hardfork 32: set for 2026-12-31 12:00 UTC
 
-1. Move to **1.31.1** before the deadline (1.31.0 has no Docker image; 1.31.1 is the same node with the build
-   fixed). Running it is your vote (`hardfork_version_vote` 1.31.0, named by its first two numbers); the fork
-   applies at the first block at or after that time once the scheduled witnesses' quorum
-   (`ceil(scheduled × 17/21)`, 17 of 21) runs it. After activation, blocks from older versions are rejected: a witness
-   left on 1.30.x goes dark.
-2. 1.31 changes the state layout (new global property, NFT indexes, the reward-fund vote histogram): the
-   forced replay above is mandatory, or load a snapshot made by 1.31. It takes about a minute on two cores;
+1. Move to **1.32.1** (`pixarex/pixacore:1.32.1`) before that time, with the commands above. Until the hardfork a 1.32.1 node
+   follows the old rules. The hardfork starts at the set time if 17 of the 21 scheduled witnesses run 1.32.1, otherwise as soon
+   as the 17th does. A witness left on 1.31.1 stops there, and blocks from older versions are rejected from then on; the same
+   commands bring it back. Going back to 1.31.1 is possible until the hardfork, with a replay, and not after it.
+2. The replay is mandatory: 1.32.1 refuses the state file of 1.31.1. The replay reads the block log on your own disk. For 3.3 million blocks it took one minute on a server with 4 cores, and up to three on a busy one, so a witness misses one to three blocks.
+3. Verify after your next block: `get_witness_by_account` shows `running_version` 1.32.1, `hardfork_version_vote` 1.32.0 (the
+   hardfork itself has the version 1.32.0) and `hardfork_time_vote` 2026-12-31T12:00:00. `get_hardfork_properties.next_hardfork`
+   is `1.32.0` as soon as 17 are ready. After the hardfork `current_hardfork_version` is `1.32.0`. A witness that upgrades only
+   then keeps its last vote, such as 1.31.0: a node votes only for a hardfork that has not applied yet.
+4. Keep the node up around 12:00 UTC on that day, with an NTP clock: with exactly 17 upgraded witnesses the hardfork waits for
+   each one that is away.
+5. After the hardfork the witness can publish its two lists ([`pixa-hf32`](../pixa-hf32/SKILL.md), section 3): in the app
+   on its own witness page, with `@pixagram/dpixa` 1.10.0, or with `cli_wallet`. For the wallet append
+   `wallet_bridge_api` to the `plugin` line of `pixagram/config.ini`, best together with the upgrade; later a restart is
+   enough. A list sent before the hardfork has no effect. Read the list back from
+   another node than the one that took it. Whom to list is the operator's decision: never add names on your own.
+
+### Hardfork 31: 2026-12-21 12:00 UTC, applied
+
+The record of that move. A node still on 1.30.x goes straight to 1.32.1 with the commands above; for it points 3 and 4 still
+matter.
+
+1. The release was **1.31.1** (1.31.0 has no Docker image; 1.31.1 is the same node with the build
+   fixed). Running it was the vote (`hardfork_version_vote` 1.31.0, named by its first two numbers); the fork
+   applied once the scheduled witnesses' quorum (`ceil(scheduled × 17/21)`, 17 of 21) ran it. A witness
+   left on 1.30.x went dark.
+2. 1.31 changed the state layout (new global property, NFT indexes, the reward-fund vote histogram): the
+   forced replay above was mandatory. It took about a minute on two cores;
    in the repository's check a 1.30.1 node followed the head again as 1.31.1 34 seconds after the upgrade began.
-3. **Since 2026-12-12 the `pixa-node-witness` repo pins `pixarex/pixacore:1.31.1`** (commit `c709729`), and the service
-   is renamed `pixagram` → `pixacore` (container `witness_pixacore_container`). That is why the upgrade uses
+3. **On 2026-12-12 the `pixa-node-witness` repo moved to `pixarex/pixacore:1.31.1`** (commit `c709729`), and the service
+   was renamed `pixagram` → `pixacore` (container `witness_pixacore_container`). That is why the upgrade uses
    `docker compose down --remove-orphans`: after `git pull` the old service is no longer in the file, and
    without `--remove-orphans` the old container keeps running and holds port 2001. `config.ini`, `.env` and
    the block log stay in `pixagram/`.
@@ -181,11 +207,10 @@ If the pull fails, stop: the old node is still producing and nothing has changed
    with `--rpc=http://pixagram:7777` must say `--rpc=http://pixacore:7777`, or the feed stops reaching the
    node; a section headed `pixagram:` must be headed `pixacore:`, or Compose stops with `service "pixagram"
    has neither an image nor a build context specified`.
-5. Verify after the replay: `condenser_api.get_version` → `blockchain_version` 1.31.1; after your next block
-   `get_witness_by_account` shows `running_version` 1.31.1, `hardfork_version_vote` 1.31.0,
-   `hardfork_time_vote` 2026-12-21T12:00:00.
-6. After the fork: `get_hardfork_properties.current_hardfork_version` = `1.31.0`, log `HARDFORK 31`.
-   Nothing changes for the feed: `feed_publish` and `witness_set_properties` are untouched by HF31.
+5. A witness that moved in time showed `running_version` 1.31.1, `hardfork_version_vote` 1.31.0 and
+   `hardfork_time_vote` 2026-12-21T12:00:00 in `get_witness_by_account`.
+6. After the fork `get_hardfork_properties.current_hardfork_version` was `1.31.0`, and the log said `HARDFORK 31`.
+   Nothing changed for the feed: `feed_publish` and `witness_set_properties` are untouched by HF31.
 
 ## Troubleshooting
 
@@ -193,11 +218,11 @@ If the pull fails, stop: the old node is still producing and nothing has changed
 |---|---|
 | `unable to parse private key` | `private-key =` present but empty: uncomment and fill both lines, or comment both |
 | `Won't produce block because I don't have the private key` | `config.ini` key ≠ on-chain `signing_key`; fix one, restart |
-| `Blockchain config from shared memory file mismatch` | image version changed: forced replay |
+| `Inconsistency occurs. A new index is created` (1.32.1 on a 1.31.1 state file) or `Blockchain config from shared memory file mismatch` | image version changed: forced replay |
 | `Headblock and statefile are inconsistent` | replay (`HIVED_EXTRA_ARGS=--replay-blockchain`) |
 | Registered but never scheduled | approval below 1% of all VESTS (HF30 floor) |
 | Feed: `no row for XX in the price file, so XX (estimate: …) = … is an estimate` | v1.6.0, not an error: the feed publishes with its region's median. Report the price you pay, or set `--bigmac-price` |
-| Feed: `no pick-up price for XX in the price file yet` | v1.4.0, v1.5.0 or `--estimate=false`: nothing is published. Set `--bigmac-price`, or move to v1.6.0 with `git pull && docker compose up -d bigmac-feed`, and report your price |
+| Feed: `no pick-up price for XX in the price file yet` | v1.4.0, v1.5.0 or `--estimate=false`: nothing is published. Set `--bigmac-price`, or move to v1.6.0 with `git pull && docker compose up -d --no-deps bigmac-feed`, and report your price |
 | Feed: `cannot tell which country this server is in` | set `--country` or `--bigmac-price` |
 | Feed: `WARNING: no fair value: coinstore PIXAUSDT: spread … is wider than --max-spread` (or `pixa.markets …`) | that market is left out this hour; from v1.5.0 the feed publishes from the other one |
 | Feed: `no PIXA fair value from any of the … market(s)` | no market has a fair value this hour; nothing to do, the previous feed stands |

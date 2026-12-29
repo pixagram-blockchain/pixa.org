@@ -219,6 +219,11 @@
     hardfork: function (v) { return "Hardfork " + esc(String(v.hardfork_id)) + " applied"; },
     delayed_voting: function (v) { return acct(v.voter) + " gained governance weight"; },
     fill_order: function (v) { return acct(v.current_owner) + " and " + acct(v.open_owner) + " traded on the internal market"; },
+    convert_request_returned: function (v) { return acct(v.owner) + " got back " + amt(v.amount) + " from a conversion"; },
+    account_restriction_changed: function (v) {
+      return v.blacklist === "vote" ? acct(v.account) + (v.restricted ? " can no longer vote: 17 witnesses name it on their vote blacklists" : " can vote again")
+        : acct(v.account) + (v.restricted ? " can no longer move value out: 17 witnesses name it on their transfer blacklists" : " can move value out again");
+    },
     fill_convert_request: function (v) { return acct(v.owner) + " received " + amt(v.amount_out) + " from a conversion"; },
     return_vesting_delegation: function (v) { return amt(v.vesting_shares) + " of delegated stake returned to " + acct(v.account); }
   };
