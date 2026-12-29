@@ -9,14 +9,18 @@ description: Use for anything that hardfork 31 (release 1.31.1, mainnet 2026-12-
 |---|---|
 | Release | pixacore **1.31.1** (`HIVE_BLOCKCHAIN_VERSION`), `HIVE_NUM_HARDFORKS` = 31. 1.31.0 (2026-12-10) is the same node, but its full build, the one the Docker image makes, did not compile: it has binaries and no image. 1.31.1 (2026-12-12) fixes the build; both vote for hardfork `1.31.0`. |
 | Mainnet time | **Monday 2026-12-21 12:00:00 UTC** (`HIVE_HARDFORK_1_31_TIME = 1797854400`) |
-| Activation | the first block at or after that time for which the scheduled witnesses run 1.31 and vote for it (quorum `ceil(scheduled × 17/21)`: 17 of 21; with fewer, it waits for the seventeenth). A 1.30.1 node stops at that block. |
+| Activation | in force since block 3107583, the first block at or after that time for which the scheduled witnesses ran 1.31 and voted for it (quorum `ceil(scheduled × 17/21)`: 17 of 21). A 1.30.1 node stopped at that block. |
 | Source of truth | `pixacore/libraries/protocol/hardfork.d/1_31.hf`, `pixacore/doc/hf31-nft-and-voting-bar.md`, `pixacore/doc/hf31-reward-curve.md`, `pixacore/doc/devs/operations/37_nft.md` |
 | Previous | HF29 2026-09-18 block 402205 (reward fund reset, scaled quorum); HF30 2026-10-07 block 949330 (1% approval floor, security and economic fixes); 1.30.1 2026-10-15 (no hardfork, upstream 1.28.8) |
 
 **Naming history.** Until 1.31.0 the Pixa features were drafted as a separate "hardfork 32" (release 1.32.0).
-They were folded into HF31 before anything was scheduled. Anything that says HF32 — including the PDF
-*"Pixa hardfork 32 explanation and justification"* and its curve `√r × (1 + (r/c)³)` — is a superseded draft.
+They were folded into HF31 before anything was scheduled. A text from before 2026-12-10 that says HF32 — including the PDF
+*"Pixa hardfork 32 explanation and justification"* and its curve `√r × (1 + (r/c)³)` — is a superseded draft of this
+hardfork. The number now belongs to a different one, release 1.32.1: see `pixa-hf32`.
 The shipped curve is the one below. A testnet that applied the old HF31 or HF32 must be restarted.
+
+**The release has moved on.** The rules below are in force, but 1.31.1 is not the release to stay on: it stops at
+hardfork 32, set for 2026-12-31 12:00 UTC. Release 1.32.1 carries these rules too.
 
 Upstream Hive's own hardfork 29 is in HF31 too, renumbered: Pixa had already used 29 and 30, so upstream code
 that says `HIVE_HARDFORK_1_29_<feature>` is `HIVE_HARDFORK_1_31_<feature>` here.
@@ -102,29 +106,29 @@ keys `hbd_interest_rate` / `hbd_exchange_rate` keep Hive's names (signed data). 
 ## Checklists
 
 **App and front-end developers**
-- [ ] Upgrade to `@pixagram/dpixa` 1.7.0 (NFTs, voting bar maths, field names). Until it is on npm, build it
-      from `pixaclient` `main`.
+- [ ] Upgrade to `@pixagram/dpixa` 1.7.0 or later (NFTs, voting bar maths, field names), and to 1.10.0 for hardfork 32.
 - [ ] Read refill time and vote cost from the chain (`client.rc.getVoteCost`, `getVPMana`).
 - [ ] Apply the capped_quadratic curve to any payout estimate you compute yourself.
 - [ ] Accept both `hbd_*` and `pxs_*` field spellings when reading history.
 - [ ] Show minted posts as non-editable (`nft_minted: true` on every Pixamind post object).
 
 **Indexers and apps on PAF** (Pixagram's HAF)
-- [ ] Rebuild PAF on the 1.31 node (image `pixarex/haf:1.31.1`); on an existing database run the extension update
-      (`operation_types_update.sql`) so op types 37, 93, 94 exist.
+- [ ] Run PAF at 1.32.1 (`pixarex/paf:1.32.1`; for 1.31.1 it was `pixarex/haf:1.31.1`); on a database kept from before
+      1.31 run the extension update (`operation_types_update.sql`) so op types 37, 93, 94 exist.
 - [ ] `coalesce` both JSON spellings; typed columns (`hive.*_operation`) keep their names.
 - [ ] Handle never-expiring NFT offers (`1969-12-31T23:59:59`).
 
 **Witnesses** (see `pixa-witness-node`)
-- [ ] Run 1.31.1 **before** 2026-12-21 12:00 UTC. Running it is the vote; after activation, blocks from older
-      versions are rejected.
-- [ ] The upgrade changes the state layout: replay (`--force-replay`) or load a 1.31 snapshot.
+- [ ] Run 1.32.1. A node still on 1.30.1 goes straight to it; the release for hardfork 31 was 1.31.1. Blocks from versions
+      before 1.31 are rejected, and from hardfork 32 on the ones from 1.31 too.
+- [ ] The upgrade changes the state layout: replay (`--force-replay`).
 - [ ] The node's service is renamed `pixagram` → `pixacore`: stop the old one with
       `docker compose down --remove-orphans`, and fix override files and scripts that name it.
 
 **API node operators** (see `pixa-api-node`)
-- [ ] Move hived, PAF and the indexer together to `pixarex/pixacore:1.31.1`, `pixarex/haf:1.31.1`,
-      `pixarex/pixamind:1.0.0`; PAF and Pixamind sync again (about a quarter of an hour).
+- [ ] Move hived, PAF and the indexer together to `pixarex/pixacore:1.32.1`, `pixarex/paf:1.32.1`,
+      `pixarex/pixamind:1.1.0`; PAF and Pixamind sync again (about a quarter of an hour). For hardfork 31 the images were
+      `pixarex/pixacore:1.31.1`, `pixarex/haf:1.31.1` and `pixarex/pixamind:1.0.0`.
 - [ ] Services are renamed after their repositories: `pixacore`, `paf`, `pixamind_setup`, `pixamind_sync`,
       `pixamind`. The second was `haf` at 1.31.1 and became `paf` after its repository, renamed on 2026-12-26.
 
@@ -134,7 +138,7 @@ Released on 2026-12-12: pixacore `v1.31.1`, paf `v1.31.1` (the repository was `h
 `pixarex/pixacore:1.31.1`, `pixarex/haf:1.31.1`, `pixarex/pixamind:1.0.0` on Docker Hub (the images are named
 after their repositories; up to 1.30.1 they were `pixadock/pixagram`, `pixadock/pixagram-haf`,
 `pixadock/hivemind`); `@pixagram/dpixa` 1.7.0 on npm (2026-12-11); the `pixa-node-witness` and `pixa-node-api`
-repositories pin 1.31.1. **Not yet on that day:** all 21 scheduled witnesses and the public API nodes still
+repositories pinned 1.31.1. **Not yet on that day:** all 21 scheduled witnesses and the public API nodes still
 ran 1.30.1, and the app had no screen that mints or buys. Check before you assume otherwise:
 
 ```bash
@@ -146,5 +150,5 @@ curl -s -X POST https://api.pixagram.com -H 'Content-Type: application/json' \
   -d '{"jsonrpc":"2.0","method":"database_api.get_hardfork_properties","params":{},"id":1}'
 ```
 
-After activation: `current_hardfork_version` is `1.31.0`, `processed_hardforks` has 32 entries, nodes log
-`HARDFORK 31`, `get_reward_fund("post").author_reward_curve` is `capped_quadratic`.
+After activation `current_hardfork_version` was `1.31.0` and `processed_hardforks` had 32 entries (from hardfork 32 on:
+`1.32.0` and 33), nodes logged `HARDFORK 31`, and `get_reward_fund("post").author_reward_curve` is `capped_quadratic`.

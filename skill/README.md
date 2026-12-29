@@ -8,8 +8,9 @@ The skill covers:
 - API field renames Jussi performs (`pxs_balance`, `dpf_interval_ledger`, …)
 - Genesis / system accounts (`initminer`, `pixa.rex`, `pixa.team`, `pixa.omnibus`, …) and the VESTS-only restrictions on the allocation accounts
 - The social indexer's routing for `bridge.*` / `follow_api.*` / `tags_api.*`: Pixamind from release 1.31.1, Hivemind before
-- Hardfork 31 (2026-12-21): native NFTs, the voting bar, the author reward curve, and how to tell whether it is in force
-- The images and the two node setups under their current names (`pixarex/pixacore`, `pixa-node-api`, `pixa-node-witness`)
+- Hardfork 32 (set for 2026-12-31 12:00 UTC): conversions limited by Pixa Power, the earlier stop of new PXS, the two witness lists, and how to tell whether it is in force
+- Hardfork 31 (2026-12-21): native NFTs, the voting bar, the author reward curve
+- The images and the two node setups under their current names (`pixarex/pixacore`, `pixarex/paf`, `pixa-node-api`, `pixa-node-witness`)
 - Curl examples for the most common queries
 
 The skill is intentionally brief — it points at [Hive's developer docs](https://developers.hive.io/) for everything that didn't change, and at the wiki at [pixa.org/wiki](https://pixa.org/wiki/) for the chain's own rules.
@@ -25,7 +26,7 @@ Claude Code auto-loads skills from `~/.claude/skills/<name>/SKILL.md` (user-wide
 Available in every Claude Code session, every project:
 
 ```bash
-git clone git@github.com:pixagram-blockchain/pixagram-skill.git ~/.claude/skills/pixagram
+git clone https://github.com/pixagram-blockchain/pixagram-skill.git ~/.claude/skills/pixagram
 ```
 
 Then open a new conversation. The skill is now discoverable; Claude will invoke it whenever a task mentions Pixagram, PIXA/PXS/VESTS, the public endpoints, or any account/post/witness operation on this chain.
@@ -36,7 +37,7 @@ Scoped to one project's repo:
 
 ```bash
 cd /path/to/your/project
-git clone git@github.com:pixagram-blockchain/pixagram-skill.git .claude/skills/pixagram
+git clone https://github.com/pixagram-blockchain/pixagram-skill.git .claude/skills/pixagram
 ```
 
 You may want to add `.claude/skills/pixagram` to your project's `.gitignore` (or commit it if everyone on the team should get it).
@@ -56,7 +57,7 @@ Since Codex doesn't have a separate "skills" loader, append (or symlink) the ski
 ### Option A — user-wide
 
 ```bash
-git clone git@github.com:pixagram-blockchain/pixagram-skill.git ~/.codex/pixagram-skill
+git clone https://github.com/pixagram-blockchain/pixagram-skill.git ~/.codex/pixagram-skill
 mkdir -p ~/.codex
 cat ~/.codex/pixagram-skill/SKILL.md >> ~/.codex/AGENTS.md
 ```
@@ -72,7 +73,7 @@ cd ~/.codex/pixagram-skill && git pull
 
 ```bash
 cd /path/to/your/project
-git clone git@github.com:pixagram-blockchain/pixagram-skill.git .codex-skills/pixagram
+git clone https://github.com/pixagram-blockchain/pixagram-skill.git .codex-skills/pixagram
 cat .codex-skills/pixagram/SKILL.md >> AGENTS.md
 ```
 

@@ -52,6 +52,11 @@
   </div>
 </section>
 
+<aside class="note" style="margin-top:0"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#schedule"/></svg><div>
+  <strong class="h">Hardfork 32 is set for 31 December 2026, 12:00 UTC</strong>
+  <p>Every node needs release 1.32.1 by then. The hardfork starts at that time if at least 17 of the 21 scheduled witnesses run it, and otherwise as soon as the 17th does. <a href="#hf32">Upgrade in four steps</a>.</p>
+</div></aside>
+
 <section class="chain" data-chain aria-labelledby="chain-h">
   <h2 class="sr-only" id="chain-h">The chain right now</h2>
   <div class="ribbon-wrap"><div class="ribbon" data-rows="3" role="img" aria-label="Recent blocks, one square per block"></div><div class="ribbon-tip" aria-hidden="true"></div></div>
@@ -68,7 +73,7 @@
 <nav class="rail toc" aria-label="Contents">
   <ol>
     <li class="grp" aria-hidden="true">Understand</li>
-    <li><a href="#hf31">Hardfork 31: upgrade now</a></li>
+    <li><a href="#hf32">Hardfork 32: upgrade now</a></li>
     <li><a href="#what">What you are about to run</a></li>
     <li><a href="#where">Where to put it</a></li>
     <li><a href="#size">How big a server</a></li>
@@ -84,6 +89,7 @@
     <li><a href="#s8">8. API node</a></li>
     <li class="grp" aria-hidden="true">Keep it running</li>
     <li><a href="#ops">Day to day</a></li>
+    <li><a href="#lists">Your two lists</a></li>
     <li><a href="#fix">When something is wrong</a></li>
     <li><a href="#list">Before you announce</a></li>
     <li><a href="#ref">Reference</a></li>
@@ -96,36 +102,61 @@
 <details class="toc-m"><summary>Contents <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#keyboard_arrow_down"/></svg></summary><div class="toc" id="tocm"></div></details>
 
 <!-- ============================================================================ -->
-<section id="hf31">
-  <h2>Hardfork 31: upgrade before 21 December 2026</h2>
-  <p>Hardfork 31 is dated <b>Monday 21 December 2026, 12:00 UTC</b>. It brings native NFTs, a new voting bar and a new author reward curve (<a href="/wiki/governance/hardfork-31.html">what changes</a>). It applies once 17 of the 21 scheduled witnesses run release 1.31.1; with fewer, it waits for the seventeenth. A node left on 1.30.1 stops at the hardfork, and the network refuses blocks signed by a witness on an older version. Until the hardfork applies, a 1.31.1 node follows today's rules, so upgrade as soon as you can.</p>
-  <p>From this release the images and the services are named after their repositories: <code>pixarex/pixacore</code>, <code>pixarex/haf</code> and <code>pixarex/pixamind</code>, in the services <code>pixacore</code>, <code>haf</code> and <code>pixamind</code>. They were <code>pixagram</code>, <code>pixagram_haf</code> and <code>hivemind</code>. Since then Pixagram's HAF is named PAF: its repository and its service are <code>paf</code>, and its image of 1.31.1 is still <code>pixarex/haf</code>. That is why both upgrades stop the node with <code>docker compose down --remove-orphans</code>: after <code>git pull</code> the old services are no longer in the file, and without <code>--remove-orphans</code> their containers keep running and hold the ports. The data directories keep their names, <code>pixagram/</code> and <code>pixagram-haf/</code>.</p>
-  <p>The two setups are renamed as well: <code>witness</code> is now <code>pixa-node-witness</code> and <code>pixagram-node</code> is <code>pixa-node-api</code>. That asks nothing of you. <code>git pull</code> in the directory you have works as before, because GitHub redirects the earlier address. Keep the directory under its name: Compose names the network after it, and on an API node the volumes that hold the TLS certificate.</p>
-  <h3>A witness</h3>
-<pre class="has-copy"><code>git pull                               <span class="c"># 1.31.1, and the service's new name</span>
-docker compose pull pixacore           <span class="c"># the old node keeps producing meanwhile</span>
+<section id="hf32">
+  <h2>Hardfork 32: upgrade before 31 December 2026, 12:00 UTC</h2>
+  <p>Hardfork 32 is set for <b>Thursday 31 December 2026, 12:00 UTC</b>. It starts then if at least <b>17 of the 21</b> scheduled witnesses run release <b>1.32.1</b>, and otherwise as soon as the 17th does. It can't start earlier. A node on 1.31.1 follows the chain until the hardfork and stops there, and from then on the network refuses blocks signed by a witness on an older version. Until the hardfork a node on 1.32.1 follows the same rules as before, so upgrade as soon as you can.</p>
+  <h3>What it changes</h3>
+  <ul>
+    <li><b>Conversions follow Pixa Power.</b> In any 7 days an account converts PXS worth at most 5% of its Pixa Power into PIXA, or creates new PXS worth at most 10% of it. A conversion from PXS never pays more PIXA than the PXS were worth at the request.</li>
+    <li><b>New PXS end sooner.</b> The PXS part of author rewards and the payments of proposals shrink from a debt ratio of 10% and end at 15%. From 15% on, the chain also refuses conversions from PIXA to PXS.</li>
+    <li><b>Each witness gets two lists.</b> 17 witnesses that name the same account on the same list stop it from moving value out, or from voting (<a href="#lists">your two lists</a>).</li>
+    <li><b>Conversions from PXS to PIXA that still wait at the hardfork are not paid in PIXA.</b> Their PXS stay locked until the normal date of each request, 3.5 days after it was made, and then come back whole, as PXS. Conversions from PIXA to PXS finish as they began.</li>
+  </ul>
+  <p>All the rules are on <a href="/wiki/governance/hardfork-32.html">Hardfork 32</a> in the wiki.</p>
+  <h3>A witness, in four steps</h3>
+  <p><b>1. Upgrade.</b> Work in the directory of your setup. If you want to publish your lists with the wallet of the node image and not in the app, first add its plugin (<a href="#lists">your two lists</a>), so that you restart only once. Run the last three commands right after one of your blocks: <code>docker compose logs -f pixacore</code> shows each one as <code>Generated block</code>.</p>
+<pre class="has-copy"><code>git pull                               <span class="c"># 1.32.1</span>
+grep image: docker-compose.yml         <span class="c"># must show 1.32.1. If it does not, stop here</span>
+docker compose pull pixacore           <span class="c"># if this fails, stop here. The old node goes on</span>
 docker compose down --remove-orphans   <span class="c"># stops the old node and the price feed</span>
 HIVED_EXTRA_ARGS="--force-replay --exit-before-sync" docker compose run --rm --no-deps pixacore
 docker compose up -d                   <span class="c"># the node and the price feed</span></code></pre>
-  <p>Do it right after one of your blocks: the replay takes about a minute, so the witness is away for about two. If the pull fails, stop there; the old node is still producing. After your next block, <code>condenser_api.get_witness_by_account</code> has to report <code>running_version</code> 1.31.1, <code>hardfork_version_vote</code> 1.31.0 and <code>hardfork_time_vote</code> 2026-12-21T12:00:00.</p>
+  <p>If the pull fails, nothing has changed: try it again later. If <code>git pull</code> refuses, or the image line does not show 1.32.1, look at <code>git diff docker-compose.yml</code>. Move settings of your own to <code>docker-compose.override.yml</code>, run <code>git checkout docker-compose.yml</code>, and pull again. The replay reads the block log on your own disk. For 3.3 million blocks it took one minute on a server with 4 cores, and up to three on a busy one, so a witness misses one to three blocks. Don't leave out the replay: the new node refuses the state file of 1.31.1. Going back to 1.31.1 is possible until the hardfork, with a replay as well, and not after it. If your node is still on 1.31.1 after the hardfork, the same commands bring it back, and it then fetches the blocks it missed.</p>
+  <p><b>2. Check the number.</b> After your next block, ask a public node what your witness reports:</p>
+<pre class="has-copy"><code>curl -s -X POST https://api.pixagram.com -H 'Content-Type: application/json' \
+  -d '{"jsonrpc":"2.0","method":"condenser_api.get_witness_by_account","params":["<span class="v">your-account</span>"],"id":1}' \
+  | grep -oE '"(running_version|hardfork_version_vote|hardfork_time_vote)":"[^"]*"'
+<span class="c"># "running_version":"1.32.1"          the release your node runs</span>
+<span class="c"># "hardfork_version_vote":"1.32.0"    your vote. The hardfork has the number 1.32.0</span>
+<span class="c"># "hardfork_time_vote":"2026-12-31T12:00:00"</span></code></pre>
+  <p><code>running_version</code> has to be 1.32.1. Running this release is your vote for the hardfork, and there is nothing else to send. A witness that upgrades after the hardfork keeps an older vote, such as 1.31.0, and that does no harm.</p>
+  <p><b>3. Prepare your two lists.</b> They work only from the hardfork on, but you can decide now whom you name, if anybody, and write down the exact account names. An empty list is a complete answer. Once the hardfork has started, you publish them in the app or with the wallet (<a href="#lists">how to publish a list</a>).</p>
+  <p><b>4. Stay online at the hardfork.</b> Keep the node running and its clock synchronised around 12:00 UTC on 31 December. With exactly 17 upgraded witnesses the hardfork waits for each one that is away. This request shows how far the chain is. Once it says 32, you can publish your lists:</p>
+<pre class="has-copy"><code>curl -s -X POST https://api.pixagram.com -H 'Content-Type: application/json' \
+  -d '{"jsonrpc":"2.0","method":"database_api.get_hardfork_properties","params":{},"id":1}' \
+  | grep -oE '"(last_hardfork|next_hardfork)":[^,]*'
+<span class="c"># "last_hardfork":31             32 once the hardfork has started</span>
+<span class="c"># "next_hardfork":"1.32.0"       as soon as 17 of the 21 are ready, before that "1.31.0"</span></code></pre>
   <h3>An API node</h3>
-<pre class="has-copy"><code>git pull                               <span class="c"># 1.31.1, Pixamind, the new names and routes</span>
-docker compose pull                    <span class="c"># the old stack keeps serving meanwhile</span>
-docker compose down --remove-orphans   <span class="c"># stops the whole stack, old names included</span>
+<pre class="has-copy"><code>git pull                               <span class="c"># 1.32.1, and Pixamind 1.1.0</span>
+grep image: docker-compose.yml         <span class="c"># must show 1.32.1. If it does not, stop here</span>
+<span class="c"># if docker-compose.override.yml has a section headed haf:, change it to paf: now</span>
+docker compose pull                    <span class="c"># if this fails, stop here. The old stack goes on</span>
+docker compose down --remove-orphans   <span class="c"># stops the whole stack</span>
 HIVED_EXTRA_ARGS="--force-replay --exit-before-sync" docker compose run --rm --no-deps pixacore
 sudo rm -rf pixagram-haf/haf_db_store pixagram-haf/blockchain pixagram-haf/logs pixagram-haf/p2p
 docker compose up -d</code></pre>
-  <p>PAF and Pixamind sync again from the consensus node; the API is away for about a quarter of an hour. Pixamind replaces Hivemind, answers the same calls and serves the NFTs.</p>
+  <p>If <code>git pull</code> refuses, or the image lines do not show 1.32.1, step 1 above says what to do. PAF and Pixamind sync again from the consensus node; the social API is away for about a quarter of an hour. Then <code>database_api.get_version</code> has to report <code>blockchain_version</code> 1.32.1. PAF's image is now <code>pixarex/paf</code>, up to 1.31.1 it was <code>pixarex/haf</code>.</p>
   <aside class="note"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#warning"/></svg><div>
-    <strong class="h">Check your override file and your scripts first</strong>
-    <p><code>git pull</code> does not touch <code>docker-compose.override.yml</code>, cron jobs or monitoring. A feed override with <code>--rpc=http://pixagram:7777</code> has to say <code>--rpc=http://pixacore:7777</code>, or the feed no longer reaches the node. A section headed <code>pixagram:</code>, <code>pixagram_haf:</code>, <code>haf:</code> or <code>hivemind:</code> has to take the new name (<code>pixacore:</code>, <code>paf:</code>, <code>pixamind:</code>), or Compose stops with <code>service "pixagram" has neither an image nor a build context specified</code>. Anything that calls <code>docker compose … pixagram</code> or reads <code>witness_pixagram_container</code> has to change too.</p>
+    <strong class="h">Coming from 1.30.1, or from a service called <code>haf</code></strong>
+    <p>A node on 1.30.1 stopped at hardfork 31 on 21 December 2026. It goes straight to 1.32.1 with the commands above. <code>git pull</code> does not touch <code>docker-compose.override.yml</code>, cron jobs or monitoring, and the services were renamed after their repositories. A feed override with <code>--rpc=http://pixagram:7777</code> has to say <code>--rpc=http://pixacore:7777</code>. A section headed <code>pixagram:</code>, <code>pixagram_haf:</code>, <code>haf:</code> or <code>hivemind:</code> has to take the new name (<code>pixacore:</code>, <code>paf:</code>, <code>pixamind:</code>), or Compose stops with <code>service "pixagram" has neither an image nor a build context specified</code>. The data directories keep their names, <code>pixagram/</code> and <code>pixagram-haf/</code>, and a clone made under an old repository name goes on working under it.</p>
   </div></aside>
 </section>
 
 <!-- ============================================================================ -->
 <section id="what">
   <h2>What you are about to run</h2>
-  <p>Pixagram is a fork of Hive. The chain closes a block every three seconds, and each block is signed by one of up to 21 servers called witnesses, in a shuffled order. Twenty of those seats go to the witnesses with the most stake-weighted votes; the twenty-first rotates among everyone else. While fewer than 21 witnesses exist — eight at the time of writing — every registered witness with a valid signing key is scheduled, votes or not.</p>
+  <p>Pixagram is a fork of Hive. The chain closes a block every three seconds, and each block is signed by one of up to 21 servers called witnesses, in a shuffled order. Twenty of those seats go to the witnesses with the most stake-weighted votes; the twenty-first rotates among everyone else. A witness enters the schedule once votes from at least 1% of all Pixa Power approve it.</p>
   <p>There are two kinds of node, and they are very different in size.</p>
   <div class="table-wrap"><table>
     <thead><tr><th><span class="sr-only">Aspect</span></th><th>Witness node</th><th>API node</th></tr></thead>
@@ -216,7 +247,7 @@ docker compose up -d</code></pre>
     <dt>hived</dt><dd>The blockchain program itself. It talks to peers, validates blocks and, when configured as a witness, signs them.</dd>
     <dt>Peer, seed</dt><dd>Nodes exchange blocks over port 2001 (P2P). A seed is a well-known node you connect to first: <code>api.pixagram.com:2001</code>.</dd>
     <dt>Witness</dt><dd>An account that has registered a block-signing key and a URL on chain, and the node that signs for it. <b>Missed block</b>: your slot passed without your block; the count is public and permanent.</dd>
-    <dt>Keys</dt><dd>Every account has an <b>owner</b> key (recovery, keep offline), an <b>active</b> key (money and witness operations), a <b>posting</b> key (social actions) and a <b>memo</b> key. A witness adds a separate <b>signing key</b> that lives on the server and signs only blocks. Private keys are written in WIF form and start with <code>5</code>; public keys start with <code>PIX</code>.</dd>
+    <dt>Keys</dt><dd>Every account has an <b>owner</b> key (recovery, keep offline), an <b>active</b> key (money and witness operations), a <b>posting</b> key (social actions) and a <b>memo</b> key. A witness adds a separate <b>signing key</b> that lives on the server and signs blocks and the witness's own settings, never a transfer. Private keys are written in WIF form and start with <code>5</code>; public keys start with <code>PIX</code>.</dd>
     <dt>Price feed</dt><dd>A price each witness publishes, saying how many PIXA the chain should count for one PXS. The chain uses the median of all feeds. The feed refers to the price of one Big Mac; PXS itself promises no price.</dd>
     <dt>PIXA, PXS, VESTS</dt><dd>PIXA is the liquid coin; PXS, Pixa Supra, promises no price and is a Big Mac referenced supracoin; VESTS count the staked form of PIXA, Pixa Power — what witness pay arrives in.</dd>
     <dt>Block log</dt><dd>The file that is the chain: every block since genesis. Never delete it on a node you intend to keep.</dd>
@@ -228,7 +259,7 @@ docker compose up -d</code></pre>
     <dt>TLS, Let's Encrypt</dt><dd>The encryption behind <code>https://</code>. Let's Encrypt issues the certificate for free; Caddy asks for it and renews it, provided ports 80 and 443 are reachable.</dd>
     <dt>ufw, firewall</dt><dd>Rules that decide which ports accept connections. Your provider usually offers a firewall outside the server as well — use both.</dd>
     <dt><code>chmod 600</code></dt><dd>Make a file readable by its owner only. Every file that holds a private key gets this.</dd>
-    <dt>LIB</dt><dd>Last irreversible block: the newest block that enough witnesses have built on that it can no longer be reverted, normally about 20 blocks behind the head.</dd>
+    <dt>LIB</dt><dd>Last irreversible block: the newest block that enough witnesses have built on that it can no longer be reverted, normally the head block or the one before it.</dd>
   </dl>
 </section>
 
@@ -306,19 +337,19 @@ docker run --rm hello-world          <span class="c"># optional: proves containe
       <tr><td>Active</td><td>Money, registering the witness, publishing the price feed</td><td>Your password manager, and the price-feed <code>.env</code> file</td></tr>
       <tr><td>Posting</td><td>Posting, voting, following</td><td>The app</td></tr>
       <tr><td>Memo</td><td>Encrypting transfer memos</td><td>The app</td></tr>
-      <tr><td><b>Block signing</b></td><td>Signing blocks — nothing else</td><td><code>config.ini</code> on the witness server; its public half goes on chain</td></tr>
+      <tr><td><b>Block signing</b></td><td>Signing blocks and the witness's own settings, from hardfork 32 on its two lists of accounts too. It moves no money</td><td><code>config.ini</code> on the witness server; its public half goes on chain</td></tr>
     </tbody>
   </table></div>
   <p>The signing key is a fresh pair you generate now. The image ships a wallet that does it offline — nothing is sent anywhere:</p>
-<pre class="has-copy"><code>docker run --rm -it --entrypoint /home/hived/bin/cli_wallet pixarex/pixacore:1.31.1 -o
+<pre class="has-copy"><code>docker run --rm -it --entrypoint /home/hived/bin/cli_wallet pixarex/pixacore:1.32.1 -o
 <span class="c"># at the "new >>>" prompt, type:</span>
 suggest_brain_key
 <span class="c"># {"brain_priv_key": "…", "wif_priv_key": "5K…", "pub_key": "PIX7…"}</span>
-quit</code></pre>
+exit</code></pre>
   <p><code>wif_priv_key</code> goes into <code>config.ini</code> in the next step; <code>pub_key</code> goes on chain in step 6. Keep both, and the brain key, with your other keys.</p>
   <aside class="note dark"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#key"/></svg><div>
     <strong class="h">The two keys people mix up</strong>
-    <p>The <b>signing key</b> signs blocks and lives in <code>pixagram/config.ini</code>. The <b>active key</b> signs the price feed and lives in <code>.env</code>. They are different keys; putting the active key in <code>config.ini</code> produces no blocks, and putting the signing key in <code>.env</code> produces no feed. Whoever holds the signing key can produce blocks as you — or fail to, until your witness is disabled. Whoever holds the active key can move your funds. Both files get <code>chmod 600</code>, neither is ever committed to git or pasted into a chat.</p>
+    <p>The <b>signing key</b> signs blocks and lives in <code>pixagram/config.ini</code>. The <b>active key</b> signs the price feed and lives in <code>.env</code>. They are different keys; putting the active key in <code>config.ini</code> produces no blocks, and putting the signing key in <code>.env</code> produces no feed. Whoever holds the signing key can produce blocks as you, or fail to, until your witness is disabled, and from hardfork 32 on can change your two lists. Whoever holds the active key can move your funds. Both files get <code>chmod 600</code>, neither is ever committed to git or pasted into a chat.</p>
   </div></aside>
 </section>
 
@@ -347,7 +378,7 @@ docker compose logs -f pixacore</code></pre>
 <!-- ============================================================================ -->
 <section id="s6" class="step">
   <h2><span class="n">6</span><span>Register on chain</span></h2>
-  <p>Registration is one operation, <code>witness_update</code>, signed with your active key. It tells the chain your URL, your signing public key and three properties you vote on. Do it <b>after</b> step 5 shows <code>entering live mode</code>: from the moment you register you are scheduled, and a node that is still syncing misses its slots.</p>
+  <p>Registration is one operation, <code>witness_update</code>, signed with your active key. It tells the chain your URL, your signing public key and three properties you vote on. Do it <b>after</b> step 5 shows <code>entering live mode</code>: once accounts with at least 1% of all Pixa Power vote for you, you can be scheduled at any time, and a node that is still syncing misses its slots.</p>
   <div class="table-wrap"><table>
     <thead><tr><th>Field</th><th>What to put</th></tr></thead>
     <tbody>
@@ -388,7 +419,7 @@ client.broadcast.sendOperations(ops, PrivateKey.fromString(ACTIVE_WIF))
 <pre class="has-copy"><code>ACTIVE_WIF=<span class="v">5J…</span> node register-witness.js
 <span class="c"># broadcast, transaction 3f9c…
 # on chain: your-account signs with PIX7… url https://…</span></code></pre>
-  <p>Within a minute the schedule reshuffles and your node's log shows <code>Generated block #… with timestamp …</code>. If it shows <code>Won't produce block because I don't have the private key for PIX…</code> instead, the key in <code>config.ini</code> does not match the one you registered: fix one of them and restart with <code>docker compose restart pixagram</code>.</p>
+  <p>Registering alone produces no blocks. Once you have the votes, one of the next schedules includes you, and your node's log shows <code>Generated block #… with timestamp …</code>. If it shows <code>Won't produce block because I don't have the private key for PIX…</code> instead, the key in <code>config.ini</code> does not match the one you registered: fix one of them and restart with <code>docker compose restart pixacore</code>.</p>
   <p>Check yourself from outside as well, on <a href="https://pixagram.com/witness-status/">the witness status page</a> or with one request. The number that matters is <code>total_missed</code>:</p>
 <pre class="has-copy"><code>curl -s -X POST https://api.pixagram.com -H 'Content-Type: application/json' \
   -d '{"jsonrpc":"2.0","method":"condenser_api.get_witness_by_account","params":["<span class="v">your-account</span>"],"id":1}'</code></pre>
@@ -414,11 +445,11 @@ client.broadcast.sendOperations(ops, PrivateKey.fromString(ACTIVE_WIF))
 <span class="c">#   | median PIXA = … USD → 1 PXS = … PIXA</span>
 <span class="c"># Dry run: would publish 1.000 PXS = … PIXA for your-account</span></code></pre>
   <p>The detected country is your server's, which may not be yours. To set it, add <code>--country=CH</code> (any ISO code), or the price you pay, <code>--bigmac-price="7.30 CHF"</code>, in a <code>docker-compose.override.yml</code> that repeats the service's three <code>command</code> lines. If the dry run calls your country's price an estimate, <a href="https://github.com/pixagram-blockchain/bigmac-feed#reporting-a-price">report the price you pay</a>: once its row is published, it replaces the estimate for every witness there. All the prices the feed reads are on <a href="bigmac.html">Big Mac prices</a>. Then reload only that container:</p>
-<pre class="has-copy"><code>docker compose up -d bigmac-feed
+<pre class="has-copy"><code>docker compose up -d --no-deps bigmac-feed
 docker compose logs -f bigmac-feed     <span class="c"># Feed published by your-account: 1.000 PXS = … PIXA</span></code></pre>
   <aside class="note"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#info"/></svg><div>
     <strong class="h">Already running a witness</strong>
-    <p>The witness repository pins v1.6.0 since December 2026; before, it pinned v1.5.0, and v1.3.0 until 14 December. To move a running stack, <code>git pull</code>, then <code>docker compose up -d bigmac-feed</code>: it pulls the new image and starts the feed again, and the node keeps running. If your override file has an <code>image:</code> line for the feed, take it out, or the feed stays on the version it names.</p>
+    <p>The witness repository pins v1.6.0 since December 2026; before, it pinned v1.5.0, and v1.3.0 until 14 December. To move a running stack, <code>git pull</code>, then <code>docker compose up -d --no-deps bigmac-feed</code>: it pulls the new image and starts the feed again, and the node keeps running. Keep <code>--no-deps</code>: if the same pull brought a new version of the node, Compose would otherwise restart the node on it, and it stops with an error until you have made the <a href="#hf32">upgrade with its replay</a>. If your override file has an <code>image:</code> line for the feed, take it out, or the feed stays on the version it names.</p>
   </div></aside>
   <p>There is no reference price to keep in line any more: witnesses in different countries publish different feeds by design, and the chain takes their median. When a market is too thin to read — an order book with one side empty or a spread above 25%, a pool whose bridge is closed — the feed leaves it out and publishes from the other one. When neither can be read, it publishes nothing that hour and the chain keeps your last one. Coming from v1.0.x? <code>git pull</code> brings the new image and drops <code>--token-price</code>; delete any override that still pins an older feed. Every step with its expected output is in <a href="wiki/node-operators/become-a-witness.html#5-publish-the-price-feed">Become a Witness</a>, and how the median is made in <a href="wiki/pixa-supra/oracle-and-price-feed.html">Oracle and Price Feed</a>.</p>
   <p>The signed transaction never passes through a third party: the feed talks to hived over the internal Compose network, which is why the witness config loads <code>database_api</code>, <code>condenser_api</code> and <code>network_broadcast_api</code> alongside the <code>witness</code> plugin. Its only outside requests are reads: the price file, the two markets, Hive's median price, exchange rates and your server's country. If you publish your feed by other means, remove the service.</p>
@@ -450,7 +481,7 @@ curl -s -X POST https://api.<span class="v">example.com</span> -H 'Content-Type:
   -d '{"jsonrpc":"2.0","method":"bridge.get_ranked_posts","params":{"sort":"created","tag":"","limit":1},"id":1}'</code></pre>
   <aside class="note"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#warning"/></svg><div>
     <strong class="h">Docker publishes ports past ufw</strong>
-    <p>The stack publishes hived's direct HTTP port (7777), Pixamind (7778), the PAF node (7779) and a websocket (8092) on the host so you can query them locally. Docker writes its own firewall rules, so <code>ufw</code> alone does not close them. Either keep the provider's firewall in front (step 1) or, in <code>docker-compose.yml</code>, prefix those four mappings with <code>127.0.0.1:</code> — for example <code>"127.0.0.1:7777:7777"</code> — so they only listen on the machine itself. Ports 80, 443, 2001 and 2002 stay public.</p>
+    <p>The stack publishes hived's direct HTTP port (7777), Pixamind (7778), the PAF node (7779) and a websocket (8092) on the host so you can query them locally. Docker writes its own firewall rules, so <code>ufw</code> alone does not close them. Either keep the provider's firewall in front (step 1) or bind those four ports to <code>127.0.0.1</code> in a <code>docker-compose.override.yml</code> with <code>ports: !override</code>, as in <a href="/wiki/node-operators/run-an-api-node.html#close-the-local-ports">Close the local ports</a>, so they only listen on the machine itself. Don't edit <code>docker-compose.yml</code>, or the next <code>git pull</code> refuses. Ports 80, 443, 2001 and 2002 stay public.</p>
   </div></aside>
   <p>Once it serves, put the address on your witness page and tell the Pixagram team so it can be listed for the app. If your provider or a CDN offers a filtering proxy for HTTPS, you can put the API behind it; the peer ports stay on the server's own address.</p>
 </section>
@@ -463,7 +494,9 @@ curl -s -X POST https://api.<span class="v">example.com</span> -H 'Content-Type:
 docker compose logs -f pixacore      <span class="c"># follow hived; Ctrl+C to stop following</span>
 docker compose restart pixacore      <span class="c"># after editing config.ini</span>
 docker compose down                  <span class="c"># stop everything (the chain data stays on disk)</span>
-git pull &amp;&amp; docker compose up -d          <span class="c"># update that keeps the hived version; a new one needs the steps below</span>
+git pull                             <span class="c"># an update; then compare the images with "docker compose ps"</span>
+grep image: docker-compose.yml
+docker compose up -d                 <span class="c"># only if hived's version is the same; a new one needs the steps below</span>
 df -h / &amp;&amp; du -sh pixagram/blockchain <span class="c"># disk: the chain only grows</span></code></pre>
   <p>Every long-running container restarts on its own after a reboot (<code>restart: unless-stopped</code>), so a kernel update is a reboot and a couple of missed slots, nothing more. Two operations rebuild state rather than restart it:</p>
 <pre class="has-copy"><code><span class="c"># Replay: rebuild the state from your own block log (after enabling a plugin, or on a corrupt state file)</span>
@@ -478,8 +511,8 @@ docker compose down
 sudo rm -rf pixagram/blockchain pixagram/p2p pixagram/logs pixagram/*.log
 docker compose up -d</code></pre>
   <p>On the API node the replay also removes the two RocksDB directories (<code>account-history-rocksdb-storage</code>, <code>comments-rocksdb-storage</code>); the repository README has the exact lines. When you update an image, read the release note: if it adds a plugin, it needs the replay, and skipping it produces a clear error rather than a broken node.</p>
-  <p>A new hived version needs one more step. hived records its build configuration in <code>shared_memory.bin</code> and refuses to open a state file written by another version, so the first start on a new image must be a forced replay: pull the new image while the old node still runs, stop the node, then <code>HIVED_EXTRA_ARGS="--force-replay --exit-before-sync" docker compose run --rm --no-deps pixacore</code>, and <code>docker compose up -d</code> once it exits. At 2.8 million blocks the replay takes about a minute. A PAF node cannot replay into its populated database: wipe <code>haf_db_store</code>, <code>blockchain</code>, <code>logs</code> and <code>p2p</code> under <code>pixagram-haf/</code> and let it resync, and start Pixamind together with it. The <a href="#hf31">move to 1.31.1</a> has the commands in full.</p>
-  <p>One change since 1.31.1 needs no replay. On an API node the service <code>haf</code> is now <code>paf</code>, after its repository, and its container is <code>paf_container</code>; the image and the data are the same. On a node that runs: <code>git pull</code>, then <code>docker compose down --remove-orphans</code> and <code>docker compose up -d</code>. The new containers take over the database and the social index as they are; when this was run on a synced stack on 26 December 2026, the API served posts again 106 seconds after the stop. If your <code>docker-compose.override.yml</code> has a section headed <code>haf:</code>, head it <code>paf:</code> before you stop the stack: until then Compose refuses every command.</p>
+  <p>A new hived version needs one more step. hived records its build configuration in <code>shared_memory.bin</code> and refuses to open a state file written by another version, so the first start on a new image must be a forced replay: pull the new image while the old node still runs, stop the node, then <code>HIVED_EXTRA_ARGS="--force-replay --exit-before-sync" docker compose run --rm --no-deps pixacore</code>, and <code>docker compose up -d</code> once it exits. At 2.8 million blocks the replay took about a minute. A PAF node cannot replay into its populated database: wipe <code>haf_db_store</code>, <code>blockchain</code>, <code>logs</code> and <code>p2p</code> under <code>pixagram-haf/</code> and let it resync, and start Pixamind together with it. The <a href="#hf32">move to 1.32.1</a> has the commands in full.</p>
+  <p>On an API node the service <code>haf</code> is <code>paf</code> since December 2026, after its repository, and its container is <code>paf_container</code>. A node that still has the old name takes the new one together with the <a href="#hf32">move to 1.32.1</a>. Don't pull and then only start the stack again: the new images refuse the old state files. If your <code>docker-compose.override.yml</code> has a section headed <code>haf:</code>, head it <code>paf:</code> before you stop the stack: until then Compose refuses every command.</p>
 
   <h3>Planned downtime and failover</h3>
   <p><b>To take a witness offline with no standby, set its signing key to the null key</b> (<code>PIX1111111111111111111111111111111114T1Anm</code>) with <code>witness_update</code>. Since hardfork 30 the chain then drops the witness from the schedule cleanly until you register a real key again; it refuses the null key only for the last enabled witness and for a brand-new registration. Older guides warned against this because before hardfork 30 a null-key witness stopped the schedule from updating. Never register a key that no running node holds. Simply stopping the node is different: the chain never disables an offline witness on its own, so it stays scheduled and misses its slots, and every miss is public and permanent.</p>
@@ -496,6 +529,21 @@ crontab -e
 </section>
 
 <!-- ============================================================================ -->
+<section id="lists">
+  <h2>Your two lists, from hardfork 32 on</h2>
+  <p>From hardfork 32 on, each witness can publish two lists of accounts. An account that 17 of the 21 counting witnesses name on the same list can no longer move value out (the transfer blacklist), or no longer vote (the vote blacklist). The counting witnesses are the 21 with the most votes among those with an active signing key and votes of at least 1% of all Pixa Power. <a href="/wiki/governance/hardfork-32.html#the-two-witness-lists">What each list stops, and how a restriction ends</a>.</p>
+  <p>Whom you name is your decision, and an empty list is a complete answer. Your lists are public, with every change, for good. Once the hardfork has started, you publish them in the app, on your own witness page. The chain wants your <b>signing key</b> for this, which the app does not have, so it asks for your active key: one transaction sets a signing key made for the moment, publishes the list and puts your real key back. Never give either key to anyone who offers to publish a list for you.</p>
+  <p>The wallet in the node image can do it too, with the signing key itself. It needs one more plugin on your node: append <code>wallet_bridge_api</code> to the <code>plugin</code> line of <code>pixagram/config.ini</code>, best together with the upgrade, so that you restart only once. Later it takes a <code>docker compose restart pixacore</code> right after one of your blocks, and no replay (<a href="wiki/node-operators/cli-wallet.html#use-it-online">how to connect the wallet</a>).</p>
+<pre class="has-copy"><code><span class="c"># in cli_wallet, unlocked, connected to your node, with the signing key imported</span>
+update_witness_blacklist "<span class="v">your-account</span>" "transfer" ["<span class="v">alice</span>"] [] true    <span class="c"># put a name on the transfer blacklist</span>
+update_witness_blacklist "<span class="v">your-account</span>" "transfer" [] ["<span class="v">alice</span>"] true    <span class="c"># take it off again</span></code></pre>
+  <p>Read your list back afterwards, on another node than the one that took it: a node without connections keeps the transaction to itself and still shows it. Every name has to be an existing account, and one operation takes at most 400 names for each list. A list that is sent before the hardfork has no effect, and the chain reports no error: publish it again.</p>
+<pre class="has-copy"><code>curl -s -X POST https://api.pixagram.com -H 'Content-Type: application/json' \
+  -d '{"jsonrpc":"2.0","method":"database_api.list_witness_blacklist","params":{"witness":"<span class="v">your-account</span>","blacklist":"transfer","start":"","limit":1000},"id":1}'
+<span class="c"># if the app sent your list to this node, ask another public node</span></code></pre>
+</section>
+
+<!-- ============================================================================ -->
 <section id="fix">
   <h2>When something is wrong</h2>
   <div class="table-wrap"><table>
@@ -504,9 +552,9 @@ crontab -e
       <tr><td><code>unable to parse private key</code>, container restarts in a loop</td><td><code>private-key =</code> is present but empty or malformed</td><td>Fill it in or comment the line out; restart</td></tr>
       <tr><td><code>Won't produce block because I don't have the private key for PIX…</code></td><td>Key in <code>config.ini</code> does not match the key registered on chain</td><td>Fix either side; <code>docker compose restart pixacore</code></td></tr>
       <tr><td><code>total_missed</code> climbs while the node looks fine</td><td>Clock drift, an overloaded machine, or port 2001 closed</td><td><code>timedatectl</code>; <code>docker stats</code>; check the provider firewall</td></tr>
-      <tr><td><code>Permission denied</code> at start</td><td>Datadir not owned by the container's user</td><td><code>sudo chown -R 1000:1000 ./pixagram ./pixagram-haf</code></td></tr>
+      <tr><td><code>Permission denied</code> at start</td><td>Datadir not owned by the container's user</td><td><code>docker compose run --rm init_permissions</code>. On an API node never change the owner of <code>pixagram-haf/haf_db_store</code>, it belongs to PostgreSQL; if it has happened, <code>docker compose restart paf</code> gives it back</td></tr>
       <tr><td><code>Headblock and statefile are inconsistent</code></td><td>State file no longer matches the block log</td><td>Replay (see above)</td></tr>
-      <tr><td><code>Inconsistency occurs. A new index is created…</code></td><td>A plugin was added but the old state file kept</td><td>Delete <code>shared_memory.bin</code>, then replay</td></tr>
+      <tr><td><code>Inconsistency occurs. A new index is created…</code></td><td>The image changed version (1.31.1 to 1.32.1), or a plugin was added, and the old state file was kept</td><td>After a version change the forced replay (see <a href="#hf32">above</a>); after adding a plugin delete <code>shared_memory.bin</code>, then replay</td></tr>
       <tr><td>PostgreSQL will not start, mentions shared memory</td><td>16 GiB of shared buffers on a smaller machine</td><td>Add <code>local.conf</code> (step 8); <code>docker compose up -d</code></td></tr>
       <tr><td><code>https://</code> fails, Caddy logs ACME errors</td><td>DNS not pointing here yet, or 80/443 closed</td><td>Fix DNS or firewall; Caddy retries by itself</td></tr>
       <tr><td>Jussi restarts for a minute after boot</td><td>It resolves Pixamind's address while Pixamind is still starting</td><td>Nothing — wait</td></tr>
@@ -514,7 +562,7 @@ crontab -e
       <tr><td>Feed logs <code>WARNING: no fair value</code> for one market, then publishes</td><td>That market cannot be read this hour: an order book with one side empty or a spread above 25%, or a pool whose bridge is closed or whose reading is stale</td><td>Nothing — the feed publishes from the other market</td></tr>
       <tr><td>Feed logs <code>no PIXA fair value from any of the 2 market(s)</code> and publishes nothing</td><td>Neither market can be read this hour</td><td>Nothing — the chain keeps your last feed for up to seven days</td></tr>
       <tr><td>Feed logs that your Big Mac price <code>is an estimate</code></td><td>Your country has no row in the price file yet; from v1.6.0 the feed publishes with the median of its region</td><td><a href="https://github.com/pixagram-blockchain/bigmac-feed#reporting-a-price">Report the price you pay</a>, or set <code>--bigmac-price</code></td></tr>
-      <tr><td>Feed logs <code>no pick-up price for … in the price file yet</code> and publishes nothing</td><td>The same, on a feed older than v1.6.0</td><td><code>git pull</code> and <code>docker compose up -d bigmac-feed</code> (step 7), or set <code>--bigmac-price</code>; report the price you pay</td></tr>
+      <tr><td>Feed logs <code>no pick-up price for … in the price file yet</code> and publishes nothing</td><td>The same, on a feed older than v1.6.0</td><td><code>git pull</code> and <code>docker compose up -d --no-deps bigmac-feed</code> (step 7), or set <code>--bigmac-price</code>; report the price you pay</td></tr>
       <tr><td>Disk almost full</td><td>The chain grew, or logs did</td><td>Resize the volume; the block log must never be deleted</td></tr>
     </tbody>
   </table></div>
@@ -564,7 +612,7 @@ crontab -e
       <tr><td>Power-down</td><td>13 weekly instalments</td></tr>
       <tr><td>Chain ID</td><td><code>706978616772616d000000000000000000000000000000000000000000000000</code> (ASCII "pixagram", padded)</td></tr>
       <tr><td>Key prefix</td><td><code>PIX</code></td></tr>
-      <tr><td>Node software</td><td>Release 1.31.1, for hardfork 31 (21 December 2026, 12:00 UTC); hardfork 30 active since block 949330. Images <code>pixarex/pixacore:1.31.1</code>, <code>pixarex/haf:1.31.1</code>, <code>pixarex/pixamind:1.0.0</code>. Up to 1.30.1 they were <code>pixadock/pixagram</code>, <code>pixadock/pixagram-haf</code> and <code>pixadock/hivemind</code>.</td></tr>
+      <tr><td>Node software</td><td>Release 1.32.1, for hardfork 32 (31 December 2026, 12:00 UTC). Hardfork 31 has been active since block 3107583 (21 December 2026, 12:00 UTC). Images <code>pixarex/pixacore:1.32.1</code>, <code>pixarex/paf:1.32.1</code>, <code>pixarex/pixamind:1.1.0</code>. PAF's image was <code>pixarex/haf</code> up to 1.31.1. Up to 1.30.1 they were <code>pixadock/pixagram</code>, <code>pixadock/pixagram-haf</code> and <code>pixadock/hivemind</code>.</td></tr>
       <tr><td>Price feed</td><td><code>bigmac-feed</code> v1.6.0, of 15 December 2026: image <code>pixarex/bigmac-feed:v1.6.0</code>, which the witness repository pins (step 7).</td></tr>
     </tbody>
   </table></div>

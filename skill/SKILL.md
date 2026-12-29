@@ -1,11 +1,11 @@
 ---
 name: pixagram
-description: Use when interacting with the Pixagram blockchain — a Hive fork. Triggers on tasks that mention Pixagram, PIXA / PXS / VESTS tokens, the api.pixagram.com endpoint, the node (pixacore), PAF (this fork's HAF) or the Pixamind indexer, hardfork 31 and its native NFTs, or any account/post/witness operation on this chain. Tells the agent which endpoint to hit, which token names to use, which fields/accounts are renamed, the genesis allocations, voting and reward rules that differ from upstream Hive, and that the standard Hive API surface applies for everything else.
+description: Use when interacting with the Pixagram blockchain — a Hive fork. Triggers on tasks that mention Pixagram, PIXA / PXS / VESTS tokens, the api.pixagram.com endpoint, the node (pixacore), PAF (this fork's HAF) or the Pixamind indexer, hardfork 31 and its native NFTs, hardfork 32 with its conversion limits and witness blacklists, or any account/post/witness operation on this chain. Tells the agent which endpoint to hit, which token names to use, which fields/accounts are renamed, the genesis allocations, voting and reward rules that differ from upstream Hive, and that the standard Hive API surface applies for everything else.
 ---
 
 # Pixagram
 
-A fork of [Hive](https://hive.io), tracking upstream **hived 1.28.8**. The chain is on hardfork 30, active since 2026-10-07 12:00 UTC at block 949330 (see [Hardfork 30](#hardfork-30--witness-approval-floor-security-and-economic-fixes)). Release **1.31.1** (2026-12-12) carries **hardfork 31**, dated **2026-12-21 12:00 UTC**: native NFTs, a new voting bar and a new author reward curve (see [Hardfork 31](#hardfork-31--native-nfts-the-voting-bar-the-author-reward-curve)). On 2026-12-12 every scheduled witness and the public nodes still ran 1.30.1, so check what a node runs (`condenser_api.get_version`, `database_api.get_hardfork_properties`) before relying on anything hardfork 31 adds. The standard Hive RPC surface (`condenser_api.*`, `database_api.*`, `bridge.*`, `follow_api.*`, `tags_api.*`) works — only the renames and tuning below differ.
+A fork of [Hive](https://hive.io), tracking upstream **hived 1.28.8**. Hardfork 31 has been active since 2026-12-21 12:00 UTC, block 3107583: native NFTs, a new voting bar and a new author reward curve (see [Hardfork 31](#hardfork-31--native-nfts-the-voting-bar-the-author-reward-curve)). **Hardfork 32** is set for **2026-12-31 12:00 UTC**: conversions between PIXA and PXS limited by Pixa Power, an earlier stop of new PXS, and two lists with which 17 witnesses can restrict an account (see [Hardfork 32](#hardfork-32--conversion-limits-and-the-two-witness-lists)). Every node needs release **1.32.1** by then: one on 1.31.1 stops at the hardfork and answers with old data after it. Ask the node for its version and hardfork (`condenser_api.get_version`, `database_api.get_hardfork_properties`) before relying on anything hardfork 32 adds. The standard Hive RPC surface (`condenser_api.*`, `database_api.*`, `bridge.*`, `follow_api.*`, `tags_api.*`) works — only the renames and tuning below differ.
 
 ## Endpoints
 
@@ -27,7 +27,7 @@ was the built-in `--rpc` default of `bigmac-feed` before v1.1.0 (from v1.1.0 it 
 `https://api.pixagram.com`); it no longer serves an API and now resolves to GitHub
 Pages. Pass the RPC endpoint explicitly anyway.
 
-All of these serve full Hive-compatible JSON-RPC. `bridge.*`, `follow_api.*`, `tags_api.*` and select `condenser_api.*` social methods are routed to the social indexer behind the same endpoint: **Pixamind** 1.0.0 on a node at 1.31.1, Hivemind 1.28.8 on a node still at 1.30.1. Pixamind answers Hivemind's methods with the same parameters and results and adds the `pixamind_*` namespaces ([Hardfork 31](#hardfork-31--native-nfts-the-voting-bar-the-author-reward-curve)).
+All of these serve full Hive-compatible JSON-RPC. `bridge.*`, `follow_api.*`, `tags_api.*` and select `condenser_api.*` social methods are routed to the social indexer behind the same endpoint: **Pixamind**, 1.0.0 with release 1.31.1 and 1.1.0 with 1.32.1. Until hardfork 31 it was Hivemind. Pixamind answers Hivemind's methods with the same parameters and results and adds the `pixamind_*` namespaces ([Hardfork 31](#hardfork-31--native-nfts-the-voting-bar-the-author-reward-curve)).
 
 ## Docker images
 
@@ -35,9 +35,9 @@ Use the published images when a local Pixagram node, PAF node, social indexer, o
 
 | Image | Use |
 |---|---|
-| `pixarex/pixacore:1.31.1` | Main blockchain node (`hived`) and CLI wallet — the release for hardfork 31 |
-| `pixarex/haf:1.31.1` | PAF node (`hived` + PostgreSQL 17 indexer). PAF is Pixagram's fork of HAF; its repository was `haf` until 2026-12-26 and is `paf` since, and its images after 1.31.1 are `pixarex/paf`. Inside, the names are HAF's (`haf_block_log`, `haf_admin`) |
-| `pixarex/pixamind:1.0.0` | Pixamind setup, sync, and social and NFT API server; takes Hivemind's place (needs PAF 1.31.1) |
+| `pixarex/pixacore:1.32.1` | Main blockchain node (`hived`) and CLI wallet — the release for hardfork 32, which every node needs |
+| `pixarex/paf:1.32.1` | PAF node (`hived` + PostgreSQL 17 indexer). PAF is Pixagram's fork of HAF; its repository was `haf` until 2026-12-26 and is `paf` since, and its image was `pixarex/haf` up to 1.31.1. Inside, the names are HAF's (`haf_block_log`, `haf_admin`) |
+| `pixarex/pixamind:1.1.0` | Pixamind setup, sync, and social and NFT API server; takes Hivemind's place (needs PAF 1.32.1) |
 | `pixarex/bigmac-feed:v1.6.0` | Witness price feed publisher — the latest release, 2026-12-15 |
 
 `bigmac-feed` has its own version numbers and its own releases: [`pixagram-blockchain/bigmac-feed`](https://github.com/pixagram-blockchain/bigmac-feed), whose README holds the flags and the rules. What a feed does depends on its version, and witnesses do not all run the same one: check the image tag of a stack before describing its feed (`pixa-node-witness` pins v1.6.0 since December 2026; a stack that has not pulled since still runs v1.5.0 or v1.3.0).
@@ -49,9 +49,9 @@ Use the published images when a local Pixagram node, PAF node, social indexer, o
 | v1.5.0 (2026-12-14) | values PIXA on two markets, Coinstore's PIXA/USDT order book and the WPIXA / SWAP.HIVE pool on [Pixa Markets](https://pixa.markets): their average, or the one that answers when the other gives no fair value |
 | v1.6.0 (2026-12-15) | runs in any country or territory: one with no row in `latest.csv` gets an estimate in its own currency, the median of the rows of its region, where v1.4.0 and v1.5.0 published nothing |
 
-Up to 1.30.1 the images were `pixadock/pixagram:1.30.1`, `pixadock/pixagram-haf:1.30.1` and `pixadock/hivemind:1.28.8`. A node that has not been upgraded still runs them; they stop at hardfork 31.
+Up to 1.30.1 the images were `pixadock/pixagram:1.30.1`, `pixadock/pixagram-haf:1.30.1` and `pixadock/hivemind:1.28.8`. They stopped at hardfork 31. The images of release 1.31.1 were `pixarex/pixacore:1.31.1`, `pixarex/haf:1.31.1` and `pixarex/pixamind:1.0.0`; they follow the chain until hardfork 32 and stop there.
 
-Tag history under `pixadock`: `:pre-mainnet` is the old alphanet build (pre-1.28.7 tree, `hived_admin` entrypoint), `:mainnet` there is the 1.28.7 build the chain launched on and later followed the releases up to 1.30.1, `:1.29.0` ran from the hardfork 29 rollout on 2026-09-16, `:1.30.0` ran from hardfork 30, and `:1.30.1` is the last release published there. The Hivemind build that ran with HAF 1.30.0 is kept as `pixadock/hivemind:1.28.6`. Under `pixarex`, `:mainnet` follows the current release (1.31.1 and `pixamind:1.0.0` since 2026-12-12). Pin the version tag anyway.
+Tag history under `pixadock`: `:pre-mainnet` is the old alphanet build (pre-1.28.7 tree, `hived_admin` entrypoint), `:mainnet` there is the 1.28.7 build the chain launched on and later followed the releases up to 1.30.1, `:1.29.0` ran from the hardfork 29 rollout on 2026-09-16, `:1.30.0` ran from hardfork 30, and `:1.30.1` is the last release published there. The Hivemind build that ran with HAF 1.30.0 is kept as `pixadock/hivemind:1.28.6`. Under `pixarex`, `:mainnet` follows the current release (1.32.1 and `pixamind:1.1.0`). Pin the version tag anyway.
 
 There are two ready-made deployments, and which one you want depends on whether
 you intend to produce blocks:
@@ -84,7 +84,7 @@ effective_cache_size = 3GB
 maintenance_work_mem = 384MB
 ```
 
-The main image includes `/home/hived/bin/cli_wallet`. Override the entrypoint to run it; it defaults to the Pixagram chain ID. Use `-o` for offline signing, or pass `--server-rpc-endpoint=ws://...` for a websocket RPC node.
+The main image includes `/home/hived/bin/cli_wallet`. Override the entrypoint to run it; it defaults to the Pixagram chain ID. Use `-o` to make keys offline. The wallet cannot sign a transaction offline: for that, pass `--server-rpc-endpoint=ws://...` of a node that has the plugin `wallet_bridge_api`.
 
 ```bash
 mkdir -p wallet
@@ -93,7 +93,7 @@ docker run --rm -it \
   -v "$PWD/wallet:/wallet" \
   -w /wallet \
   --entrypoint /home/hived/bin/cli_wallet \
-  pixarex/pixacore:1.31.1 \
+  pixarex/pixacore:1.32.1 \
   -o
 ```
 
@@ -111,15 +111,15 @@ docker run --rm -it \
   -e HIVED_UID=1000 \
   --ulimit nofile=1048576:1048576 \
   --entrypoint /bin/bash \
-  pixarex/pixacore:1.31.1 \
+  pixarex/pixacore:1.32.1 \
   -lc 'exec /home/hived/docker_entrypoint.sh /home/hived/bin/hived'
 ```
 
-**Both examples write into a directory of the host, so the user matters.** The wallet runs as your own user (`--user`), or it cannot save `wallet.json`. The node runs as the image's `hived` user, uid 1000, and has to own its data directory: hence the `chown`, which the two setups do in their `init_permissions` container. Without it, a host whose user has another uid gets `mkdir: Permission denied` and the container stops. `HIVED_UID` does not replace the `chown`: the entrypoint then changes the uid of `hived` in the image, but the process that is already running keeps uid 1000.
+**Both examples write into a directory of the host, so the user matters.** The wallet runs as your own user (`--user`), or it cannot save `wallet.json`. The node runs as the image's `hived` user, uid 1000, and has to own its data directory: hence the `chown`, which the two setups do in their `init_permissions` container. Without it, a host whose user has another uid gets `mkdir: Permission denied` and the container stops. `HIVED_UID` does not replace the `chown`. From 1.32.1 the node runs under the uid it names; up to 1.31.1 the entrypoint changed the uid of `hived` in the image, but the running process kept uid 1000.
 
-**Entrypoint path differs by image generation.** Images built from the pre-1.28.7 tree run the build and the daemon as `hived_admin`, so the entrypoint is `/home/hived_admin/docker_entrypoint.sh`. From hived 1.28.7 onward (`:mainnet`, `:1.29.0`, `:1.30.0`, `:1.30.1`, and `pixarex/pixacore:1.31.1`) everything runs as `hived` and the entrypoint is **`/home/hived/docker_entrypoint.sh`** (as above). Check with `docker inspect --format '{{.Config.Entrypoint}}' <image>` rather than assuming.
+**Entrypoint path differs by image generation.** Images built from the pre-1.28.7 tree run the build and the daemon as `hived_admin`, so the entrypoint is `/home/hived_admin/docker_entrypoint.sh`. From hived 1.28.7 onward (`:mainnet`, `:1.29.0`, `:1.30.0`, `:1.30.1`, and `pixarex/pixacore` from 1.31.1) everything runs as `hived` and the entrypoint is **`/home/hived/docker_entrypoint.sh`** (as above). Check with `docker inspect --format '{{.Config.Entrypoint}}' <image>` rather than assuming.
 
-Without a `pixagram/config.ini` in the bind-mounted datadir, hived starts in **isolation** — no `p2p-seed-node`, no witness, no plugins beyond defaults. For a turnkey witness-only setup that joins the live network out of the box, use the [`pixagram-blockchain/pixa-node-witness`](https://github.com/pixagram-blockchain/pixa-node-witness) repo (docker-compose + minimal `config.ini` pre-wired to `api.pixagram.com:2001`).
+Without a `pixagram/config.ini` in the bind-mounted datadir, hived follows the chain through its built-in seed `api.pixagram.com:2001`, with no witness and only the default plugins. For a turnkey witness-only setup that joins the live network out of the box, use the [`pixagram-blockchain/pixa-node-witness`](https://github.com/pixagram-blockchain/pixa-node-witness) repo (docker-compose + minimal `config.ini` pre-wired to `api.pixagram.com:2001`).
 
 ## Differences from Hive
 
@@ -161,7 +161,7 @@ Symbols inside response strings (`"1.000 HBD"` etc.) are also normalized to PIXA
 From release 1.31 the node itself writes 16 operation fields under Pixa's names and still reads Hive's on input: `percent_pxs`, `reward_pixa` / `reward_pxs`, `pxs_amount` / `pixa_amount` (escrow), `pxs_payout` / `pixa_payout` (`author_reward`, `comment_benefactor_reward`), `pxs_interest_rate` (`witness_update`), `pixa_vested`, and the fields of the conversion and hardfork virtual operations. Read both spellings: account history written before the upgrade, and nodes still on 1.30.1, carry Hive's. The keys `hbd_interest_rate` and `hbd_exchange_rate` inside `witness_set_properties` are signed data and keep their names. In `cli_wallet`, `convert_pxs`, `convert_pixa_with_collateral` and `estimate_pixa_collateral` are the commands; Hive's names remain as aliases.
 
 ### Governance
-- **DPF** (Decentralized Pixa Fund) replaces Hive's DHF. Same mechanics — funded by `proposal_fund_percent = 15%` of per-block inflation.
+- **DPF** (Decentralized Pixa Fund) replaces Hive's DHF. Same mechanics — funded by `proposal_fund_percent = 15%` of per-block inflation. From hardfork 32 on what a proposal is paid each hour is multiplied by `pxs_print_rate`: in full up to a debt ratio of 10%, nothing from 15%. The rest stays in the treasury and is not paid later.
 - Treasury account is **`pixa.omnibus`** (replaces `steem.dao` / `hive.fund`). Holds PXS only; spendable only via approved DPF proposals.
 
 ### Reward curves (tuned)
@@ -181,11 +181,33 @@ value as the effective quorum. The observable proof is that the median tracked
 live feeds while the chain was running on six witnesses, and reported the feed
 price rather than the seeded genesis value.
 
+### Hardfork 32 — conversion limits and the two witness lists
+
+Set for **2026-12-31 12:00:00 UTC** (`HIVE_HARDFORK_1_32_TIME = 1798718400`), with hived **1.32.1** (`pixacore` tag `v1.32.1`). It starts at the first block at or after that time for which 17 of the 21 scheduled, producing witnesses run 1.32.1. With fewer it waits for the 17th, and it cannot start earlier. Until then a 1.32.1 node follows the old rules, so nodes upgrade ahead of it. A node left on 1.31.1 stops at the hardfork block. The hardfork itself has the version 1.32.0: `hardfork_version_vote`, `next_hardfork` and `current_hardfork_version` say 1.32.0, while a node reports `blockchain_version` and a witness `running_version` 1.32.1.
+
+**Is it in force?** `database_api.get_hardfork_properties.last_hardfork` is 31 before and 32 after. Do not describe anything below as live on a chain that still answers 31. If a node answers 31 after that time, look at its head block (`head_block_number` and `time` in `get_dynamic_global_properties`): behind another node, or with a `time` that is minutes old, the node is still syncing or was left on 1.31.1, so use another one; level with it and with the present time in UTC, the hardfork still waits for the 17th witness. A text from before 2026-12-10 that says "hardfork 32" means hardfork 31: the NFTs, the voting bar and the reward curve were drafted under that number.
+
+**Conversions follow Pixa Power (PXP).** Each account has a weekly conversion power, 10% of its PXP value. Creating PXS (`collateralized_convert`) uses the value of the new PXS, and PXS → PIXA (`convert`) uses twice its value, so the way out is 5% a week. Counted are own PXP less what is lent out, plus what is borrowed, less the next power-down step. Used power returns after 7 to 8 days.
+- `convert` still settles at the median 3.5 days later, but never pays more PIXA than the PXS were worth at the request. PXS that were not needed come back in `convert_request_returned_operation` (95), directly after `fill_convert_request_operation`, whose `amount_in` is then less than the request.
+- `collateralized_convert` is refused at a debt ratio of 15%, if it would reach 15%, or if the account's own PXP (lent out included, borrowed not) would not be worth more than the PXS it holds afterwards.
+- `convert` requests that still wait at the hardfork are not paid in PIXA. Their PXS stay locked until the normal date of each request, 3.5 days after it was made, and then come back whole as PXS (95, without a fill). If the hardfork starts on time, this concerns the requests made after 2026-12-28 00:00 UTC, and the last ones come back by 2027-01-04 00:00 UTC. `collateralized_convert` requests from before it finish as they began.
+- Holding, receiving, sending and trading PXS on the internal market need no PXP.
+
+**New PXS end sooner.** `pxs_start_percent` and `pxs_stop_percent` go from 2000 and 2000 to **1000 and 1500**. Between them `pxs_print_rate` falls in a straight line, so it can be any value from 0 to 10000: use it as a share, not as on or off. From the hardfork on it cuts proposal pay as well. The haircut stays at 30%.
+
+**Two lists.** Each witness can publish a transfer blacklist and a vote blacklist, with four new keys of `witness_set_properties`: `transfer_blacklist_add`, `transfer_blacklist_remove`, `vote_blacklist_add`, `vote_blacklist_remove`. The operation also needs the mandatory `key`, the witness's present public block-signing key, and is signed with that key. An account is restricted while **17 of the 21 counting witnesses** (the most votes, an active signing key, at least 1% of all PXP) name it on the same list. The number is fixed and does not scale. The restriction ends at once when a witness takes the name off and fewer than 17 are left; a witness that merely stops counting still counts for its names for 7 more days. With exactly 17 names one witness alone can free the account, even for the length of one transaction; from 18 on it takes two. Check a list on another node than the one that took it: one without connections keeps the transaction to itself and still shows it as counted.
+- **Transfer blacklist:** no value leaves the account: no transfers, conversions, market orders, NFT trades, new leases, account creation, or posts with beneficiaries. It can still receive, post, vote, claim rewards, use its own savings and stake, cancel, and change keys.
+- **Vote blacklist:** no votes on posts, witnesses or proposals, no proxy, no new leases. Its witness votes are removed without an operation of their own; indexers delete them on `account_restriction_changed_operation` (96) with `blacklist` `vote` and `restricted` true.
+- Limits: 400 names per list and operation, 5,000 per witness and list. The node ignores a misspelt key without an error, and before the hardfork it ignores these four in the same way. `cli_wallet` 1.32.1 has `update_witness_blacklist`, and `@pixagram/dpixa` 1.10.0 has functions for both lists.
+- `pixa.omnibus`, `steem.dao`, `null`, `temp` and `miners` cannot be listed.
+
+**Reads, in `database_api` only, from release 1.32.1:** `find_accounts` gains `conversion_power_limit`, `conversion_power_used`, `conversion_power_returns`, `transfer_restricted` and `vote_restricted`. New methods: `get_blacklist_witnesses`, `find_account_restrictions`, `list_account_restrictions`, `list_witness_blacklist`. Pixamind 1.1.0 also says who is restricted, and since when: `pixamind_api.get_account_restrictions` and `pixamind_api.list_restrictions`.
+
+**Upgrading** takes the same commands as [hardfork 31](#hardfork-31--native-nfts-the-voting-bar-the-author-reward-curve) below: pull, stop, one forced replay, start. On an API node PAF and Pixamind sync again together. After `git pull` don't run a bare `docker compose up -d`: the new image refuses the old state file until the replay has run. Going back to 1.31.1 is possible until the hardfork, with the same replay, and not after it.
+
 ### Hardfork 31 — native NFTs, the voting bar, the author reward curve
 
-Dated **2026-12-21 12:00:00 UTC** (`HIVE_HARDFORK_1_31_TIME = 1797854400`), with hived **1.31.1** (`pixacore` tag `v1.31.1`; 1.31.0 has binaries and no image). It applies at the first block at or after that time for which 17 of the 21 scheduled, producing witnesses run 1.31; with fewer it waits for the seventeenth. Until then a 1.31.1 node follows today's rules, so nodes upgrade ahead of it. A node left on 1.30.1 stops at the hardfork block. Until release 1.31.0 these changes were drafted as "hardfork 32": there is no hardfork 32.
-
-**Is it in force?** `database_api.get_hardfork_properties.last_hardfork` is 30 before and 31 after; `condenser_api.get_witness_schedule` gives `majority_version` and `hardfork_required_witnesses`. Do not describe anything below as live on a chain that still answers 30.
+In force since **2026-12-21 12:00:00 UTC**, block 3107583 (`HIVE_HARDFORK_1_31_TIME = 1797854400`), with hived **1.31.1** (`pixacore` tag `v1.31.1`; 1.31.0 has binaries and no image). A node left on 1.30.1 stopped at that block.
 
 **NFTs, in the protocol.** One operation, `nft_operation` (id 37), mints, offers, buys, gives and burns; virtual operations `nft_sold` (93) and `nft_royalty` (94) record a sale. No contract, no second chain, no escrow.
 - The author of a root post mints it in 1 to 10,000 numbered copies (editions) for **1.000 PXS per copy, burned**, and sets a royalty of 0 to 25% and the licence text (at most 73,728 bytes; the state keeps its SHA-256). Neither can change, and a minted post can no longer be edited or deleted.
@@ -195,7 +217,7 @@ Dated **2026-12-21 12:00:00 UTC** (`HIVE_HARDFORK_1_31_TIME = 1797854400`), with
 - An offer with no end date reads `1969-12-31T23:59:59` in the node's JSON; Pixamind's methods return real dates and leave the field out.
 - An NFT is named `@author/permlink/N`, with `N` = 0 for the NFT itself. Read from the node with `database_api.get_nft_params`, `find_nfts`, `list_nfts`, `list_nft_editions`; from the indexer with `pixamind_nft.get_nfts`, `list_editions`, `list_created`, `list_owned`, `list_market`, `get_history`, `get_license`. `cli_wallet` has no NFT commands; `@pixagram/dpixa` 1.7.0 has them under `client.nft`.
 
-**The voting bar.** A full-strength vote spends 3% of the full mana bar (it was 2%) and the bar refills 15% a day (it was 20%): `vote_power_reserve_rate` goes from 10 to 5 and `voting_mana_regeneration_seconds` from 432,000 to 576,000. The same stake sustains 5 full votes a day instead of about 10, each with 1.5 times the rshares. Delegations return after 7 days instead of 5. Downvote mana, the vote dust threshold and the 5-day Resource Credit recharge are unchanged. Read the values from `get_dynamic_global_properties`, never hard-code them: `vote_power_reserve_rate` and `delegation_return_period` are there on every node; `voting_mana_regeneration_seconds` only on a 1.31 node, so take 432,000 where it is absent.
+**The voting bar.** A full-strength vote spends 3% of the full mana bar (it was 2%) and the bar refills 15% a day (it was 20%): `vote_power_reserve_rate` goes from 10 to 5 and `voting_mana_regeneration_seconds` from 432,000 to 576,000. The same stake sustains 5 full votes a day instead of about 10, each with 1.5 times the rshares. Delegations return after 7 days instead of 5. Downvote mana, the vote dust threshold and the 5-day Resource Credit recharge are unchanged. Read the values from `get_dynamic_global_properties`, never hard-code them: `vote_power_reserve_rate` and `delegation_return_period` are there on every node; `voting_mana_regeneration_seconds` only from release 1.31 on, so take 432,000 where it is absent.
 
 **Author rewards.** The curve becomes `capped_quadratic`: a vote is worth more the more votes its post has, from a floor of 30% of a full vote up to a ceiling above which every vote counts in full. With `c` = `author_reward_ceiling` from `get_reward_fund("post")`, a post's claim is `rshares × min(rshares + 3c/10, c) / c` in whole numbers, and `rshares` while `c` is 0. The ceiling follows the votes of the last 15 days. So `rshares × reward_balance / recent_claims` is right only for a post at the ceiling and up to 3.3 times too high for a small one; `pending_payout_value` from the API already applies the curve. Curation is unchanged (40%, `convergent_square_root`).
 
@@ -208,16 +230,18 @@ Dated **2026-12-21 12:00:00 UTC** (`HIVE_HARDFORK_1_31_TIME = 1797854400`), with
 ```bash
 # witness (pixa-node-witness)
 git pull
+grep image: docker-compose.yml           # must show the new version. If it does not, stop here
 docker compose pull pixacore
 docker compose down --remove-orphans     # stops the node under its old service name too
 HIVED_EXTRA_ARGS="--force-replay --exit-before-sync" docker compose run --rm --no-deps pixacore
 docker compose up -d
 
-# API node (pixa-node-api): the same, with `docker compose pull` for every image, and before `up`:
+# API node (pixa-node-api): the same, with `docker compose pull` for every image, and before `up` the line below.
+# A docker-compose.override.yml with a section `haf:` has to say `paf:` after the pull, or Compose refuses every command
 sudo rm -rf pixagram-haf/haf_db_store pixagram-haf/blockchain pixagram-haf/logs pixagram-haf/p2p
 ```
 
-The witness is away for about two minutes; an API node serves the social API again after about a quarter of an hour, PAF and Pixamind having synced from scratch. A `docker-compose.override.yml`, script or monitor that names the service `pixagram` has to say `pixacore`.
+In the move to 1.31.1 a witness was away for about two minutes, and an API node served the social API again after about a quarter of an hour, PAF and Pixamind having synced from scratch. A `docker-compose.override.yml`, script or monitor that names the service `pixagram` has to say `pixacore`.
 
 ### 1.30.1 "Bastion Anchor" — upstream 1.28.8, no hardfork
 
@@ -228,7 +252,7 @@ Released **2026-10-15**. Consensus was unchanged: the chain stayed on hardfork 3
 - `author_reward_operation.curators_vesting_payout` reports the curation actually paid, so a few historical values differ from 1.30.0 by one to three VESTS units.
 - `get_dynamic_global_properties` no longer returns `total_reward_fund_hive` and `total_reward_shares2`. Both have been zero since HF17.
 - Hivemind 1.28.8 needs HAF 1.30.1. It adds pending author and curation reward endpoints, computed with Pixagram's 40% curation share and `pixa.omnibus` as the treasury.
-- Upstream's own hardfork 29 is compiled in as **HF31** (`HIVE_HARDFORK_1_31_*`) and cannot activate under 1.30.1; release 1.31 schedules it as part of [hardfork 31](#hardfork-31--native-nfts-the-voting-bar-the-author-reward-curve). It covers RC as consensus, the authority size limit in account recovery, nonexistent assets in limit orders, modifying the last recurrent transfer, and validating every proposal id on removal.
+- Upstream's own hardfork 29 is compiled in as **HF31** (`HIVE_HARDFORK_1_31_*`) and cannot activate under 1.30.1; release 1.31 brought it as part of [hardfork 31](#hardfork-31--native-nfts-the-voting-bar-the-author-reward-curve). It covers RC as consensus, the authority size limit in account recovery, nonexistent assets in limit orders, modifying the last recurrent transfer, and validating every proposal id on removal.
 
 Upgrading needs `--force-replay`. API nodes also wipe HAF and resync HAF and Hivemind together. PostgreSQL stays at 17.
 
@@ -252,7 +276,7 @@ Activated **2026-10-07 12:00:00 UTC** at **block 949330** (`HIVE_HARDFORK_1_30_T
 - **Reward conversion** no longer burns the PIXA that does not fit a whole 0.001 PXS.
 - **`custom_json` / `custom`** resource credits are priced in proportion to payload length.
 
-**Verifying:** `get_hardfork_properties.current_hardfork_version` is `1.30.0` and `processed_hardforks` has 31 entries; every node logs `HARDFORK 30 at block 949330`.
+**Verifying:** after activation `get_hardfork_properties.current_hardfork_version` was `1.30.0` and `processed_hardforks` had 31 entries (each later hardfork adds one); every node logged `HARDFORK 30 at block 949330`.
 
 ### Hardfork 29 — reward denominator reset and witness-scaled hardfork quorum
 
@@ -314,14 +338,18 @@ PIXA. In `cli_wallet`:
 
 ```
 claim_account_creation   <creator> "0.000 PIXA" true
-create_claimed_account   <creator> <new_account> <owner_key> <active_key> <posting_key> <memo_key> "{}" true
+create_account_with_keys <creator> <new_account> "{}" <owner_key> <active_key> <posting_key> <memo_key> true
 ```
+
+The second command uses the claimed account if the creator has one, and pays the account creation fee otherwise.
 
 The pool is funded per block by `account_subsidy_budget` (decaying at
 `account_subsidy_decay`); both are visible in `condenser_api.get_chain_properties`
 alongside the current `account_creation_fee`.
 
 ### Restricted accounts: `pixa.rex` and `pixa.team`
+
+These two are fixed in the code. They are not the accounts that witnesses can restrict from [hardfork 32](#hardfork-32--conversion-limits-and-the-two-witness-lists) on (`transfer_restricted`, `vote_restricted`).
 
 Both are welded shut in consensus code — they exist to hold and distribute stake, nothing else. The **only** value-moving operation either can perform is a **direct VESTS transfer** (`transfer_operation` with a VESTS amount), which upstream Hive forbids entirely; Pixagram special-cases it so the stake moves straight into the recipient's `vesting_shares` (subject to delayed-voting rules) instead of requiring a power-down.
 
@@ -378,13 +406,17 @@ curl -s -X POST https://api.pixagram.com -H 'Content-Type: application/json' \
 curl -s -X POST https://api.pixagram.com -H 'Content-Type: application/json' \
   -d '{"jsonrpc":"2.0","method":"bridge.get_ranked_posts","params":{"sort":"trending","tag":"","limit":20},"id":1}'
 
-# Which hardfork is in force (last_hardfork: 30, or 31 once hardfork 31 applies)
+# Which hardfork is in force (last_hardfork: 31, or 32 once hardfork 32 has started)
 curl -s -X POST https://api.pixagram.com -H 'Content-Type: application/json' \
   -d '{"jsonrpc":"2.0","method":"database_api.get_hardfork_properties","params":{},"id":1}'
 
-# NFTs on sale — only on a node that runs Pixamind (1.31.1)
+# Is an account restricted by the witnesses' lists — only on a node of release 1.32.1 or later
+curl -s -X POST https://api.pixagram.com -H 'Content-Type: application/json' \
+  -d '{"jsonrpc":"2.0","method":"database_api.find_account_restrictions","params":{"accounts":["alice"]},"id":1}'
+
+# NFTs on sale — only on a node that runs Pixamind (from 1.31.1)
 curl -s -X POST https://api.pixagram.com -H 'Content-Type: application/json' \
   -d '{"jsonrpc":"2.0","method":"pixamind_nft.list_market","params":{"sort":"recent","limit":10},"id":1}'
 ```
 
-For anything else on the chain's own rules, read the wiki at [pixa.org/wiki](https://pixa.org/wiki/) ([Hardfork 31](https://pixa.org/wiki/governance/hardfork-31.html), [NFTs and Marketplace](https://pixa.org/wiki/marketplace/nfts-and-marketplace.html)); for what did not change, the [Hive developer docs](https://developers.hive.io/) — methods and ops are identical.
+For anything else on the chain's own rules, read the wiki at [pixa.org/wiki](https://pixa.org/wiki/) ([Hardfork 32](https://pixa.org/wiki/governance/hardfork-32.html), [Hardfork 31](https://pixa.org/wiki/governance/hardfork-31.html), [NFTs and Marketplace](https://pixa.org/wiki/marketplace/nfts-and-marketplace.html)); for what did not change, the [Hive developer docs](https://developers.hive.io/) — methods and ops are identical.

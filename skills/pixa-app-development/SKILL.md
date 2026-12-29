@@ -5,7 +5,8 @@ description: Use when building software on the Pixa blockchain - reading chain o
 
 # Building on Pixa
 
-Load `pixa-ecosystem` for the map and `pixa-hf31` for what changes on 2026-12-21. Pixa speaks Hive's JSON-RPC,
+Load `pixa-ecosystem` for the map, `pixa-hf31` for what changed on 2026-12-21, and `pixa-hf32` for what changes on
+2026-12-31. Pixa speaks Hive's JSON-RPC,
 so Hive knowledge transfers; this skill is the list of things that do not.
 
 ## Constants you need
@@ -23,7 +24,7 @@ so Hive knowledge transfers; this skill is the list of things that do not.
 
 | You want | Use |
 |---|---|
-| JS/TS in Node ≥ 20.19 or the browser | **`@pixagram/dpixa`** (repo `pixaclient`). 1.7.0 for HF31 (NFTs, voting bar, Pixa field names); check `npm view @pixagram/dpixa version` — if 1.7.0 is not published yet, build from `pixaclient` `main`. |
+| JS/TS in Node ≥ 20.19 or the browser | **`@pixagram/dpixa`** (repo `pixaclient`). 1.7.0 or later for HF31 (NFTs, voting bar, Pixa field names), 1.10.0 for HF32 (conversion power, the two witness lists, operations 95 and 96). `npm view @pixagram/dpixa version` says which version is published. |
 | Any language, read only | plain JSON-RPC over HTTPS |
 | Another language, signing | a Hive library where you can set chain ID and prefix, **after** the digest test below |
 | Offline keys | `cli_wallet -o` in `pixarex/pixacore:<version>` (`pixadock/pixagram:<version>` up to 1.30.1) |
@@ -39,7 +40,7 @@ curl -s -X POST https://api.pixagram.com -H 'Content-Type: application/json' \
 ```
 
 ```js
-import { Client } from "@pixagram/dpixa/lite";          // no crypto: ~13 kB gzip
+import { Client } from "@pixagram/dpixa/lite";          // no crypto: ~16 kB gzip
 const client = new Client(["https://api.pixagram.com", "https://pixarex.net"]);
 const props = await client.database.getDynamicGlobalProperties();
 const [acct] = await client.database.getAccounts(["pixagram"]);
@@ -52,11 +53,11 @@ Useful methods: `condenser_api.get_reward_fund("post")`, `get_current_median_his
 `block_api.get_block_range`, `database_api.get_hardfork_properties`, `rc_api.find_rc_accounts`.
 
 **Social data** (`bridge.*`, `follow_api.*`, `tags_api.*`, social `condenser_api` calls) comes from the
-indexer. Pixamind adds `pixamind_api` (`get_info`, `get_events`, `get_metrics`), `pixamind_content`
+indexer. Pixamind adds `pixamind_api` (`get_info`, `get_events`, `get_metrics`, from 1.1.0 also `get_account_restrictions` and `list_restrictions`), `pixamind_content`
 (`get_content_metadata`, `get_post_history`), `pixamind_graph`, `pixamind_feed` (`get_promoted_posts`,
-`get_promotions`) and `pixamind_nft`. Nodes deployed from `pixa-node-api` at 1.31.1 run Pixamind 1.0.0; a node still on 1.30.1 runs Hivemind 1.28.8,
-which has none of the `pixamind_*` namespaces (on 2026-12-12 `api.pixagram.com` still did): probe with
-`{"method":"pixamind_api.get_info"}` and fall back to `bridge.*`. Reference: `pixamind/docs/pixamind/API.md`.
+`get_promotions`) and `pixamind_nft`. Nodes deployed from `pixa-node-api` at 1.32.1 run Pixamind 1.1.0, at
+1.31.1 Pixamind 1.0.0, and at 1.30.1 Hivemind 1.28.8, which has none of the `pixamind_*` namespaces. A node on 1.30.1 stopped
+at hardfork 31, one on 1.31.1 stops at hardfork 32, and both then serve old data: check the `time` of the head block (`get_dynamic_global_properties`). Probe with `{"method":"pixamind_api.get_info"}` and fall back to `bridge.*`. Reference: `pixamind/docs/pixamind/API.md`.
 
 **Field names.** Read both spellings: `pxs_balance`/`hbd_balance`, `percent_pxs`/`percent_hbd`,
 `reward_pixa`/`reward_hive`, `total_vesting_fund_pixa`/`_hive`. Public 1.30.x nodes rename through the gateway,
@@ -125,12 +126,30 @@ Rules: root post of the minter, never minted before; prices in PXS; royalty ≤ 
 72 KiB fixed at mint; `nft_buy` price must equal the ask; never-expiring offers read `1969-12-31T23:59:59`
 (use `nftTime()`). Operation spec: `pixacore/doc/devs/operations/37_nft.md`; indexer: `pixamind/docs/pixamind/NFT.md`.
 
+## Conversions and restricted accounts (from HF32)
+
+- Hardfork 32 is set for 2026-12-31 12:00 UTC. Until `last_hardfork` in `database_api.get_hardfork_properties` is 32 the old
+  rules hold, and a `convert` request that still waits at the hardfork is not paid in PIXA: its PXS come back on its normal date.
+- From then on, read `conversion_power_limit` and `conversion_power_used` from `database_api.find_accounts` (`condenser_api`
+  does not have them) before offering a conversion. A 1.32.1 node fills these fields earlier, while nothing is enforced yet.
+  PXS -> PIXA uses twice its value. PIXA -> PXS is also refused at a debt ratio of
+  15% or more, if it would reach 15%, or if the account's own PXP (lent out counts, borrowed does not) would not be worth
+  more than the PXS it holds afterwards.
+- A settled `convert` can use fewer PXS than requested: read `amount_in` of `fill_convert_request_operation`, and credit
+  `convert_request_returned_operation` (95).
+- `transfer_restricted` and `vote_restricted` in the same answer say that the witnesses restrict the account: its
+  transfers and conversions, or its votes, will be refused. A post with beneficiaries is refused too for
+  `transfer_restricted`: leave them out.
+- When a vote restriction starts, the account's witness votes disappear without an operation of their own: delete them on
+  `account_restriction_changed_operation` (96).
+
 ## Indexers and apps on PAF
 
 - **PAF** (Pixagram's HAF; its SQL interface is HAF's, unchanged): apps create a context (`hive.app_create_context`), consume block ranges with
   `hive.app_next_iteration` (or `hive.app_next_block`), and keep state in their own schema; PAF rewinds it on micro-forks. Data in `hafd.*`;
   read through `hive.operations_view`, `hive.blocks_view`. Typed ops: `body::hafd.operation::hive.<op>`.
-  Docs: `paf/README.md`, `paf/src/hive_fork_manager/Readme.md`, `paf/doc/pixa_node_1.31.0.md`.
+  Docs: `paf/README.md`, `paf/src/hive_fork_manager/Readme.md`, `paf/doc/pixa_node_1.31.0.md`,
+  `paf/doc/pixa_node_1.32.1.md` (operations 95 and 96).
 - JSON in `body_value` keeps whatever names the node wrote at sync time; `coalesce` both spellings.
 - **Pixamind event outbox** (`pixamind_api.get_events`, cursor-paged, fork-safe, enable with
   `--pixamind-events`) is the simplest feed of social and NFT events for a service; event types in
@@ -145,6 +164,8 @@ Rules: root post of the minter, never minted before; prices in PXS; royalty ≤ 
 | `missing required active authority` on an NFT action | signed with the posting key |
 | Signature rejected though the digest test passed | a renamed field sent to a node that does not read that name (dpixa ≤ 1.6.0 to a bare hived) |
 | `pending_payout_value` far above what is paid after HF31 | estimate without the reward curve |
+| A PXS balance that ends up too low after a conversion | operation 95 ignored |
+| Print rate shown as on or off, 20% hard-coded | pre-HF32 rules: use `pxs_print_rate` as a share, and `pxs_start_percent` / `pxs_stop_percent` |
 | Vote costs computed with 2% / 5 days | hard-coded pre-HF31 values |
 | `Account initminer does not have sufficient funds` creating accounts | use `claim_account` + `create_claimed_account` (RC) or pay the voted fee |
 | 413 / connection closed on big posts | body over 1 MiB at the public gateway |

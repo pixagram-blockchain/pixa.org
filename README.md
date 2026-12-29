@@ -144,12 +144,12 @@ run starts them again.
 
 `skill/SKILL.md` and `skill/README.md` are copies of
 [pixagram-blockchain/pixagram-skill](https://github.com/pixagram-blockchain/pixagram-skill)
-at commit `a9b35b5` (12 December 2026), which covers hardfork 31. Re-copy when the skill changes.
+as of hardfork 32. Nothing checks that they are the same: re-copy both when the skill changes.
 
-`skills/` holds a set of six skills, one per topic, written for this site: the ecosystem map and where each
-document lives, the architecture, hardfork 31, building applications, running a witness and running an API
+`skills/` holds a set of seven skills, one per topic, written for this site: the ecosystem map and where each
+document lives, the architecture, hardforks 31 and 32, building applications, running a witness and running an API
 node. They are plain Markdown files, served as they are; `skills/README.md` lists them and says how to
-install them. They go deeper, topic by topic, than the single `skill/SKILL.md`, which gives the differences from Hive and a summary of hardfork 31.
+install them. They go deeper, topic by topic, than the single `skill/SKILL.md`, which gives the differences from Hive and a summary of hardforks 31 and 32.
 
 ## Data sources
 
