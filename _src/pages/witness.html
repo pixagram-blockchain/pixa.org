@@ -39,7 +39,7 @@
 <section class="chain" data-chain aria-labelledby="chain-h">
   <h2 class="sr-only" id="chain-h">The chain right now</h2>
   <div class="ribbon-wrap"><div class="ribbon" data-rows="3" role="img" aria-label="Recent blocks, one square per block"></div><div class="ribbon-tip" aria-hidden="true"></div></div>
-  <p class="chain-line"><a data-k="headlink" href="explorer/">Block <b data-k="head">{{SNAP_HEAD}}</b></a> was signed <b data-k="age">a moment</b> ago by <b data-k="witness">{{SNAP_WITNESS}}</b>. <b data-k="n">{{SNAP_N}}</b> witnesses are producing, the chain weighs about <b id="hsize">—</b>, and the median price feed reads <b data-k="feed">{{SNAP_FEED}}</b> PIXA per PXS.</p>
+  <p class="chain-line"><a data-k="headlink" href="explorer/">Block <b data-k="head">{{SNAP_HEAD}}</b></a> was signed <b data-k="age">a moment</b> ago by <b data-k="witness">{{SNAP_WITNESS}}</b>. <b data-k="n">{{SNAP_N}}</b> witnesses are producing, the chain weighs about <b id="hsize">—</b>, and the chain values one PXS at <b data-k="feed">{{SNAP_FEED}}</b> PIXA.</p>
   <div class="chain-foot">
     <p class="chain-note">Each square is a block, coloured by its place in the witness schedule: one spectrum is one round, in which every witness signs once. A hollow square is a slot nobody filled: a missed block, counted against its witness.</p>
     <p class="chain-stamp" data-k="stamp">Snapshot of {{SNAP_DATE}}. Live figures load from api.pixagram.com when the page can reach it.</p>
@@ -125,7 +125,7 @@ docker compose down --remove-orphans &amp;&amp; <span class="c"># stops the whol
 HIVED_EXTRA_ARGS="--force-replay --exit-before-sync" docker compose run --rm --no-deps pixacore &amp;&amp;
 sudo rm -rf pixagram-haf/haf_db_store pixagram-haf/blockchain pixagram-haf/logs pixagram-haf/p2p &amp;&amp;
 docker compose up -d</code></pre>
-  <p>If <code>git pull</code> refuses, or the image lines do not show 1.32.1, step 1 above says what to do. PAF and Pixamind sync again from the consensus node; the social API is away for about a quarter of an hour. Then <code>database_api.get_version</code> has to report <code>blockchain_version</code> 1.32.1. PAF's image is now <code>pixarex/paf</code>, up to 1.31.1 it was <code>pixarex/haf</code>.</p>
+  <p>If <code>git pull</code> refuses, or the image lines do not show 1.32.1, step 1 above says what to do. PAF and Pixamind sync again from the consensus node. On a server with four cores the chain calls were away for 86 to 111 seconds, and the posts (Pixamind) for 9 to 11 minutes. Then <code>database_api.get_version</code> has to report <code>blockchain_version</code> 1.32.1. PAF's image is now <code>pixarex/paf</code>, up to 1.31.1 it was <code>pixarex/haf</code>.</p>
   <aside class="note">{{ICON:warning}}<div>
     <strong class="h">Coming from 1.30.1, or from a service called <code>haf</code></strong>
     <p>A node on 1.30.1 stopped at hardfork 31 on 21 December 2026. It goes straight to 1.32.1 with the commands above. <code>git pull</code> does not touch <code>docker-compose.override.yml</code>, cron jobs or monitoring, and the services were renamed after their repositories. A feed override with <code>--rpc=http://pixagram:7777</code> has to say <code>--rpc=http://pixacore:7777</code>. A section headed <code>pixagram:</code>, <code>pixagram_haf:</code>, <code>haf:</code> or <code>hivemind:</code> has to take the new name (<code>pixacore:</code>, <code>paf:</code>, <code>pixamind:</code>), or Compose stops with <code>service "pixagram" has neither an image nor a build context specified</code>. The data directories keep their names, <code>pixagram/</code> and <code>pixagram-haf/</code>, and a clone made under an old repository name goes on working under it.</p>
@@ -142,7 +142,7 @@ docker compose up -d</code></pre>
     <tbody>
       <tr><td>Job</td><td>Validates every block and signs one when its turn comes. Publishes a price feed.</td><td>Keeps the full history in a database and answers the app: feeds, profiles, balances, posts.</td></tr>
       <tr><td>Runs</td><td>2 containers: <code>hived</code> and the price feed</td><td>8 containers: <code>hived</code>, PAF (hived + PostgreSQL), Pixamind, Jussi, Caddy</td></tr>
-      <tr><td>Measured footprint</td><td>about 1.5 GB RAM, 0.4 GB disk</td><td>5.4 GB RAM, 5 GB chain data, ~15 GB with images, 0.2 vCPU idle</td></tr>
+      <tr><td>Footprint at 1.75 million blocks</td><td>about 1.5 GB RAM (estimated), 0.4 GB disk</td><td>5.4 GB RAM, 5 GB chain data, ~15 GB with images, 0.2 vCPU idle</td></tr>
       <tr><td>Recommended server</td><td>2 vCPU, 4 GB, 50 GB SSD</td><td>4 vCPU, 16 GB, 100 GB SSD</td></tr>
       <tr><td>Needs a domain</td><td>No</td><td>Yes, for the certificate</td></tr>
       <tr><td>Open ports</td><td>2001 (peers)</td><td>80, 443 (users), 2001, 2002 (peers)</td></tr>
@@ -155,7 +155,7 @@ docker compose up -d</code></pre>
 
   <aside class="note">{{ICON:info}}<div>
     <strong class="h">What a witness earns</strong>
-    <p>Every block a witness signs pays it VESTS — PIXA staked in the account — straight away. At the time of writing one block by an elected witness pays <b id="rwd">0.119</b> VESTS. <span id="rwdn">21</span> witnesses share 28,800 blocks a day, so each signs about <b id="rwdb">1,371</b> and an elected witness receives about <b id="rwdd">163</b> VESTS a day; the one timeshare slot, which the runners-up take in turn, pays five times as much per block. The schedule has been full since 27 October 2026, so the pay now moves with inflation, which narrows every 250,000 blocks, and with missed blocks: treat these as today's figures, not a promise. What they are worth in money depends on PIXA's market, which this page does not quote. VESTS become liquid PIXA through a power-down paid in 13 weekly instalments.</p>
+    <p>Every block a witness signs pays it VESTS — PIXA staked in the account — straight away. At the time of writing one block by an elected witness pays <b id="rwd">0.192</b> VESTS. <span id="rwdn">21</span> witnesses share 28,800 blocks a day, so each signs about <b id="rwdb">1,371</b> and an elected witness receives about <b id="rwdd">263</b> VESTS a day; the one timeshare slot, which the runners-up take in turn, pays five times as much per block. The schedule has been full since 27 October 2026, so the pay now moves with inflation, which narrows every 250,000 blocks, and with missed blocks: treat these as today's figures, not a promise. What they are worth in money depends on PIXA's market, which this page does not quote. VESTS become liquid PIXA through a power-down paid in 13 weekly instalments.</p>
   </div></aside>
 </section>
 
@@ -170,14 +170,14 @@ docker compose up -d</code></pre>
 <!-- ============================================================================ -->
 <section id="size">
   <h2>How big a server</h2>
-  <p>The figures above were measured on production nodes of the pre-launch network at 1.75 million blocks. The calculator below starts from the chain as it is now, and extrapolates along the only reference we have for a Hive chain at scale — Hive itself, whose block log is a few hundred gigabytes, whose witnesses run 32 GB machines and whose API nodes need 64–128 GB and several terabytes of NVMe. Drag the slider to the size you want to be ready for; the recommendation is a comfortable minimum, not a ceiling.</p>
+  <p>The figures above come from production nodes of the pre-launch network at 1.75 million blocks; all but the witness node's memory were measured. The calculator below starts from the chain as it is now, and extrapolates along the only reference we have for a Hive chain at scale — Hive itself, whose block log is a few hundred gigabytes, whose witnesses run 32 GB machines and whose API nodes need 64–128 GB and several terabytes of NVMe. Drag the slider to the size you want to be ready for; the recommendation is a comfortable minimum, not a ceiling.</p>
 
   <div class="calc" id="calc">
     <div class="calc-head">
       <div>
         <div class="lbl">Chain size (block log) to plan for</div>
         <div class="big" id="cval">65 MB</div>
-        <div class="sub" id="ctoday">Today the chain is about 65 MB and grows about 3.5 MB a day at the current pace.</div>
+        <div class="sub" id="ctoday">The size of the chain today appears here once the page has read it.</div>
       </div>
     </div>
     <div class="range" id="rangewrap">
@@ -348,6 +348,7 @@ WITNESS_ACCOUNT=<span class="v">your-account</span>
 WITNESS_WIF=<span class="v">5J…your ACTIVE key</span>
 EOF
 chmod 600 .env pixagram/config.ini
+git update-index --skip-worktree pixagram/config.ini   <span class="c"># git leaves your copy, with the key, alone</span>
 docker compose up -d
 docker compose logs -f pixacore</code></pre>
   <p>The first container fixes file ownership, then hived connects to <code>api.pixagram.com:2001</code>, downloads the chain and replays it. With a young chain this takes minutes; later it will take hours. You are synced when the log says <code>entering live mode</code> and then prints a line every three seconds as blocks arrive. Until step 6 is done the node will not be scheduled, and the feed container logs one error an hour because the account is not yet a witness — both are expected.</p>
@@ -408,7 +409,7 @@ client.broadcast.sendOperations(ops, PrivateKey.fromString(ACTIVE_WIF))
 <!-- ============================================================================ -->
 <section id="s7" class="step">
   <h2><span class="n">7</span><span>Price feed</span></h2>
-  <p>PXS, Pixa Supra, promises no price: it is a Big Mac referenced supracoin. Whenever the chain converts between PXS and PIXA — treasury payouts, the printed value of rewards — it uses the median of the prices the witnesses publish. A witness that publishes none, or one older than seven days, is flagged on the status page.</p>
+  <p>PXS, Pixa Supra, promises no price: it is a Big Mac referenced supracoin. Whenever the chain converts between PXS and PIXA — treasury payouts, the printed value of rewards — it uses the median of the prices the witnesses published over the last 3.5 days. When the PXS outside the treasury would be worth more than 30% of all PIXA and that PXS together, as on 30 December 2026, the chain counts fewer PIXA for one PXS than that median: the <a href="wiki/pixa-supra/haircut-corridor-and-settlement.html#the-haircut">haircut</a>. A witness that publishes none, or one older than seven days, is flagged on the status page.</p>
   <p>Each feed says how many PIXA buy one Big Mac where the witness runs, and no currency is privileged. The <code>bigmac-feed</code> container in your stack, <code>pixarex/bigmac-feed:v1.6.0</code>, works it out every hour:</p>
   <ol>
     <li>the pick-up price of a Big Mac in the country your server is in, in that country's own currency, from <a href="bigmac.html">Pixa's own price file</a>. A country or territory nobody has reported yet gets an estimate: the median of the prices of its region, converted into its own currency;</li>
@@ -533,6 +534,7 @@ update_witness_blacklist "<span class="v">your-account</span>" "transfer" [] ["<
       <tr><td><code>total_missed</code> climbs while the node looks fine</td><td>Clock drift, an overloaded machine, or port 2001 closed</td><td><code>timedatectl</code>; <code>docker stats</code>; check the provider firewall</td></tr>
       <tr><td><code>Permission denied</code> at start</td><td>Datadir not owned by the container's user</td><td><code>docker compose run --rm init_permissions</code>. On an API node never change the owner of <code>pixagram-haf/haf_db_store</code>, it belongs to PostgreSQL; if it has happened, <code>docker compose restart paf</code> gives it back</td></tr>
       <tr><td><code>Headblock and statefile are inconsistent</code></td><td>State file no longer matches the block log</td><td>Replay (see above)</td></tr>
+      <tr><td><code>Inconsistency in last irreversible block</code>, the node restarts again and again</td><td>A hard stop, such as a power loss or a killed Docker, on a node with account history (an API node)</td><td><code>docker compose stop pixacore</code>, then <code>HIVED_EXTRA_ARGS="--force-replay --exit-before-sync" docker compose run --rm --no-deps pixacore</code>, then <code>docker compose up -d</code></td></tr>
       <tr><td><code>Inconsistency occurs. A new index is created…</code></td><td>The image changed version (1.31.1 to 1.32.1), or a plugin was added, and the old state file was kept</td><td>After a version change the forced replay (see <a href="#hf32">above</a>); after adding a plugin delete <code>shared_memory.bin</code>, then replay</td></tr>
       <tr><td>PostgreSQL will not start, mentions shared memory</td><td>16 GiB of shared buffers on a smaller machine</td><td>Add <code>local.conf</code> (step 8); <code>docker compose up -d</code></td></tr>
       <tr><td><code>https://</code> fails, Caddy logs ACME errors</td><td>DNS not pointing here yet, or 80/443 closed</td><td>Fix DNS or firewall; Caddy retries by itself</td></tr>
@@ -575,9 +577,10 @@ update_witness_blacklist "<span class="v">your-account</span>" "transfer" [] ["<
       <tr><td><code>https://pixarex.net</code></td><td>Iowa, United States</td></tr>
       <tr><td><code>https://boitata.quest</code></td><td>São Paulo, Brazil</td></tr>
       <tr><td><code>https://pixa-dubai.xyz</code></td><td>Dubai, United Arab Emirates</td></tr>
+      <tr><td><code>https://whaleapi.net</code></td><td>Frankfurt, Germany</td></tr>
     </tbody>
   </table></div>
-  <p>All six serve the same Hive-compatible JSON-RPC over HTTPS POST, batches included, with CORS open. There is no testnet; <code>pixagram.dev</code> is a website.</p>
+  <p>All seven serve the same Hive-compatible JSON-RPC over HTTPS POST, batches included, with CORS open. There is no testnet; <code>pixagram.dev</code> is a website.</p>
 
   <h3>Chain constants that shape a witness's life</h3>
   <div class="table-wrap"><table class="kv">
