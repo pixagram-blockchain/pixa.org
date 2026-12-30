@@ -105,6 +105,8 @@ These are the commands above. What is particular:
 - **Node, PAF and Pixamind move together**: `pixarex/pixacore:1.32.1`, `pixarex/paf:1.32.1` (no longer
   `pixarex/haf`) and `pixarex/pixamind:1.1.0`.
 - **Never pull and then only `up -d`.** The new images refuse the state files of 1.31.1.
+- **Downtime.** Measured in December 2026 on a four-core machine: the node was away for 86 to 111 seconds, and the posts for
+  9 to 11 minutes, until Pixamind had caught up. If an application uses the node, point it to another one until then.
 - PAF learns the operations 95 and 96. Pixamind 1.1.0 adds `pixamind_api.get_account_restrictions` and
   `pixamind_api.list_restrictions`.
 - The new `database_api` methods need no new route: Jussi already sends that namespace to hived.
@@ -177,5 +179,6 @@ namespaces, promoted posts, NFT indexing, the event outbox, post history and a s
 | Profiles empty | `metadata` plugin missing |
 | `Inconsistency occurs. A new index is created` | image version changed (1.31.1 to 1.32.1): the upgrade above, a forced replay for the node and wiped data for PAF. Or a plugin was added with the old state file: delete `shared_memory.bin`, replay |
 | `Blockchain config from shared memory file mismatch` | image version changed: forced replay |
+| `Inconsistency in last irreversible block`, and `pixacore` restarts again and again | the node was stopped hard (power loss, a killed Docker). Run `docker compose stop pixacore`, then `HIVED_EXTRA_ARGS="--force-replay --exit-before-sync" docker compose run --rm --no-deps pixacore`, then `docker compose up -d` |
 | hived not running after reboot while PAF/Caddy look healthy | restart policy missing (the repo sets `unless-stopped`) |
 | 413 on large posts | request body over nginx's 1 MiB; raise `client_max_body_size` only if you mean to accept bigger posts |

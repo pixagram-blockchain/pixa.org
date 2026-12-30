@@ -1,5 +1,5 @@
 # The wiki build (python3 build.py). The pages alone (--pages) need nothing.
 markdown-it-py>=3.0
 mdit-py-plugins>=0.4
-linkify-it-py>=2.0
+linkify-it-py>=2.0,<3   # 3.0.0 (2026-12-30) dropped a call that markdown-it-py 4.4 makes
 pygments>=2.17

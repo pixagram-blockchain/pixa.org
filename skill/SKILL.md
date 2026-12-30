@@ -17,9 +17,11 @@ A fork of [Hive](https://hive.io), tracking upstream **hived 1.28.8**. Hardfork 
 | | https://pixarex.net | Iowa, US |
 | | https://pixa-dubai.xyz | Dubai |
 | | https://boitata.quest | São Paulo |
+| | https://whaleapi.net | Frankfurt |
 
 Use `https://api.pixagram.com` unless you have a reason not to. The others are
-independent full nodes on the same chain and answer identically — each runs the
+independent full nodes on the same chain. They answer identically only while they run the
+same release, so ask a node with `database_api.get_version` before you use anything that 1.32.1 adds. Each runs the
 full stack, so `bridge.*` and `network_broadcast_api` work on all of them.
 
 There is no testnet endpoint. `pixagram.dev` appears in older documentation and
@@ -51,7 +53,7 @@ Use the published images when a local Pixagram node, PAF node, social indexer, o
 
 Up to 1.30.1 the images were `pixadock/pixagram:1.30.1`, `pixadock/pixagram-haf:1.30.1` and `pixadock/hivemind:1.28.8`. They stopped at hardfork 31. The images of release 1.31.1 were `pixarex/pixacore:1.31.1`, `pixarex/haf:1.31.1` and `pixarex/pixamind:1.0.0`; they follow the chain until hardfork 32 and stop there.
 
-Tag history under `pixadock`: `:pre-mainnet` is the old alphanet build (pre-1.28.7 tree, `hived_admin` entrypoint), `:mainnet` there is the 1.28.7 build the chain launched on and later followed the releases up to 1.30.1, `:1.29.0` ran from the hardfork 29 rollout on 2026-09-16, `:1.30.0` ran from hardfork 30, and `:1.30.1` is the last release published there. The Hivemind build that ran with HAF 1.30.0 is kept as `pixadock/hivemind:1.28.6`. Under `pixarex`, `:mainnet` follows the current release (1.32.1 and `pixamind:1.1.0`). Pin the version tag anyway.
+Tag history under `pixadock`: `:pre-mainnet` is the old alphanet build (pre-1.28.7 tree, `hived_admin` entrypoint), `:mainnet` there is the 1.28.7 build the chain launched on and later followed the releases up to 1.30.1, `:1.29.0` ran from the hardfork 29 rollout on 2026-09-16, `:1.30.0` ran from hardfork 30, and `:1.30.1` is the last release published there. The Hivemind build that ran with HAF 1.30.0 is kept as `pixadock/hivemind:1.28.6`. Always pin the version tag: `pixarex/pixacore:1.32.1`, `pixarex/paf:1.32.1`, `pixarex/pixamind:1.1.0`. `:mainnet` can be a release behind, and `paf` has none.
 
 There are two ready-made deployments, and which one you want depends on whether
 you intend to produce blocks:
@@ -183,7 +185,7 @@ price rather than the seeded genesis value.
 
 ### Hardfork 32 — conversion limits and the two witness lists
 
-Set for **2026-12-31 12:00:00 UTC** (`HIVE_HARDFORK_1_32_TIME = 1798718400`), with hived **1.32.1** (`pixacore` tag `v1.32.1`). It starts at the first block at or after that time for which 17 of the 21 scheduled, producing witnesses run 1.32.1. With fewer it waits for the 17th, and it cannot start earlier. Until then a 1.32.1 node follows the old rules, so nodes upgrade ahead of it. A node left on 1.31.1 stops at the hardfork block. The hardfork itself has the version 1.32.0: `hardfork_version_vote`, `next_hardfork` and `current_hardfork_version` say 1.32.0, while a node reports `blockchain_version` and a witness `running_version` 1.32.1.
+Set for **2026-12-31 12:00:00 UTC** (`HIVE_HARDFORK_1_32_TIME = 1798718400`), with hived **1.32.1** (image `pixarex/pixacore:1.32.1`, code at `pixacore` commit `ac13debb`). It starts at the first block at or after that time for which 17 of the 21 scheduled, producing witnesses run 1.32.1. With fewer it waits for the 17th, and it cannot start earlier. Until then a 1.32.1 node follows the old rules, so nodes upgrade ahead of it. A node left on 1.31.1 stops at the hardfork block. The hardfork itself has the version 1.32.0: `hardfork_version_vote`, `next_hardfork` and `current_hardfork_version` say 1.32.0, while a node reports `blockchain_version` and a witness `running_version` 1.32.1.
 
 **Is it in force?** `database_api.get_hardfork_properties.last_hardfork` is 31 before and 32 after. Do not describe anything below as live on a chain that still answers 31. If a node answers 31 after that time, look at its head block (`head_block_number` and `time` in `get_dynamic_global_properties`): behind another node, or with a `time` that is minutes old, the node is still syncing or was left on 1.31.1, so use another one; level with it and with the present time in UTC, the hardfork still waits for the 17th witness. A text from before 2026-12-10 that says "hardfork 32" means hardfork 31: the NFTs, the voting bar and the reward curve were drafted under that number.
 
@@ -203,7 +205,7 @@ Set for **2026-12-31 12:00:00 UTC** (`HIVE_HARDFORK_1_32_TIME = 1798718400`), wi
 
 **Reads, in `database_api` only, from release 1.32.1:** `find_accounts` gains `conversion_power_limit`, `conversion_power_used`, `conversion_power_returns`, `transfer_restricted` and `vote_restricted`. New methods: `get_blacklist_witnesses`, `find_account_restrictions`, `list_account_restrictions`, `list_witness_blacklist`. Pixamind 1.1.0 also says who is restricted, and since when: `pixamind_api.get_account_restrictions` and `pixamind_api.list_restrictions`.
 
-**Upgrading** takes the same commands as [hardfork 31](#hardfork-31--native-nfts-the-voting-bar-the-author-reward-curve) below: pull, stop, one forced replay, start. On an API node PAF and Pixamind sync again together. After `git pull` don't run a bare `docker compose up -d`: the new image refuses the old state file until the replay has run. Going back to 1.31.1 is possible until the hardfork, with the same replay, and not after it.
+**Upgrading** takes the same commands as [hardfork 31](#hardfork-31--native-nfts-the-voting-bar-the-author-reward-curve) below: pull, stop, one forced replay, start. On an API node PAF and Pixamind sync again together. Measured in December 2026: a witness node was away for 52 to 55 seconds, an API node for 86 to 111 seconds, and its posts for 9 to 11 minutes on a four-core machine. After `git pull` don't run a bare `docker compose up -d`: the new image refuses the old state file until the replay has run. Going back to 1.31.1 is possible until the hardfork, with the same replay, and not after it.
 
 ### Hardfork 31 — native NFTs, the voting bar, the author reward curve
 
@@ -280,7 +282,7 @@ Activated **2026-10-07 12:00:00 UTC** at **block 949330** (`HIVE_HARDFORK_1_30_T
 - **Open authorities barred.** Accounts whose active authority is satisfiable without a signature (`temp`, `null`) cannot run `witness_update`, `witness_set_properties` or `feed_publish`.
 - **Null signing key.** Rejected for a brand-new registration and for disabling the last enabled witness. An existing witness *can* still take itself offline with the null key `PIX1111111111111111111111111111111114T1Anm`, and since this release that removes it from the schedule cleanly.
 - **Owner history** is recorded from activation, so account recovery works for owner changes made afterwards.
-- **Vote dust** is `PIXA_HF30_VOTE_DUST_THRESHOLD = 50,000` rshares, so a full vote counts from 2.5 VESTS instead of 2,500.
+- **Vote dust** is `PIXA_HF30_VOTE_DUST_THRESHOLD = 50,000` rshares, so a full vote counted from 2.5 VESTS instead of 2,500, and since hardfork 31, where it spends 3% of the bar, from about 1.67.
 - **Witness pay.** While fewer than 21 witnesses are scheduled each block pays exactly the nominal share; it had been weighted by 21 / scheduled, issuing ~11.7 % a year instead of 9.75 %. `producer_reward` dropped from ~0.329 to ~0.141 VESTS per block.
 - **DPF funding and proposal pay** carry the sub-0.001 PXS remainder (`util::dhf_funding_without_truncation`) instead of truncating every block, so the fund receives its full 15 % share; it had received about 74 % of it. The hourly `dhf_funding` is the place to see it.
 - **Reward conversion** no longer burns the PIXA that does not fit a whole 0.001 PXS.
@@ -323,7 +325,7 @@ Community names must match **`portal-[123]\d{4,6}`** (e.g. `portal-100001`) — 
 | `initminer` | 0 PIXA, 0 PXS, 0 VESTS at block 0 — accumulates VESTS via producer rewards | Sole witness at genesis; retired from block production on 2026-10-08. Mainnet schedules 21 elected witnesses (2026-12-12) |
 | `pixa.rex` | **75,000,000 VESTS** | Sales pool of the token generation event (Pixa Rex S.A., Panama). **Not** `pixa.ico` — that name never shipped. Restricted account, see below. |
 | `pixa.team` | **25,000,000 VESTS** | Team & advisors. Restricted account, see below. |
-| `pixa.omnibus` (treasury) | **245,098.039 PXS** | DPF treasury — the PXS value of 25M PIXA at the genesis median feed (25,000,000 / 102). This is the figure at block 0; the balance grows every hour from DPF funding. Liquid PXS only, no VESTS: HF21 fires at block 1 and calls `lock_account()` on the treasury, which would strand any VESTS, and the proposal payout pipeline draws exclusively from the PXS balance. |
+| `pixa.omnibus` (treasury) | **245,098.039 PXS** | DPF treasury — the PXS value of 25M PIXA at the genesis median feed (25,000,000 / 102). This is the figure at block 0; DPF funding adds to it every hour, and approved proposals are paid from it (240,178.913 PXS on 2026-12-30). Liquid PXS only, no VESTS: HF21 fires at block 1 and calls `lock_account()` on the treasury, which would strand any VESTS, and the proposal payout pipeline draws exclusively from the PXS balance. |
 | `miners`, `null`, `temp`, `steem` | none | Hive-inherited system placeholders; empty key_auths → unspendable. `steem` is a keyless placeholder that exists only so the legacy pre-HF11 `recovery_account` lookup resolves; on Pixagram that fallback actually points at `initminer`. |
 
 `pixa.rex` and `pixa.team` are each guarded by a **3-of-3 multisig** on all three authorities (owner, active, posting) — three independent signers, `weight_threshold = 3`, so all three signatures are required. The memo key is a single (non-consensus) key per account. The treasury `pixa.omnibus` is deliberately **keyless**.
@@ -385,7 +387,7 @@ The guard runs at two levels: per-evaluator, and a blanket check in `apply_opera
 | Total VESTS | **100,000,000** (75M `pixa.rex` + 25M `pixa.team`) |
 | Liquid PXS | **245,098.039** (in `pixa.omnibus`) |
 | **VESTS : PIXA at genesis** | **1 : 1** in display units (= 1,000,000 raw microVESTS per display PIXA). Macro: `HIVE_INITIAL_VESTING_PRICE = VEST_price(1000, 1)`. Diverges from Hive/Steem's historical `1 STEEM ≈ 0.0018 VESTS` genesis ratio. |
-| **Genesis median feed** | `1 PXS = 102 PIXA` seeded in source so conversions work before witnesses publish. Witnesses now publish their own readings with `bigmac-feed` (latest release v1.6.0, see [Docker images](#docker-images)): the pick-up price of a Big Mac in the witness's country, in that country's currency, divided by PIXA's fair value on the markets, instead of a fixed reference price. The feeds differ by design and the value moves, so never assume one. On 2026-11-03 the 21 feeds ranged from 31.731 to 70.792 PIXA per PXS, seven still held the old placeholder, and the median was 51.000; on 2026-12-16 they ranged from 51.000 to 2,221.474 and `get_current_median_history_price` returned 1,121.857. Read it from that method. The median in force lags: it is the median of up to 84 hourly samples, so it tracks a change over hours rather than immediately. |
+| **Genesis median feed** | `1 PXS = 102 PIXA` seeded in source so conversions work before witnesses publish. Witnesses now publish their own readings with `bigmac-feed` (latest release v1.6.0, see [Docker images](#docker-images)): the pick-up price of a Big Mac in the witness's country, in that country's currency, divided by PIXA's fair value on the markets, instead of a fixed reference price. The feeds differ by design and the value moves, so never assume one. On 2026-11-03 the 21 feeds ranged from 31.731 to 70.792 PIXA per PXS, seven still held the old placeholder, and the median was 51.000; on 2026-12-16 they ranged from 51.000 to 2,221.474 and `get_current_median_history_price` returned 1,121.857. Read it from that method. The median in force lags: it is the median of up to 84 hourly samples, so it tracks a change over hours rather than immediately. At a debt ratio of 30% the chain also caps it (the haircut), and one PXS then counts for fewer PIXA than the feeds say. On 2026-12-30 at 10:03 UTC the cap was in force: the method returned 1,638.753, `market_median_history` in `condenser_api.get_feed_history` was 1,736.465, and the feeds published that day ranged from 3,908 to 13,353. |
 
 Unlike upstream Hive, the VESTS:PIXA ratio stays ~flat over time: Pixagram sets `vesting_reward_percent = 0`, so no inflation is added to `total_vesting_fund_pixa` without also issuing VESTS. All vesting-fund growth comes from power-ups and reward payouts that mint VESTS at the prevailing ratio (ratio-preserving). There is no passive staking yield — see [Monetary policy](#monetary-policy--zero-passive-yield-by-design) above.
 

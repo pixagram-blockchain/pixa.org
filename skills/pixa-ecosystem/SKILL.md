@@ -110,5 +110,5 @@ Details: wiki `09-developers/differences-from-hive.md` and the `pixa-architectur
 ## Public endpoints
 
 `https://api.pixagram.com` (primary). Other full nodes on the same chain: `https://pixarex.net`,
-`https://merlion.surf`, `https://blockforge.lol`, `https://boitata.quest`, `https://pixa-dubai.xyz`.
+`https://merlion.surf`, `https://blockforge.lol`, `https://boitata.quest`, `https://pixa-dubai.xyz`, `https://whaleapi.net`.
 P2P seed: `api.pixagram.com:2001`. There is no public testnet; `pixagram.dev` no longer serves an API.

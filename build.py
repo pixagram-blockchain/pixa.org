@@ -108,7 +108,7 @@ def chrome(text: str, root: str, active: str, wiki: bool = False) -> str:
 
 def rpc(method, params=None, batch=None):
     body = batch if batch is not None else {"jsonrpc": "2.0", "method": method, "params": params if params is not None else [], "id": 1}
-    req = urllib.request.Request(NODE, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
+    req = urllib.request.Request(NODE, data=json.dumps(body).encode(), headers={"Content-Type": "application/json", "User-Agent": "pixa.org-build"})  # the node refuses Python's own name
     with urllib.request.urlopen(req, timeout=30) as r:
         data = json.loads(r.read())
     if batch is not None:

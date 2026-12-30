@@ -39,7 +39,7 @@ Each account has one weekly **conversion power**: 10% of its PXP value, in PIXA.
 
 `pxs_start_percent` / `pxs_stop_percent` go from 2000 / 2000 to **1000 / 1500**. `pxs_print_rate` is 10000 up to a debt
 ratio of 10%, falls in a straight line, and is 0 from 15%. It cuts the PXS part of author rewards (the rest is paid in
-PIXA) and now **proposal pay** too (the rest stays in the treasury and is not paid later). The haircut stays at 30%.
+PIXA) and now **proposal pay** too (the rest stays in the treasury and is not paid later). The haircut stays at 30%. On 2026-12-30 the debt ratio was about 30% and `pxs_print_rate` was 0 already. From the hardfork on proposals are paid nothing either while the ratio stays at 15% or more.
 
 ## 3. The two lists of the witnesses
 

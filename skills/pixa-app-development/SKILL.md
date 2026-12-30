@@ -13,7 +13,7 @@ so Hive knowledge transfers; this skill is the list of things that do not.
 
 | | Value |
 |---|---|
-| RPC | `https://api.pixagram.com` (failover: `https://pixarex.net`, `https://merlion.surf`, `https://blockforge.lol`, `https://boitata.quest`, `https://pixa-dubai.xyz`) |
+| RPC | `https://api.pixagram.com` (failover: `https://pixarex.net`, `https://merlion.surf`, `https://blockforge.lol`, `https://boitata.quest`, `https://pixa-dubai.xyz`, `https://whaleapi.net`) |
 | Chain ID | `706978616772616d` + `"0" × 48` (ASCII `pixagram`, zero-padded) |
 | Key prefix | `PIX` |
 | Assets | `"1.000 PIXA"`, `"1.000 PXS"`, `"1.000000 VESTS"`; NAI form `@@000000021` PIXA, `@@000000013` PXS, `@@000000037` VESTS |
