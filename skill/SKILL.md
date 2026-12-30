@@ -228,18 +228,28 @@ In force since **2026-12-21 12:00:00 UTC**, block 3107583 (`HIVE_HARDFORK_1_31_T
 **Upgrading**, in the directory of the setup:
 
 ```bash
-# witness (pixa-node-witness)
-git pull
-grep image: docker-compose.yml           # must show the new version. If it does not, stop here
-docker compose pull pixacore
-docker compose down --remove-orphans     # stops the node under its old service name too
-HIVED_EXTRA_ARGS="--force-replay --exit-before-sync" docker compose run --rm --no-deps pixacore
+# witness (pixa-node-witness). With && a failed download stops here, and the old node keeps running
+git pull &&
+grep image: docker-compose.yml &&        # must show the new version
+docker compose pull pixacore &&
+docker compose down --remove-orphans &&  # stops the node under its old service name too
+HIVED_EXTRA_ARGS="--force-replay --exit-before-sync" docker compose run --rm --no-deps pixacore &&
 docker compose up -d
-
-# API node (pixa-node-api): the same, with `docker compose pull` for every image, and before `up` the line below.
-# A docker-compose.override.yml with a section `haf:` has to say `paf:` after the pull, or Compose refuses every command
-sudo rm -rf pixagram-haf/haf_db_store pixagram-haf/blockchain pixagram-haf/logs pixagram-haf/p2p
 ```
+
+```bash
+# API node (pixa-node-api): the same with every image, and PAF's derived data goes.
+# A docker-compose.override.yml with a section `haf:` has to say `paf:` after the pull, or Compose refuses every command
+git pull &&
+grep image: docker-compose.yml &&
+docker compose pull &&
+docker compose down --remove-orphans &&
+HIVED_EXTRA_ARGS="--force-replay --exit-before-sync" docker compose run --rm --no-deps pixacore &&
+sudo rm -rf pixagram-haf/haf_db_store pixagram-haf/blockchain pixagram-haf/logs pixagram-haf/p2p &&
+docker compose up -d
+```
+
+At the end `docker compose ps` has to show the services as `Up`. An interrupted replay leaves the node off or restarting: run the block again.
 
 In the move to 1.31.1 a witness was away for about two minutes, and an API node served the social API again after about a quarter of an hour, PAF and Pixamind having synced from scratch. A `docker-compose.override.yml`, script or monitor that names the service `pixagram` has to say `pixacore`.
 

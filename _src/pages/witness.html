@@ -93,14 +93,14 @@
   </ul>
   <p>All the rules are on <a href="/wiki/governance/hardfork-32.html">Hardfork 32</a> in the wiki.</p>
   <h3>A witness, in four steps</h3>
-  <p><b>1. Upgrade.</b> Work in the directory of your setup. If you want to publish your lists with the wallet of the node image and not in the app, first add its plugin (<a href="#lists">your two lists</a>), so that you restart only once. Run the last three commands right after one of your blocks: <code>docker compose logs -f pixacore</code> shows each one as <code>Generated block</code>.</p>
-<pre><code>git pull                               <span class="c"># 1.32.1</span>
-grep image: docker-compose.yml         <span class="c"># must show 1.32.1. If it does not, stop here</span>
-docker compose pull pixacore           <span class="c"># if this fails, stop here. The old node goes on</span>
-docker compose down --remove-orphans   <span class="c"># stops the old node and the price feed</span>
-HIVED_EXTRA_ARGS="--force-replay --exit-before-sync" docker compose run --rm --no-deps pixacore
+  <p><b>1. Upgrade.</b> Work in the directory of your setup. If you want to publish your lists with the wallet of the node image and not in the app, first add its plugin (<a href="#lists">your two lists</a>), so that you restart only once. Paste the commands as one block: with <code>&amp;&amp;</code> a line runs only if the one before it worked. To miss as few of your blocks as possible, run <code>git pull &amp;&amp; docker compose pull pixacore</code> beforehand, and paste the block right after one of yours: <code>docker compose logs -f pixacore</code> shows each one as <code>Generated block</code>.</p>
+<pre><code>git pull &amp;&amp;                            <span class="c"># 1.32.1</span>
+grep pixacore:1.32.1 docker-compose.yml &amp;&amp;   <span class="c"># shows the new image, or it ends here</span>
+docker compose pull pixacore &amp;&amp;        <span class="c"># if this fails, it ends here. The old node goes on</span>
+docker compose down --remove-orphans &amp;&amp; <span class="c"># stops the old node and the price feed</span>
+HIVED_EXTRA_ARGS="--force-replay --exit-before-sync" docker compose run --rm --no-deps pixacore &amp;&amp;
 docker compose up -d                   <span class="c"># the node and the price feed</span></code></pre>
-  <p>If the pull fails, nothing has changed: try it again later. If <code>git pull</code> refuses, or the image line does not show 1.32.1, look at <code>git diff docker-compose.yml</code>. Move settings of your own to <code>docker-compose.override.yml</code>, run <code>git checkout docker-compose.yml</code>, and pull again. The replay reads the block log on your own disk. For 3.3 million blocks it took one minute on a server with 4 cores, and up to three on a busy one, so a witness misses one to three blocks. Don't leave out the replay: the new node refuses the state file of 1.31.1. Going back to 1.31.1 is possible until the hardfork, with a replay as well, and not after it. If your node is still on 1.31.1 after the hardfork, the same commands bring it back, and it then fetches the blocks it missed.</p>
+  <p>At the end <code>docker compose ps</code> has to show the node as <code>Up</code>. Ctrl+C or a lost SSH connection during the replay leaves it off or restarting: then paste the block again. If the image can't be downloaded, the old node goes on and nothing has changed: try it again later. If your node is stopped and the new image can't be downloaded, <code>sed -i 's#pixarex/pixacore:1.32.1#pixarex/pixacore:1.31.1#' docker-compose.yml &amp;&amp; docker compose up -d</code> starts the old one again, without a replay, as long as 1.32.1 has never run on your data. Before the next try, <code>git checkout docker-compose.yml</code> takes that change back. If <code>git pull</code> refuses, or the image line does not show 1.32.1, look at <code>git diff docker-compose.yml</code>. Move settings of your own to <code>docker-compose.override.yml</code>, run <code>git checkout docker-compose.yml</code>, and pull again. The replay reads the block log on your own disk. For 3.3 million blocks it took one minute on a server with 4 cores, and up to three on a busy one, so a witness misses one to three blocks. Don't leave out the replay: the new node refuses the state file of 1.31.1. Going back to 1.31.1 is possible until the hardfork, with a replay as well, and not after it. If your node is still on 1.31.1 after the hardfork, the same commands bring it back, and it then fetches the blocks it missed.</p>
   <p><b>2. Check the number.</b> After your next block, ask a public node what your witness reports:</p>
 <pre><code>curl -s -X POST https://api.pixagram.com -H 'Content-Type: application/json' \
   -d '{"jsonrpc":"2.0","method":"condenser_api.get_witness_by_account","params":["<span class="v">your-account</span>"],"id":1}' \
@@ -117,13 +117,13 @@ docker compose up -d                   <span class="c"># the node and the price 
 <span class="c"># "last_hardfork":31             32 once the hardfork has started</span>
 <span class="c"># "next_hardfork":"1.32.0"       as soon as 17 of the 21 are ready, before that "1.31.0"</span></code></pre>
   <h3>An API node</h3>
-<pre><code>git pull                               <span class="c"># 1.32.1, and Pixamind 1.1.0</span>
-grep image: docker-compose.yml         <span class="c"># must show 1.32.1. If it does not, stop here</span>
+<pre><code>git pull &amp;&amp;                            <span class="c"># 1.32.1, and Pixamind 1.1.0</span>
+grep paf:1.32.1 docker-compose.yml &amp;&amp;  <span class="c"># shows the new image, or it ends here</span>
 <span class="c"># if docker-compose.override.yml has a section headed haf:, change it to paf: now</span>
-docker compose pull                    <span class="c"># if this fails, stop here. The old stack goes on</span>
-docker compose down --remove-orphans   <span class="c"># stops the whole stack</span>
-HIVED_EXTRA_ARGS="--force-replay --exit-before-sync" docker compose run --rm --no-deps pixacore
-sudo rm -rf pixagram-haf/haf_db_store pixagram-haf/blockchain pixagram-haf/logs pixagram-haf/p2p
+docker compose pull &amp;&amp;                 <span class="c"># if this fails, it ends here. The old stack goes on</span>
+docker compose down --remove-orphans &amp;&amp; <span class="c"># stops the whole stack</span>
+HIVED_EXTRA_ARGS="--force-replay --exit-before-sync" docker compose run --rm --no-deps pixacore &amp;&amp;
+sudo rm -rf pixagram-haf/haf_db_store pixagram-haf/blockchain pixagram-haf/logs pixagram-haf/p2p &amp;&amp;
 docker compose up -d</code></pre>
   <p>If <code>git pull</code> refuses, or the image lines do not show 1.32.1, step 1 above says what to do. PAF and Pixamind sync again from the consensus node; the social API is away for about a quarter of an hour. Then <code>database_api.get_version</code> has to report <code>blockchain_version</code> 1.32.1. PAF's image is now <code>pixarex/paf</code>, up to 1.31.1 it was <code>pixarex/haf</code>.</p>
   <aside class="note">{{ICON:warning}}<div>
