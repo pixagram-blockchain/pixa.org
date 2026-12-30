@@ -157,15 +157,17 @@ hived refuses a state file written by another version (`Inconsistency occurs. A 
 so a version change is a pull plus a one-off forced replay:
 
 ```bash
-git pull                                  # new image tag in docker-compose.yml
-grep image: docker-compose.yml            # must show the new version. If it does not, stop here
-docker compose pull pixacore              # the old node keeps producing while the image downloads
-docker compose down --remove-orphans      # stops the node (also under an earlier service name) and the feed
-HIVED_EXTRA_ARGS="--force-replay --exit-before-sync" docker compose run --rm --no-deps pixacore
+git pull &&                               # new image tag in docker-compose.yml
+grep image: docker-compose.yml &&         # must show the new version
+docker compose pull pixacore &&           # the old node keeps producing while the image downloads
+docker compose down --remove-orphans &&   # stops the node (also under an earlier service name) and the feed
+HIVED_EXTRA_ARGS="--force-replay --exit-before-sync" docker compose run --rm --no-deps pixacore &&
 docker compose up -d                      # the node and the feed
 ```
 
-If the pull fails, stop: the old node is still producing and nothing has changed.
+Keep the `&&`: a line runs only if the one before it worked. So if the pull fails, the old node keeps producing and nothing
+has changed. A node that was stopped without its new image starts again on the old one, without a replay, once the old tag is
+back in `docker-compose.yml`, as long as the new version has never run on its data.
 
 ### Hardfork 32: set for 2026-12-31 12:00 UTC
 

@@ -74,16 +74,17 @@ Compare `head_block_number` with `https://api.pixagram.com`. Indexer progress (H
 
 Never delete `block_log*`. Everything else is derived. A hived version change needs
 `--force-replay --exit-before-sync`, and PAF and the indexer are wiped and synced again together. Pull the new
-images first, while the old stack still serves, and stop it only afterwards:
+images first, while the old stack still serves, and stop it only afterwards. Keep the `&&`: they make sure that a
+failed download never stops the stack:
 
 ```bash
-git pull
-grep image: docker-compose.yml              # must show the new version. If it does not, stop here
+git pull &&
+grep image: docker-compose.yml &&           # must show the new version
 # a docker-compose.override.yml with a section `haf:` has to say `paf:` now, or Compose refuses every command
-docker compose pull                         # if this fails, stop: nothing has changed
-docker compose down --remove-orphans        # stops the stack, also under earlier service names
-HIVED_EXTRA_ARGS="--force-replay --exit-before-sync" docker compose run --rm --no-deps pixacore
-sudo rm -rf pixagram-haf/haf_db_store pixagram-haf/blockchain pixagram-haf/logs pixagram-haf/p2p
+docker compose pull &&                      # if this fails, the rest doesn't run: nothing has changed
+docker compose down --remove-orphans &&     # stops the stack, also under earlier service names
+HIVED_EXTRA_ARGS="--force-replay --exit-before-sync" docker compose run --rm --no-deps pixacore &&
+sudo rm -rf pixagram-haf/haf_db_store pixagram-haf/blockchain pixagram-haf/logs pixagram-haf/p2p &&
 docker compose up -d
 ```
 
