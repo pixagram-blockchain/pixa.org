@@ -165,7 +165,8 @@ HIVED_EXTRA_ARGS="--force-replay --exit-before-sync" docker compose run --rm --n
 docker compose up -d                      # the node and the feed
 ```
 
-Keep the `&&`: a line runs only if the one before it worked. So if the pull fails, the old node keeps producing and nothing
+At the end `docker compose ps` has to show the node as `Up`. An interrupted replay (Ctrl+C, a lost SSH connection) leaves
+it off or restarting: run the block again. Keep the `&&`: a line runs only if the one before it worked. So if the pull fails, the old node keeps producing and nothing
 has changed. A node that was stopped without its new image starts again on the old one, without a replay, once the old tag is
 back in `docker-compose.yml`, as long as the new version has never run on its data.
 

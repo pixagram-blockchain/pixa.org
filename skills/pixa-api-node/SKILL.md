@@ -88,6 +88,9 @@ sudo rm -rf pixagram-haf/haf_db_store pixagram-haf/blockchain pixagram-haf/logs 
 docker compose up -d
 ```
 
+At the end `docker compose ps` has to show the services as `Up`. An interrupted replay (Ctrl+C, a lost SSH connection)
+leaves the stack off or `pixacore` restarting: run the block again.
+
 Jussi needs no restart after `down` and `up`: it starts with the stack. It needs one
 (`docker compose restart jussi`) only when Pixamind's container is recreated under a running Jussi: it then
 answers 502 on `bridge.*`.
