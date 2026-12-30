@@ -15,7 +15,6 @@ A fork of [Hive](https://hive.io), tracking upstream **hived 1.28.8**. Hardfork 
 | | https://merlion.surf | Singapore |
 | | https://blockforge.lol | France |
 | | https://pixarex.net | Iowa, US |
-| | https://pixa-dubai.xyz | Dubai |
 | | https://boitata.quest | São Paulo |
 | | https://whaleapi.net | Frankfurt |
 
