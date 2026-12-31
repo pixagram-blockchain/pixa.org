@@ -95,13 +95,12 @@ Jussi needs no restart after `down` and `up`: it starts with the stack. It needs
 (`docker compose restart jussi`) only when Pixamind's container is recreated under a running Jussi: it then
 answers 502 on `bridge.*`.
 
-### To 1.32.1 (hardfork 32, set for 2026-12-31 12:00 UTC)
+### To 1.32.1 (hardfork 32, active since 2026-12-31 12:00 UTC)
 
 These are the commands above. What is particular:
 
-- **Move before the hardfork.** 1.31.1 follows the chain until then. At the hardfork both hived and PAF's hived of 1.31.1
-  stop, and the API of that node serves an old head until it has moved. Going back to 1.31.1 is possible until the hardfork,
-  with the same replay and resync, and not after it.
+- **A node still on 1.31.1 has stopped.** At the hardfork both hived and PAF's hived of 1.31.1 stopped, and the API of that
+  node serves an old head until it has moved. There is no way back to 1.31.1.
 - **Node, PAF and Pixamind move together**: `pixarex/pixacore:1.32.1`, `pixarex/paf:1.32.1` (no longer
   `pixarex/haf`) and `pixarex/pixamind:1.1.0`.
 - **Never pull and then only `up -d`.** The new images refuse the state files of 1.31.1.

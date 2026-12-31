@@ -1,6 +1,6 @@
 ---
 name: pixa-witness-node
-description: Use when setting up, registering, operating, monitoring or upgrading a Pixa witness (block producer) and its bigmac-feed price feed, including the move to release 1.32.1, which hardfork 32 (set for 2026-12-31 12:00 UTC) requires, and the two lists of accounts a witness can publish from it.
+description: Use when setting up, registering, operating, monitoring or upgrading a Pixa witness (block producer) and its bigmac-feed price feed, including the move to release 1.32.1, which hardfork 32 (active since 2026-12-31 12:00 UTC) requires, and the two lists of accounts a witness can publish from it.
 ---
 
 # Running a Pixa witness
@@ -170,20 +170,17 @@ it off or restarting: run the block again. Keep the `&&`: a line runs only if th
 has changed. A node that was stopped without its new image starts again on the old one, without a replay, once the old tag is
 back in `docker-compose.yml`, as long as the new version has never run on its data.
 
-### Hardfork 32: set for 2026-12-31 12:00 UTC
+### Hardfork 32: 2026-12-31 12:00 UTC, applied
 
-1. Move to **1.32.1** (`pixarex/pixacore:1.32.1`) before that time, with the commands above. Until the hardfork a 1.32.1 node
-   follows the old rules. The hardfork starts at the set time if 17 of the 21 scheduled witnesses run 1.32.1, otherwise as soon
-   as the 17th does. A witness left on 1.31.1 stops there, and blocks from older versions are rejected from then on; the same
-   commands bring it back. Going back to 1.31.1 is possible until the hardfork, with a replay, and not after it.
+1. Run **1.32.1** (`pixarex/pixacore:1.32.1`). A witness left on 1.31.1 stopped at the hardfork, and blocks from older versions
+   are rejected. The commands above bring it back: it fetches the blocks it missed, and produces again once it has caught up.
+   There is no way back to 1.31.1.
 2. The replay is mandatory: 1.32.1 refuses the state file of 1.31.1. The replay reads the block log on your own disk. For 3.3 million blocks it took one minute on a server with 4 cores, and up to three on a busy one, so a witness misses one to three blocks.
 3. Verify after your next block: `get_witness_by_account` shows `running_version` 1.32.1, `hardfork_version_vote` 1.32.0 (the
    hardfork itself has the version 1.32.0) and `hardfork_time_vote` 2026-12-31T12:00:00. `get_hardfork_properties.next_hardfork`
    is `1.32.0` as soon as 17 are ready. After the hardfork `current_hardfork_version` is `1.32.0`. A witness that upgrades only
    then keeps its last vote, such as 1.31.0: a node votes only for a hardfork that has not applied yet.
-4. Keep the node up around 12:00 UTC on that day, with an NTP clock: with exactly 17 upgraded witnesses the hardfork waits for
-   each one that is away.
-5. After the hardfork the witness can publish its two lists ([`pixa-hf32`](../pixa-hf32/SKILL.md), section 3): in the app
+4. The witness can publish its two lists ([`pixa-hf32`](../pixa-hf32/SKILL.md), section 3): in the app
    on its own witness page, with `@pixagram/dpixa` 1.10.0, or with `cli_wallet`. For the wallet append
    `wallet_bridge_api` to the `plugin` line of `pixagram/config.ini`, best together with the upgrade; later a restart is
    enough. A list sent before the hardfork has no effect. Read the list back from

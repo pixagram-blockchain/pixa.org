@@ -19,8 +19,8 @@ They were folded into HF31 before anything was scheduled. A text from before 202
 hardfork. The number now belongs to a different one, release 1.32.1: see `pixa-hf32`.
 The shipped curve is the one below. A testnet that applied the old HF31 or HF32 must be restarted.
 
-**The release has moved on.** The rules below are in force, but 1.31.1 is not the release to stay on: it stops at
-hardfork 32, set for 2026-12-31 12:00 UTC. Release 1.32.1 carries these rules too.
+**The release has moved on.** The rules below are in force, but 1.31.1 is not the release to stay on: it stopped at
+hardfork 32, on 2026-12-31 12:00 UTC. Release 1.32.1 carries these rules too.
 
 Upstream Hive's own hardfork 29 is in HF31 too, renumbered: Pixa had already used 29 and 30, so upstream code
 that says `HIVE_HARDFORK_1_29_<feature>` is `HIVE_HARDFORK_1_31_<feature>` here.

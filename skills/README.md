@@ -5,7 +5,7 @@ ecosystem: how the repositories fit together, where the documentation lives, how
 how to run witness and API nodes. They are written against the code of `pixacore`, `paf`, `pixamind`,
 `pixaclient`, `bigmac-feed`, `pixa-node-witness` and `pixa-node-api` at their `main` branches of 2026-12-10/11, brought up to the releases of 2026-12-12, and cover
 hardfork 31 (release 1.31.1, mainnet since 2026-12-21 12:00 UTC). `pixa-hf32` describes hardfork 32 (release 1.32.1,
-set for 2026-12-31 12:00 UTC), and the node skills are at 1.32.1. The price feed is described as of `bigmac-feed`
+mainnet since 2026-12-31 12:00 UTC), and the node skills are at 1.32.1. The price feed is described as of `bigmac-feed`
 v1.6.0, released on 2026-12-15. PAF and PAFAH are the names Pixagram's forks of HAF and HAfAH took on 2026-12-26;
 the repository `paf` was `haf` until then.
 
@@ -40,7 +40,7 @@ Codex and other agents that read `AGENTS.md`: append the files you need,
 cat /tmp/pixa.org/skills/pixa-*/SKILL.md >> AGENTS.md
 ```
 
-Check it in a new session: ask "Which repository holds the Pixa node, and when does hardfork 32 start?"
+Check it in a new session: ask "Which repository holds the Pixa node, and since when is hardfork 32 active?"
 The agent should load `pixa-ecosystem` and answer `pixacore`, 2026-12-31 12:00 UTC.
 
 ## Keeping them true

@@ -1,6 +1,6 @@
 ---
 name: pixa-hf32
-description: Use for anything that hardfork 32 (release 1.32.1, set for 2026-12-31 12:00 UTC) changes on the Pixa blockchain - weekly conversion limits tied to Pixa Power, the 10% to 15% debt ratio range of new PXS and proposal pay, the transfer and vote blacklists of the witnesses, virtual operations 95 and 96, and the new database_api fields and methods - and what apps, indexers, witnesses and API nodes must do about it.
+description: Use for anything that hardfork 32 (release 1.32.1, mainnet since 2026-12-31 12:00 UTC) changes on the Pixa blockchain - weekly conversion limits tied to Pixa Power, the 10% to 15% debt ratio range of new PXS and proposal pay, the transfer and vote blacklists of the witnesses, virtual operations 95 and 96, and the new database_api fields and methods - and what apps, indexers, witnesses and API nodes must do about it.
 ---
 
 # Hardfork 32
@@ -8,9 +8,9 @@ description: Use for anything that hardfork 32 (release 1.32.1, set for 2026-12-
 | | |
 |---|---|
 | Release | pixacore **1.32.1**, `HIVE_NUM_HARDFORKS` = 32. The hardfork itself has the version 1.32.0: `hardfork_version_vote`, `next_hardfork` and `current_hardfork_version` say that number |
-| Mainnet time | **2026-12-31 12:00 UTC** (`HIVE_HARDFORK_1_32_TIME = 1798718400`), compiled in |
+| Mainnet time | in force since **2026-12-31 12:00 UTC**, block 3388634 (`HIVE_HARDFORK_1_32_TIME = 1798718400`) |
 | Activation | the first block at or after that time for which 17 of the 21 scheduled, producing witnesses run 1.32.1. With fewer it waits for the 17th; it cannot start earlier |
-| Nodes | A 1.31.1 node follows the chain until that block and stops there. Move to 1.32.1 before it, with one forced replay. The way back to 1.31.1 is open until the hardfork and closed after it. |
+| Nodes | A 1.31.1 node stopped at that block. The move to 1.32.1, with one forced replay, brings it back. There is no way back to 1.31.1. |
 | In force? | `database_api.get_hardfork_properties.last_hardfork`: 31 before, 32 after. Describe nothing below as live while it says 31. If a node says 31 after that time, look at the `time` of its head block (`get_dynamic_global_properties`): minutes old, the node has stopped or is still syncing; the present time in UTC, the hardfork still waits for the 17th witness. |
 | Source of truth | `pixacore/libraries/protocol/hardfork.d/1_32.hf`, the `PIXA_HF32_*` constants in `config.hpp`, `pixacore/doc/hf32-conversions-and-witness-lists.md`; wiki `07-governance/hardfork-32.md` |
 
@@ -92,19 +92,18 @@ blacklist: `proxy_cleared` (91), directly before 96, if the account had a proxy.
 
 ## Checklists
 
-**App.** Until the hardfork, say that a `convert` request which still waits then is not paid in PIXA. Once `last_hardfork` is
-32, read the free power before offering a conversion and say when it returns (a 1.32.1 node fills the fields earlier, but
-nothing is enforced yet). Show a returned part (95). Explain the refusals of a restricted account; `transfer_restricted` and
+**App.** Say that a `convert` request which still waited at the hardfork is not paid in PIXA. Read the free power before
+offering a conversion and say when it returns. Show a returned part (95). Explain the refusals of a restricted account; `transfer_restricted` and
 `vote_restricted` tell you before you broadcast. Leave beneficiaries out for an account on the transfer blacklist, or it
 cannot post. Don't hard-code 20%.
 
-**Indexer or exchange.** Handle 95 and 96 before the hardfork: 95 comes for every `convert` request that waited at the
+**Indexer or exchange.** Handle 95 and 96: 95 comes for every `convert` request that waited at the
 hardfork, on the normal date of each, so during the 3.5 days after it. If yours did not know them in time, process the blocks
 again from the hardfork block on. Take proposal income from `proposal_pay`, not from `daily_pay`.
 
-**Witness.** Move to 1.32.1 before the hardfork, with one forced replay
-([`pixa-witness-node`](../pixa-witness-node/SKILL.md)). A witness left on 1.31.1 signs no accepted block after it.
+**Witness.** Move to 1.32.1, with one forced replay
+([`pixa-witness-node`](../pixa-witness-node/SKILL.md)). A witness left on 1.31.1 has signed no accepted block since the hardfork.
 Decide on your two lists yourself; an empty list is a complete answer.
 
-**API node.** The node (1.32.1), PAF (`pixarex/paf:1.32.1`) and Pixamind (`1.1.0`) move together, before the hardfork
+**API node.** The node (1.32.1), PAF (`pixarex/paf:1.32.1`) and Pixamind (`1.1.0`) move together
 ([`pixa-api-node`](../pixa-api-node/SKILL.md)).
