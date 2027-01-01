@@ -10,8 +10,8 @@ Pixa is the blockchain behind [pixagram.com](https://pixagram.com), a social net
 names and economic rules. Everything is open source under the GitHub organisation
 [`pixagram-blockchain`](https://github.com/pixagram-blockchain).
 
-State of the network on 2026-12-29: mainnet since 2026-09-04, hardfork 31 active since 2026-12-21 (block 3107583)
-— see the `pixa-hf31` skill. **Hardfork 32 is set for 2026-12-31 12:00 UTC with release 1.32.1**, which every node needs by then
+State of the network on 2026-12-31: mainnet since 2026-09-04, hardfork 31 active since 2026-12-21 (block 3107583)
+— see the `pixa-hf31` skill. **Hardfork 32 has been active since 2026-12-31 12:00 UTC (block 3388634)**, and every node needs release 1.32.1
 — see the `pixa-hf32` skill. Re-check versions before you act: they move.
 
 ## The repositories and how they relate

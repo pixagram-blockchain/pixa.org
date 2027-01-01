@@ -57,7 +57,7 @@ indexer. Pixamind adds `pixamind_api` (`get_info`, `get_events`, `get_metrics`, 
 (`get_content_metadata`, `get_post_history`), `pixamind_graph`, `pixamind_feed` (`get_promoted_posts`,
 `get_promotions`) and `pixamind_nft`. Nodes deployed from `pixa-node-api` at 1.32.1 run Pixamind 1.1.0, at
 1.31.1 Pixamind 1.0.0, and at 1.30.1 Hivemind 1.28.8, which has none of the `pixamind_*` namespaces. A node on 1.30.1 stopped
-at hardfork 31, one on 1.31.1 stops at hardfork 32, and both then serve old data: check the `time` of the head block (`get_dynamic_global_properties`). Probe with `{"method":"pixamind_api.get_info"}` and fall back to `bridge.*`. Reference: `pixamind/docs/pixamind/API.md`.
+at hardfork 31, one on 1.31.1 at hardfork 32, and both have served old data since: check the `time` of the head block (`get_dynamic_global_properties`). Probe with `{"method":"pixamind_api.get_info"}` and fall back to `bridge.*`. Reference: `pixamind/docs/pixamind/API.md`.
 
 **Field names.** Read both spellings: `pxs_balance`/`hbd_balance`, `percent_pxs`/`percent_hbd`,
 `reward_pixa`/`reward_hive`, `total_vesting_fund_pixa`/`_hive`. Public 1.30.x nodes rename through the gateway,
@@ -128,8 +128,8 @@ Rules: root post of the minter, never minted before; prices in PXS; royalty ≤ 
 
 ## Conversions and restricted accounts (from HF32)
 
-- Hardfork 32 is set for 2026-12-31 12:00 UTC. Until `last_hardfork` in `database_api.get_hardfork_properties` is 32 the old
-  rules hold, and a `convert` request that still waits at the hardfork is not paid in PIXA: its PXS come back on its normal date.
+- Hardfork 32 has been active since 2026-12-31 12:00 UTC. A `convert` request that still waited then is not paid in PIXA: its
+  PXS come back on its normal date, the last ones by 2027-01-04 00:00 UTC.
 - From then on, read `conversion_power_limit` and `conversion_power_used` from `database_api.find_accounts` (`condenser_api`
   does not have them) before offering a conversion. A 1.32.1 node fills these fields earlier, while nothing is enforced yet.
   PXS -> PIXA uses twice its value. PIXA -> PXS is also refused at a debt ratio of

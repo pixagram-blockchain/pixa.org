@@ -5,7 +5,7 @@ description: Use when interacting with the Pixagram blockchain — a Hive fork. 
 
 # Pixagram
 
-A fork of [Hive](https://hive.io), tracking upstream **hived 1.28.8**. Hardfork 31 has been active since 2026-12-21 12:00 UTC, block 3107583: native NFTs, a new voting bar and a new author reward curve (see [Hardfork 31](#hardfork-31--native-nfts-the-voting-bar-the-author-reward-curve)). **Hardfork 32** is set for **2026-12-31 12:00 UTC**: conversions between PIXA and PXS limited by Pixa Power, an earlier stop of new PXS, and two lists with which 17 witnesses can restrict an account (see [Hardfork 32](#hardfork-32--conversion-limits-and-the-two-witness-lists)). Every node needs release **1.32.1** by then: one on 1.31.1 stops at the hardfork and answers with old data after it. Ask the node for its version and hardfork (`condenser_api.get_version`, `database_api.get_hardfork_properties`) before relying on anything hardfork 32 adds. The standard Hive RPC surface (`condenser_api.*`, `database_api.*`, `bridge.*`, `follow_api.*`, `tags_api.*`) works — only the renames and tuning below differ.
+A fork of [Hive](https://hive.io), tracking upstream **hived 1.28.8**. Hardfork 31 has been active since 2026-12-21 12:00 UTC, block 3107583: native NFTs, a new voting bar and a new author reward curve (see [Hardfork 31](#hardfork-31--native-nfts-the-voting-bar-the-author-reward-curve)). **Hardfork 32** has been active since **2026-12-31 12:00 UTC**, block 3388634: conversions between PIXA and PXS limited by Pixa Power, an earlier stop of new PXS, and two lists with which 17 witnesses can restrict an account (see [Hardfork 32](#hardfork-32--conversion-limits-and-the-two-witness-lists)). Every node needs release **1.32.1**: one on 1.31.1 stopped at the hardfork and answers with old data. Ask the node for its version and hardfork (`condenser_api.get_version`, `database_api.get_hardfork_properties`) before relying on anything hardfork 32 adds. The standard Hive RPC surface (`condenser_api.*`, `database_api.*`, `bridge.*`, `follow_api.*`, `tags_api.*`) works — only the renames and tuning below differ.
 
 ## Endpoints
 
@@ -50,7 +50,7 @@ Use the published images when a local Pixagram node, PAF node, social indexer, o
 | v1.5.0 (2026-12-14) | values PIXA on two markets, Coinstore's PIXA/USDT order book and the WPIXA / SWAP.HIVE pool on [Pixa Markets](https://pixa.markets): their average, or the one that answers when the other gives no fair value |
 | v1.6.0 (2026-12-15) | runs in any country or territory: one with no row in `latest.csv` gets an estimate in its own currency, the median of the rows of its region, where v1.4.0 and v1.5.0 published nothing |
 
-Up to 1.30.1 the images were `pixadock/pixagram:1.30.1`, `pixadock/pixagram-haf:1.30.1` and `pixadock/hivemind:1.28.8`. They stopped at hardfork 31. The images of release 1.31.1 were `pixarex/pixacore:1.31.1`, `pixarex/haf:1.31.1` and `pixarex/pixamind:1.0.0`; they follow the chain until hardfork 32 and stop there.
+Up to 1.30.1 the images were `pixadock/pixagram:1.30.1`, `pixadock/pixagram-haf:1.30.1` and `pixadock/hivemind:1.28.8`. They stopped at hardfork 31. The images of release 1.31.1 were `pixarex/pixacore:1.31.1`, `pixarex/haf:1.31.1` and `pixarex/pixamind:1.0.0`; they followed the chain until hardfork 32 and stopped there.
 
 Tag history under `pixadock`: `:pre-mainnet` is the old alphanet build (pre-1.28.7 tree, `hived_admin` entrypoint), `:mainnet` there is the 1.28.7 build the chain launched on and later followed the releases up to 1.30.1, `:1.29.0` ran from the hardfork 29 rollout on 2026-09-16, `:1.30.0` ran from hardfork 30, and `:1.30.1` is the last release published there. The Hivemind build that ran with HAF 1.30.0 is kept as `pixadock/hivemind:1.28.6`. Always pin the version tag: `pixarex/pixacore:1.32.1`, `pixarex/paf:1.32.1`, `pixarex/pixamind:1.1.0`. `:mainnet` can be a release behind, and `paf` has none.
 
@@ -184,7 +184,7 @@ price rather than the seeded genesis value.
 
 ### Hardfork 32 — conversion limits and the two witness lists
 
-Set for **2026-12-31 12:00:00 UTC** (`HIVE_HARDFORK_1_32_TIME = 1798718400`), with hived **1.32.1** (image `pixarex/pixacore:1.32.1`, code at `pixacore` commit `ac13debb`). It starts at the first block at or after that time for which 17 of the 21 scheduled, producing witnesses run 1.32.1. With fewer it waits for the 17th, and it cannot start earlier. Until then a 1.32.1 node follows the old rules, so nodes upgrade ahead of it. A node left on 1.31.1 stops at the hardfork block. The hardfork itself has the version 1.32.0: `hardfork_version_vote`, `next_hardfork` and `current_hardfork_version` say 1.32.0, while a node reports `blockchain_version` and a witness `running_version` 1.32.1.
+In force since **2026-12-31 12:00:00 UTC**, block 3388634 (`HIVE_HARDFORK_1_32_TIME = 1798718400`), with hived **1.32.1** (image `pixarex/pixacore:1.32.1`, code at `pixacore` commit `ac13debb`). It started with the first block at or after that time for which 17 of the 21 scheduled, producing witnesses ran 1.32.1. A node left on 1.31.1 stopped at that block. The hardfork itself has the version 1.32.0: `hardfork_version_vote`, `next_hardfork` and `current_hardfork_version` say 1.32.0, while a node reports `blockchain_version` and a witness `running_version` 1.32.1.
 
 **Is it in force?** `database_api.get_hardfork_properties.last_hardfork` is 31 before and 32 after. Do not describe anything below as live on a chain that still answers 31. If a node answers 31 after that time, look at its head block (`head_block_number` and `time` in `get_dynamic_global_properties`): behind another node, or with a `time` that is minutes old, the node is still syncing or was left on 1.31.1, so use another one; level with it and with the present time in UTC, the hardfork still waits for the 17th witness. A text from before 2026-12-10 that says "hardfork 32" means hardfork 31: the NFTs, the voting bar and the reward curve were drafted under that number.
 
@@ -204,7 +204,7 @@ Set for **2026-12-31 12:00:00 UTC** (`HIVE_HARDFORK_1_32_TIME = 1798718400`), wi
 
 **Reads, in `database_api` only, from release 1.32.1:** `find_accounts` gains `conversion_power_limit`, `conversion_power_used`, `conversion_power_returns`, `transfer_restricted` and `vote_restricted`. New methods: `get_blacklist_witnesses`, `find_account_restrictions`, `list_account_restrictions`, `list_witness_blacklist`. Pixamind 1.1.0 also says who is restricted, and since when: `pixamind_api.get_account_restrictions` and `pixamind_api.list_restrictions`.
 
-**Upgrading** takes the same commands as [hardfork 31](#hardfork-31--native-nfts-the-voting-bar-the-author-reward-curve) below: pull, stop, one forced replay, start. On an API node PAF and Pixamind sync again together. Measured in December 2026: a witness node was away for 52 to 55 seconds, an API node for 86 to 111 seconds, and its posts for 9 to 11 minutes on a four-core machine. After `git pull` don't run a bare `docker compose up -d`: the new image refuses the old state file until the replay has run. Going back to 1.31.1 is possible until the hardfork, with the same replay, and not after it.
+**Upgrading** takes the same commands as [hardfork 31](#hardfork-31--native-nfts-the-voting-bar-the-author-reward-curve) below: pull, stop, one forced replay, start. On an API node PAF and Pixamind sync again together. Measured in December 2026: a witness node was away for 52 to 55 seconds, an API node for 86 to 111 seconds, and its posts for 9 to 11 minutes on a four-core machine. After `git pull` don't run a bare `docker compose up -d`: the new image refuses the old state file until the replay has run. There is no way back to 1.31.1.
 
 ### Hardfork 31 — native NFTs, the voting bar, the author reward curve
 
@@ -417,7 +417,7 @@ curl -s -X POST https://api.pixagram.com -H 'Content-Type: application/json' \
 curl -s -X POST https://api.pixagram.com -H 'Content-Type: application/json' \
   -d '{"jsonrpc":"2.0","method":"bridge.get_ranked_posts","params":{"sort":"trending","tag":"","limit":20},"id":1}'
 
-# Which hardfork is in force (last_hardfork: 31, or 32 once hardfork 32 has started)
+# Which hardfork is in force (last_hardfork: 32 since 2026-12-31 12:00 UTC)
 curl -s -X POST https://api.pixagram.com -H 'Content-Type: application/json' \
   -d '{"jsonrpc":"2.0","method":"database_api.get_hardfork_properties","params":{},"id":1}'
 

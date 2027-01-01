@@ -8,7 +8,7 @@ The skill covers:
 - API field renames Jussi performs (`pxs_balance`, `dpf_interval_ledger`, …)
 - Genesis / system accounts (`initminer`, `pixa.rex`, `pixa.team`, `pixa.omnibus`, …) and the VESTS-only restrictions on the allocation accounts
 - The social indexer's routing for `bridge.*` / `follow_api.*` / `tags_api.*`: Pixamind from release 1.31.1, Hivemind before
-- Hardfork 32 (set for 2026-12-31 12:00 UTC): conversions limited by Pixa Power, the earlier stop of new PXS, the two witness lists, and how to tell whether it is in force
+- Hardfork 32 (2026-12-31): conversions limited by Pixa Power, the earlier stop of new PXS, the two witness lists, and how to tell whether it is in force
 - Hardfork 31 (2026-12-21): native NFTs, the voting bar, the author reward curve
 - The images and the two node setups under their current names (`pixarex/pixacore`, `pixarex/paf`, `pixa-node-api`, `pixa-node-witness`)
 - Curl examples for the most common queries

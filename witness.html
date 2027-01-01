@@ -53,19 +53,19 @@
 </section>
 
 <aside class="note" style="margin-top:0"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#schedule"/></svg><div>
-  <strong class="h">Hardfork 32 is set for 31 December 2026, 12:00 UTC</strong>
-  <p>Every node needs release 1.32.1 by then. The hardfork starts at that time if at least 17 of the 21 scheduled witnesses run it, and otherwise as soon as the 17th does. <a href="#hf32">Upgrade in four steps</a>.</p>
+  <strong class="h">Hardfork 32 has been active since 31 December 2026, 12:00 UTC</strong>
+  <p>Every node needs release 1.32.1. A node on an older release has stopped, and the network refuses blocks signed by a witness on one. <a href="#hf32">The upgrade brings it back</a>.</p>
 </div></aside>
 
 <section class="chain" data-chain aria-labelledby="chain-h">
   <h2 class="sr-only" id="chain-h">The chain right now</h2>
   <div class="ribbon-wrap"><div class="ribbon" data-rows="3" role="img" aria-label="Recent blocks, one square per block"></div><div class="ribbon-tip" aria-hidden="true"></div></div>
-  <p class="chain-line"><a data-k="headlink" href="explorer/">Block <b data-k="head">3,360,314</b></a> was signed <b data-k="age">a moment</b> ago by <b data-k="witness">merlion</b>. <b data-k="n">21</b> witnesses are producing, the chain weighs about <b id="hsize">—</b>, and the chain values one PXS at <b data-k="feed">1638.278</b> PIXA.</p>
+  <p class="chain-line"><a data-k="headlink" href="explorer/">Block <b data-k="head">3,388,685</b></a> was signed <b data-k="age">a moment</b> ago by <b data-k="witness">pixagram</b>. <b data-k="n">21</b> witnesses are on the schedule, the chain weighs about <b id="hsize">—</b>, and the chain values one PXS at <b data-k="feed">1638.409</b> PIXA.</p>
   <div class="chain-foot">
     <p class="chain-note">Each square is a block, coloured by its place in the witness schedule: one spectrum is one round, in which every witness signs once. A hollow square is a slot nobody filled: a missed block, counted against its witness.</p>
-    <p class="chain-stamp" data-k="stamp">Snapshot of 30 December 2026, 10:28 UTC. Live figures load from api.pixagram.com when the page can reach it.</p>
+    <p class="chain-stamp" data-k="stamp">Snapshot of 31 December 2026, 12:03 UTC. Live figures load from api.pixagram.com when the page can reach it.</p>
   </div>
-  <script type="application/json">{"head":3360314,"time":"2026-12-30T10:28:15","witness":"merlion","n":21,"shuffle":3360315,"feed":"1638.278","blocks":[3360155,"2026-12-30T10:19:39",["thorkellnft","uykodusan","cryptobull","aliento","cleesan","chainguard","blockforge","alebrijes","soyilaz","nodeprime","rex","lukas123654","boitata","elmerlin","waynebockts","merlion","anti","alberto","whale","top.witness","arm.witness","katka7"],[0,1,-1,2,3,4,5,6,-1,7,8,9,10,11,12,13,13,0,5,3,2,1,14,15,9,-1,-1,11,16,8,4,6,17,10,12,7,18,13,0,3,11,0,-1,5,9,10,16,7,12,15,1,17,19,18,13,8,6,14,2,4,3,5,9,-1,11,2,7,20,18,17,13,8,1,3,12,0,4,14,15,16,6,10,5,13,7,11,3,4,0,15,6,5,8,16,-1,1,2,21,14,9,18,12,17,10,13,2,14,15,5,3,6,12,-1,10,-1,0,7,11,18,16,8,1,17,9,13,4,2,14,1,-1,10,2,12,7,6,13,8,4,0,18,16,15,5,11,14,17,3,-1,9,1,-1,10,-1,6,16,1,13,14,8,9,12,4,19,7,0,3,10,2,5,18,11,17,15]]}</script>
+  <script type="application/json">{"head":3388685,"time":"2026-12-31T12:03:12","witness":"pixagram","n":21,"shuffle":3388686,"feed":"1638.409","blocks":[3388526,"2026-12-31T11:54:27",["greenmaster","rex","top.witness","boitata","thorkellnft","blockforge","anti","cleesan","alebrijes","nodeprime","pixagram","arm.witness","whale","cryptobull","merlion","alberto","aliento","katka7","elmerlin","lukas123654","chainguard","uykodusan"],[0,1,2,3,4,-1,5,6,7,8,9,10,11,12,13,11,9,13,7,14,15,5,3,12,16,4,0,17,1,18,2,19,6,8,10,20,19,8,14,5,7,15,18,-1,9,12,13,6,20,0,4,10,1,11,3,2,16,19,21,8,12,11,5,16,20,15,19,9,1,0,18,13,3,7,6,2,4,10,14,3,0,8,20,14,2,7,11,15,16,-1,10,12,13,1,5,9,18,4,19,6,3,2,7,1,14,3,13,9,15,20,11,19,-1,0,5,18,6,8,-1,12,10,-1,2,7,1,7,-1,8,18,10,12,20,1,9,6,0,15,11,-1,-1,5,-1,2,3,14,13,7,-1,8,18,10,18,6,-1,10,15,14,0,-1,12,7,-1,5,11,-1,1,20,2,8,9,3,13,18,6,-1,10]]}</script>
 </section>
 
 <div class="guide">
@@ -73,7 +73,7 @@
 <nav class="rail toc" aria-label="Contents">
   <ol>
     <li class="grp" aria-hidden="true">Understand</li>
-    <li><a href="#hf32">Hardfork 32: upgrade now</a></li>
+    <li><a href="#hf32">Hardfork 32: the upgrade</a></li>
     <li><a href="#what">What you are about to run</a></li>
     <li><a href="#where">Where to put it</a></li>
     <li><a href="#size">How big a server</a></li>
@@ -103,14 +103,14 @@
 
 <!-- ============================================================================ -->
 <section id="hf32">
-  <h2>Hardfork 32: upgrade before 31 December 2026, 12:00 UTC</h2>
-  <p>Hardfork 32 is set for <b>Thursday 31 December 2026, 12:00 UTC</b>. It starts then if at least <b>17 of the 21</b> scheduled witnesses run release <b>1.32.1</b>, and otherwise as soon as the 17th does. It can't start earlier. A node on 1.31.1 follows the chain until the hardfork and stops there, and from then on the network refuses blocks signed by a witness on an older version. Until the hardfork a node on 1.32.1 follows the same rules as before, so upgrade as soon as you can.</p>
+  <h2>Hardfork 32: every node needs 1.32.1</h2>
+  <p>Hardfork 32 has been active since <b>Thursday 31 December 2026, 12:00 UTC</b>. A node on 1.31.1 stopped there, and the network refuses blocks signed by a witness on an older version. The commands below bring such a node to release <b>1.32.1</b>. It then fetches the blocks it missed.</p>
   <h3>What it changes</h3>
   <ul>
     <li><b>Conversions follow Pixa Power.</b> In any 7 days an account converts PXS worth at most 5% of its Pixa Power into PIXA, or creates new PXS worth at most 10% of it. A conversion from PXS never pays more PIXA than the PXS were worth at the request.</li>
     <li><b>New PXS end sooner.</b> The PXS part of author rewards and the payments of proposals shrink from a debt ratio of 10% and end at 15%. From 15% on, the chain also refuses conversions from PIXA to PXS.</li>
     <li><b>Each witness gets two lists.</b> 17 witnesses that name the same account on the same list stop it from moving value out, or from voting (<a href="#lists">your two lists</a>).</li>
-    <li><b>Conversions from PXS to PIXA that still wait at the hardfork are not paid in PIXA.</b> Their PXS stay locked until the normal date of each request, 3.5 days after it was made, and then come back whole, as PXS. Conversions from PIXA to PXS finish as they began.</li>
+    <li><b>Conversions from PXS to PIXA that still waited at the hardfork are not paid in PIXA.</b> Their PXS stay locked until the normal date of each request, 3.5 days after it was made, and then come back whole, as PXS, the last of them by 4 January 2027, 00:00 UTC. Conversions from PIXA to PXS finish as they began.</li>
   </ul>
   <p>All the rules are on <a href="/wiki/governance/hardfork-32.html">Hardfork 32</a> in the wiki.</p>
   <h3>A witness, in four steps</h3>
@@ -121,7 +121,7 @@ docker compose pull pixacore &amp;&amp;        <span class="c"># if this fails, 
 docker compose down --remove-orphans &amp;&amp; <span class="c"># stops the old node and the price feed</span>
 HIVED_EXTRA_ARGS="--force-replay --exit-before-sync" docker compose run --rm --no-deps pixacore &amp;&amp;
 docker compose up -d                   <span class="c"># the node and the price feed</span></code></pre>
-  <p>At the end <code>docker compose ps</code> has to show the node as <code>Up</code>. Ctrl+C or a lost SSH connection during the replay leaves it off or restarting: then paste the block again. If the image can't be downloaded, the old node goes on and nothing has changed: try it again later. If your node is stopped and the new image can't be downloaded, <code>sed -i 's#pixarex/pixacore:1.32.1#pixarex/pixacore:1.31.1#' docker-compose.yml &amp;&amp; docker compose up -d</code> starts the old one again, without a replay, as long as 1.32.1 has never run on your data. Before the next try, <code>git checkout docker-compose.yml</code> takes that change back. If <code>git pull</code> refuses, or the image line does not show 1.32.1, look at <code>git diff docker-compose.yml</code>. Move settings of your own to <code>docker-compose.override.yml</code>, run <code>git checkout docker-compose.yml</code>, and pull again. The replay reads the block log on your own disk. For 3.3 million blocks it took one minute on a server with 4 cores, and up to three on a busy one, so a witness misses one to three blocks. Don't leave out the replay: the new node refuses the state file of 1.31.1. Going back to 1.31.1 is possible until the hardfork, with a replay as well, and not after it. If your node is still on 1.31.1 after the hardfork, the same commands bring it back, and it then fetches the blocks it missed.</p>
+  <p>At the end <code>docker compose ps</code> has to show the node as <code>Up</code>. Ctrl+C or a lost SSH connection during the replay leaves it off or restarting: then paste the block again. If the image can't be downloaded, nothing has changed: try it again later. If <code>git pull</code> refuses, or the image line does not show 1.32.1, look at <code>git diff docker-compose.yml</code>. Move settings of your own to <code>docker-compose.override.yml</code>, run <code>git checkout docker-compose.yml</code>, and pull again. The replay reads the block log on your own disk. For 3.3 million blocks it took one minute on a server with 4 cores, and up to three on a busy one, so a witness misses one to three blocks. Don't leave out the replay: the new node refuses the state file of 1.31.1. Going back to 1.31.1 is not possible since the hardfork. If your node is still on 1.31.1, the same commands bring it back, and it then fetches the blocks it missed.</p>
   <p><b>2. Check the number.</b> After your next block, ask a public node what your witness reports:</p>
 <pre class="has-copy"><code>curl -s -X POST https://api.pixagram.com -H 'Content-Type: application/json' \
   -d '{"jsonrpc":"2.0","method":"condenser_api.get_witness_by_account","params":["<span class="v">your-account</span>"],"id":1}' \
@@ -130,13 +130,13 @@ docker compose up -d                   <span class="c"># the node and the price 
 <span class="c"># "hardfork_version_vote":"1.32.0"    your vote. The hardfork has the number 1.32.0</span>
 <span class="c"># "hardfork_time_vote":"2026-12-31T12:00:00"</span></code></pre>
   <p><code>running_version</code> has to be 1.32.1. Running this release is your vote for the hardfork, and there is nothing else to send. A witness that upgrades after the hardfork keeps an older vote, such as 1.31.0, and that does no harm.</p>
-  <p><b>3. Prepare your two lists.</b> They work only from the hardfork on, but you can decide now whom you name, if anybody, and write down the exact account names. An empty list is a complete answer. Once the hardfork has started, you publish them in the app or with the wallet (<a href="#lists">how to publish a list</a>).</p>
-  <p><b>4. Stay online at the hardfork.</b> Keep the node running and its clock synchronised around 12:00 UTC on 31 December. With exactly 17 upgraded witnesses the hardfork waits for each one that is away. This request shows how far the chain is. Once it says 32, you can publish your lists:</p>
+  <p><b>3. Decide on your two lists.</b> Whom you name, if anybody, is your decision, and an empty list is a complete answer. You publish them in the app or with the wallet (<a href="#lists">how to publish a list</a>).</p>
+  <p><b>4. Check the chain.</b> This request shows the hardfork the chain runs. It has said 32 since 31 December 2026:</p>
 <pre class="has-copy"><code>curl -s -X POST https://api.pixagram.com -H 'Content-Type: application/json' \
   -d '{"jsonrpc":"2.0","method":"database_api.get_hardfork_properties","params":{},"id":1}' \
   | grep -oE '"(last_hardfork|next_hardfork)":[^,]*'
-<span class="c"># "last_hardfork":31             32 once the hardfork has started</span>
-<span class="c"># "next_hardfork":"1.32.0"       as soon as 17 of the 21 are ready, before that "1.31.0"</span></code></pre>
+<span class="c"># "last_hardfork":32</span>
+<span class="c"># "next_hardfork":"1.32.0"</span></code></pre>
   <h3>An API node</h3>
 <pre class="has-copy"><code>git pull &amp;&amp;                            <span class="c"># 1.32.1, and Pixamind 1.1.0</span>
 grep paf:1.32.1 docker-compose.yml &amp;&amp;  <span class="c"># shows the new image, or it ends here</span>
@@ -533,12 +533,12 @@ crontab -e
 <section id="lists">
   <h2>Your two lists, from hardfork 32 on</h2>
   <p>From hardfork 32 on, each witness can publish two lists of accounts. An account that 17 of the 21 counting witnesses name on the same list can no longer move value out (the transfer blacklist), or no longer vote (the vote blacklist). The counting witnesses are the 21 with the most votes among those with an active signing key and votes of at least 1% of all Pixa Power. <a href="/wiki/governance/hardfork-32.html#the-two-witness-lists">What each list stops, and how a restriction ends</a>.</p>
-  <p>Whom you name is your decision, and an empty list is a complete answer. Your lists are public, with every change, for good. Once the hardfork has started, you publish them in the app, on your own witness page. The chain wants your <b>signing key</b> for this, which the app does not have, so it asks for your active key: one transaction sets a signing key made for the moment, publishes the list and puts your real key back. Never give either key to anyone who offers to publish a list for you.</p>
+  <p>Whom you name is your decision, and an empty list is a complete answer. Your lists are public, with every change, for good. You publish them in the app, on your own witness page. The chain wants your <b>signing key</b> for this, which the app does not have, so it asks for your active key: one transaction sets a signing key made for the moment, publishes the list and puts your real key back. Never give either key to anyone who offers to publish a list for you.</p>
   <p>The wallet in the node image can do it too, with the signing key itself. It needs one more plugin on your node: append <code>wallet_bridge_api</code> to the <code>plugin</code> line of <code>pixagram/config.ini</code>, best together with the upgrade, so that you restart only once. Later it takes a <code>docker compose restart pixacore</code> right after one of your blocks, and no replay (<a href="wiki/node-operators/cli-wallet.html#use-it-online">how to connect the wallet</a>).</p>
 <pre class="has-copy"><code><span class="c"># in cli_wallet, unlocked, connected to your node, with the signing key imported</span>
 update_witness_blacklist "<span class="v">your-account</span>" "transfer" ["<span class="v">alice</span>"] [] true    <span class="c"># put a name on the transfer blacklist</span>
 update_witness_blacklist "<span class="v">your-account</span>" "transfer" [] ["<span class="v">alice</span>"] true    <span class="c"># take it off again</span></code></pre>
-  <p>Read your list back afterwards, on another node than the one that took it: a node without connections keeps the transaction to itself and still shows it. Every name has to be an existing account, and one operation takes at most 400 names for each list. A list that is sent before the hardfork has no effect, and the chain reports no error: publish it again.</p>
+  <p>Read your list back afterwards, on another node than the one that took it: a node without connections keeps the transaction to itself and still shows it. Every name has to be an existing account, and one operation takes at most 400 names for each list. A list that was sent before the hardfork has no effect: publish it again.</p>
 <pre class="has-copy"><code>curl -s -X POST https://api.pixagram.com -H 'Content-Type: application/json' \
   -d '{"jsonrpc":"2.0","method":"database_api.list_witness_blacklist","params":{"witness":"<span class="v">your-account</span>","blacklist":"transfer","start":"","limit":1000},"id":1}'
 <span class="c"># if the app sent your list to this node, ask another public node</span></code></pre>
@@ -614,7 +614,7 @@ update_witness_blacklist "<span class="v">your-account</span>" "transfer" [] ["<
       <tr><td>Power-down</td><td>13 weekly instalments</td></tr>
       <tr><td>Chain ID</td><td><code>706978616772616d000000000000000000000000000000000000000000000000</code> (ASCII "pixagram", padded)</td></tr>
       <tr><td>Key prefix</td><td><code>PIX</code></td></tr>
-      <tr><td>Node software</td><td>Release 1.32.1, for hardfork 32 (31 December 2026, 12:00 UTC). Hardfork 31 has been active since block 3107583 (21 December 2026, 12:00 UTC). Images <code>pixarex/pixacore:1.32.1</code>, <code>pixarex/paf:1.32.1</code>, <code>pixarex/pixamind:1.1.0</code>. PAF's image was <code>pixarex/haf</code> up to 1.31.1. Up to 1.30.1 they were <code>pixadock/pixagram</code>, <code>pixadock/pixagram-haf</code> and <code>pixadock/hivemind</code>.</td></tr>
+      <tr><td>Node software</td><td>Release 1.32.1. Hardfork 32 has been active since 31 December 2026, 12:00 UTC, and hardfork 31 since block 3107583 (21 December 2026, 12:00 UTC). Images <code>pixarex/pixacore:1.32.1</code>, <code>pixarex/paf:1.32.1</code>, <code>pixarex/pixamind:1.1.0</code>. PAF's image was <code>pixarex/haf</code> up to 1.31.1. Up to 1.30.1 they were <code>pixadock/pixagram</code>, <code>pixadock/pixagram-haf</code> and <code>pixadock/hivemind</code>.</td></tr>
       <tr><td>Price feed</td><td><code>bigmac-feed</code> v1.6.0, of 15 December 2026: image <code>pixarex/bigmac-feed:v1.6.0</code>, which the witness repository pins (step 7).</td></tr>
     </tbody>
   </table></div>
@@ -723,7 +723,7 @@ update_witness_blacklist "<span class="v">your-account</span>" "transfer" [] ["<
   render();
 
   /* ---------- live chain: size, pay ---------- */
-  var live = { head: 3360314, n: 21, reward: 0.192, bpb: 350.5 };
+  var live = { head: 3388685, n: 21, reward: 0.192, bpb: 568.2 };
   function paintSize(){ $("hsize").textContent = fmtBytes(live.head * live.bpb); }
   function paintReward(){
     var blocksPerDay = 28800 / Math.max(1, live.n);

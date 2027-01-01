@@ -90,15 +90,15 @@ table.idx td:last-child{white-space:nowrap}
 </section>
 
 <aside class="note" style="margin-top:0">{{ICON:schedule}}<div>
-  <strong class="h">Hardfork 32 is set for 31 December 2026, 12:00 UTC</strong>
-  <p>Every node needs release 1.32.1 by then. The hardfork starts at that time if at least 17 of the 21 scheduled witnesses run it, and otherwise as soon as the 17th does. It limits conversions between PIXA and PXS by the Pixa Power an account holds, stops new PXS earlier, and lets 17 of the 21 witnesses restrict an account.</p>
+  <strong class="h">Hardfork 32 has been active since 31 December 2026, 12:00 UTC</strong>
+  <p>Every node needs release 1.32.1. A node on an older release has stopped, and the upgrade brings it back. The hardfork limits conversions between PIXA and PXS by the Pixa Power an account holds, stops new PXS earlier, and lets 17 of the 21 witnesses restrict an account.</p>
   <p class="btnrow" style="margin-top:16px"><a class="btn" href="witness.html#hf32">{{ICON:terminal}}Upgrade a node</a><a class="btn outlined" href="wiki/governance/hardfork-32.html">What changes</a></p>
 </div></aside>
 
 <section class="chain" data-chain aria-labelledby="chain-h">
   <h2 class="sr-only" id="chain-h">The chain right now</h2>
   <div class="ribbon-wrap"><div class="ribbon" data-rows="3" role="img" aria-label="Recent blocks, one square per block"></div><div class="ribbon-tip" aria-hidden="true"></div></div>
-  <p class="chain-line"><a data-k="headlink" href="explorer/">Block <b data-k="head">{{SNAP_HEAD}}</b></a> was signed <b data-k="age">a moment</b> ago by <b data-k="witness">{{SNAP_WITNESS}}</b>. <b data-k="n">{{SNAP_N}}</b> witnesses are producing, and the chain counts <b data-k="feed">{{SNAP_FEED}}</b> PIXA for one PXS.</p>
+  <p class="chain-line"><a data-k="headlink" href="explorer/">Block <b data-k="head">{{SNAP_HEAD}}</b></a> was signed <b data-k="age">a moment</b> ago by <b data-k="witness">{{SNAP_WITNESS}}</b>. <b data-k="n">{{SNAP_N}}</b> witnesses are on the schedule, and the chain counts <b data-k="feed">{{SNAP_FEED}}</b> PIXA for one PXS.</p>
   <div class="chain-foot">
     <p class="chain-note">Each square is a block, coloured by its place in the witness schedule: one spectrum is one round, in which every witness signs once. A hollow square is a slot nobody filled. <span class="hover-only">Point at a square for its number and its witness; select it to open the block.</span><span class="touch-only">Tap a square for its number and its witness, and again to open the block.</span></p>
     <p class="chain-stamp" data-k="stamp">Snapshot of {{SNAP_DATE}}. Live figures load from api.pixagram.com when the page can reach it.</p>
@@ -156,7 +156,7 @@ table.idx td:last-child{white-space:nowrap}
       <h3>A social network on a chain</h3>
       <p>Pixagram looks like a photo app: a feed, profiles, likes, comments, communities. Underneath, every post and every vote is a transaction on Pixa, and each artwork is stored in its post as lossless WebP rather than linked from a server that may disappear; images inside blog posts are links, which the editor uploads to Arweave. Posting is free through recharging resource credits, and authors and curators are paid from the chain's own inflation.</p>
       <h3>A Hive fork, tuned</h3>
-      <p>Pixa runs hived, built on hived 1.28.8, the software behind Hive and, before it, Steem. <a href="wiki/governance/hardfork-31.html">Hardfork 31</a>, active since 21 December 2026, added native NFTs, a new voting bar and a new author reward curve. <a href="wiki/governance/hardfork-32.html">Hardfork 32</a>, set for 31 December 2026, 12:00 UTC, limits conversions by the Pixa Power an account holds, stops new PXS earlier and lets 17 of the 21 witnesses restrict an account. It needs release 1.32.1 on every node. Blocks close every three seconds and are signed by up to 21 elected witnesses. What changed: the tokens are PIXA (liquid), Pixa Power (staked PIXA, counted in VESTS) and Pixa Supra (PXS), which promises no price — a Big Mac referenced supracoin; keys start with <code>PIX</code>; transactions can be as large as the voted block size, about 2 MiB; and both of Hive's passive-yield levers are welded to zero, so holding earns nothing — only producing blocks, posting and curating does.</p>
+      <p>Pixa runs hived, built on hived 1.28.8, the software behind Hive and, before it, Steem. <a href="wiki/governance/hardfork-31.html">Hardfork 31</a>, active since 21 December 2026, added native NFTs, a new voting bar and a new author reward curve. <a href="wiki/governance/hardfork-32.html">Hardfork 32</a>, active since 31 December 2026, limits conversions by the Pixa Power an account holds, stops new PXS earlier and lets 17 of the 21 witnesses restrict an account. It needs release 1.32.1 on every node. Blocks close every three seconds and are signed by up to 21 elected witnesses. What changed: the tokens are PIXA (liquid), Pixa Power (staked PIXA, counted in VESTS) and Pixa Supra (PXS), which promises no price — a Big Mac referenced supracoin; keys start with <code>PIX</code>; transactions can be as large as the voted block size, about 2 MiB; and both of Hive's passive-yield levers are welded to zero, so holding earns nothing — only producing blocks, posting and curating does.</p>
     </div>
     <div>
       <h3>Pictures into pixel art</h3>
